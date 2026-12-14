@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scoring – CrickBD</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="ctl">
+<header class="topbar">
+  <a href="index.html" class="back" aria-label="Home">←</a>
+  <div class="logo">Crick<b>BD</b></div>
+  <span class="live">LIVE</span>
+</header>
+
+<main class="page">
+  <div class="ctl-title" id="title">-</div>
+
+  <div id="rows"></div>
+
+  <section class="scorebox">
+    <div class="sb-main">
+      <span id="sbTeam">-</span>
+      <span class="sb-score" id="sbScore">0-0</span>
+      <span id="sbOvers">0.0 / 20</span>
+    </div>
+    <div class="sb-sub" id="sbSub">-</div>
+  </section>
+
+  <section class="players" id="players"></section>
+  <div class="thisover" id="thisOver"></div>
+
+  <div class="grid">
+    <button class="g" id="bSwap">Swap Batter</button>
+    <button class="g" id="bBowler">Change Bowler</button>
+    <button class="g" id="bRetire">Retire Batter</button>
+    <button class="g" id="bEnd">End Innings</button>
+    <button class="g green" id="bEdit">Edit</button>
+    <button class="g red" id="bUndo">Undo</button>
+  </div>
+
+  <div class="extras">
+    <label><input type="checkbox" data-x="wd"> Wide</label>
+    <label><input type="checkbox" data-x="nb"> No Ball</label>
+    <label><input type="checkbox" data-x="bye"> Bye</label>
+    <label><input type="checkbox" data-x="lb"> Leg Byes</label>
+    <label><input type="checkbox" id="xWicket"> Wicket</label>
+  </div>
+
+  <div class="runs" id="runs">
+    <button data-run="0">0</button>
+    <button data-run="1">1</button>
+    <button data-run="2">2</button>
+    <button data-run="3">3</button>
+    <button data-run="4" class="four">4</button>
+    <button data-run="5">5</button>
+    <button data-run="6" class="six">6</button>
+  </div>
+
+  <a class="btn back-matches" href="match.html">Back to Matches</a>
+</main>
+
+<script src="js/controller.js"></script>
+</body>
+</html>
