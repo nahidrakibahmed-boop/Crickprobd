@@ -16,7 +16,6 @@
 
 <main class="page">
   <div class="ctl-title" id="title">-</div>
-
   <div id="rows"></div>
 
   <section class="scorebox">
@@ -31,14 +30,30 @@
   <section class="players" id="players"></section>
   <div class="thisover" id="thisOver"></div>
 
-  <div class="grid">
+  <div class="grid g3">
     <button class="g" id="bSwap">Swap Batter</button>
-    <button class="g" id="bBowler">Change Bowler</button>
-    <button class="g" id="bRetire">Retire Batter</button>
+    <button class="g" data-ov="opening">Opening</button>
+    <button class="g" data-ov="squad">Squad</button>
+    <button class="g" data-ov="team1">Team 1</button>
+    <button class="g" data-ov="team2">Team 2</button>
+    <button class="g" data-ov="match">Match Summary</button>
+    <button class="g" data-ov="batt">Batt Summary</button>
+    <button class="g" data-ov="bowl">Bowl Summary</button>
     <button class="g" id="bEnd">End Innings</button>
+    <button class="g" id="bRetire">Retire Batter</button>
+    <button class="g" id="bBowler">Change Bowler</button>
     <button class="g green" id="bEdit">Edit</button>
+    <button class="g blue" id="bDls">DLS</button>
     <button class="g red" id="bUndo">Undo</button>
   </div>
+
+  <div class="bar">
+    <button class="chip green" id="bCustomize">Customize</button>
+    <button class="chip hide" id="bHide">Hide Display</button>
+    <label class="sw">Ball Speed <input type="checkbox" id="swSpeed"></label>
+    <label class="sw">Wagon <input type="checkbox" id="swWagon"></label>
+  </div>
+  <button class="send" id="bSend">SEND</button>
 
   <div class="extras">
     <label><input type="checkbox" data-x="wd"> Wide</label>
@@ -58,9 +73,39 @@
     <button data-run="6" class="six">6</button>
   </div>
 
+  <button class="btn endbig" id="bEndBig">End Innings</button>
+
+  <div class="row2">
+    <button class="g" id="bNewBatter">New Batter Profile</button>
+    <button class="g" id="bNewBowler">New Bowler Profile</button>
+  </div>
+
+  <button class="btn ovg" id="bOvg">Overlay Graphics</button>
+  <div class="panel" id="ovPanel" hidden>
+    <button class="btn closep" id="ovClose">Close</button>
+    <div class="pgrid" id="ovGrid"></div>
+  </div>
+
+  <button class="btn custom" id="bCustomText">Custom Text</button>
+
+  <div class="pbox">
+    <select id="selPlayer"><option value="">Select Player</option></select>
+    <div class="row3">
+      <button class="g green" data-pl="playerMatch">This Match Stats</button>
+      <button class="g pink" data-pl="playerTour">Tournament Stats</button>
+      <button class="g blue" data-pl="motm">Man of the Match</button>
+    </div>
+  </div>
+
+  <div class="row2">
+    <button class="g sky" data-ov="topRun">Top Run</button>
+    <button class="g lime" data-ov="topWicket">Top Wicket</button>
+  </div>
+
   <a class="btn back-matches" href="match.html">Back to Matches</a>
 </main>
 
 <script src="js/controller.js"></script>
+<script src="js/controller-extra.js"></script>
 </body>
 </html>
