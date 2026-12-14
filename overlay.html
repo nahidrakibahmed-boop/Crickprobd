@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CrickBD Overlay</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/overlay.css">
+</head>
+<body>
+<div id="stage" class="t1">
+
+  <div id="pop"></div>
+  <div id="screen"></div>
+  <div id="strip"></div>
+
+  <div id="bug" class="off">
+    <div class="b-tour" id="bTour">CRICKBD</div>
+    <div class="b-main">
+      <div class="b-team" id="bTeam">---</div>
+      <div class="b-score"><span id="bRuns">0</span><span class="dash">-</span><span id="bWkts">0</span></div>
+      <div class="b-ovr"><small>OVERS</small><b id="bOvers">0.0</b></div>
+      <div class="b-bat">
+        <div class="line"><span class="nm" id="bS1n">-</span><b id="bS1r"></b><em id="bS1b"></em></div>
+        <div class="line"><span class="nm" id="bS2n">-</span><b id="bS2r"></b><em id="bS2b"></em></div>
+      </div>
+      <div class="b-bowl">
+        <div class="line"><span class="nm" id="bBn">-</span><b id="bBf"></b></div>
+        <div class="balls" id="bBalls"></div>
+      </div>
+    </div>
+    <div class="b-sub" id="bSub"></div>
+  </div>
+
+</div>
+<script src="js/overlay.js"></script>
+</body>
+</html>
