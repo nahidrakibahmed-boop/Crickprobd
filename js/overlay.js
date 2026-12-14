@@ -124,7 +124,7 @@ function build(k, m, ov, t) {
       if (bo) h += '<div class="mid">Bowling: <b style="color:var(--acc)">' + bo.w + '-' + bo.r + '</b> (' + ovs(bo.b) + ' ov)</div>';
       return P('This Match', h);
     }
-    default: return null;
+    default: return window.buildExtra ? window.buildExtra(k, m, ov, t) : null;
   }
 }
 
