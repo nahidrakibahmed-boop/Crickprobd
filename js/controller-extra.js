@@ -1,4 +1,4 @@
-/* Part 4B – overlay controls. Runs after controller.js */
+/* Part 4B + 5B – overlay controls. Runs after controller.js */
 if (typeof m !== 'undefined' && m) initExtra();
 
 function initExtra() {
@@ -8,7 +8,7 @@ function initExtra() {
   try { ov = JSON.parse(localStorage.getItem(OV_KEY)); } catch (e) {}
   ov = Object.assign(
     { screen: 'none', hide: false, theme: 1, speed: false, speedVal: '',
-      wagon: false, custom: '', player: '', name: '', t: 0 },
+      wagon: false, custom: '', player: '', name: '', weather: '', t: 0 },
     ov || {}
   );
 
@@ -59,7 +59,15 @@ function initExtra() {
     const b = document.createElement('button');
     b.textContent = label;
     b.dataset.key = key;
-    b.addEventListener('click', () => show(key));
+    b.addEventListener('click', () => {
+      if (key === 'weather') {
+        const w = prompt('Weather text (e.g. Sunny 32°C)', ov.weather || '');
+        if (w === null) return;
+        show('weather', { weather: w });
+      } else {
+        show(key);
+      }
+    });
     grid.appendChild(b);
   });
   $('bOvg').addEventListener('click', () => { $('ovPanel').hidden = false; });
