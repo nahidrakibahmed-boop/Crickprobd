@@ -39,3 +39,5 @@ h2{text-align:center;font-size:26px;margin:14px 0 4px}.sub{text-align:center;opa
 .row{display:flex;gap:12px}
 .logo-preview{width:90px;height:90px;object-fit:cover;border-radius:14px;border:2px solid var(--green)}
 .btn.create{background:linear-gradient(90deg,var(--green),#0b7d43);margin-top:10px;padding:16px;font-size:18px;width:100%}
+/* ---------- Part 3: match page ---------- */
+.banner{background:linear-gradient(90deg,#6d28d9,#a31d8f);color:#fff;text-align:center;padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:16px}
