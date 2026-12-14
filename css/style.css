@@ -41,3 +41,28 @@ h2{text-align:center;font-size:26px;margin:14px 0 4px}.sub{text-align:center;opa
 .btn.create{background:linear-gradient(90deg,var(--green),#0b7d43);margin-top:10px;padding:16px;font-size:18px;width:100%}
 /* ---------- Part 3: match page ---------- */
 .banner{background:linear-gradient(90deg,#6d28d9,#a31d8f);color:#fff;text-align:center;padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:16px}
+/* ---------- Part 4A: scoring page ---------- */
+body.ctl{background:#07123a;color:#fff;padding-bottom:30px}
+.ctl .page{padding:12px}
+.ctl-title{background:#7c22d4;text-align:center;padding:8px;border-radius:10px;font-weight:600}
+.trow{display:flex;justify-content:space-between;background:#9b1c1c;padding:10px 14px;margin-top:8px;border-radius:8px;font-weight:600}
+.scorebox{background:#1b3a8f;border-radius:12px;margin-top:8px;padding:12px;text-align:center}
+.sb-main{display:flex;justify-content:space-around;align-items:center;font-size:20px;font-weight:600}
+.sb-score{background:#0a1a4a;color:var(--gold);font-size:38px;font-weight:700;padding:2px 16px;border-radius:14px}
+.sb-sub{margin-top:8px;border-top:1px solid var(--gold);padding-top:8px;font-size:15px;opacity:.9}
+.players{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.pl{display:flex;justify-content:space-between;background:#101c4a;padding:9px 14px;border-radius:8px}
+.pl.bowl{background:#4a1220}
+.thisover{display:flex;gap:6px;flex-wrap:wrap;min-height:36px;padding:8px 0}
+.thisover i{font-style:normal;background:#fff;color:#0a1a4a;min-width:30px;height:30px;line-height:30px;text-align:center;border-radius:50%;font-weight:600;font-size:13px;padding:0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.g{padding:13px 6px;border-radius:10px;border:0;background:#4c5d82;color:#fff;font:inherit;font-weight:600}
+.g.green{background:#10b981}.g.red{background:#ef4444}
+.extras{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
+.extras label{display:flex;align-items:center;gap:6px;font-size:16px}
+.extras input{width:22px;height:22px}
+.runs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.runs button{height:62px;border-radius:14px;border:0;background:#2b3c78;color:#fff;font:inherit;font-size:26px;font-weight:700}
+.runs .four{background:#0e8f4f}.runs .six{background:#7c22d4}
+.runs button:active{transform:scale(.95)}
+.back-matches{display:block;margin-top:20px;background:#0ea5e9}
