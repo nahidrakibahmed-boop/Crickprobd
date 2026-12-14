@@ -66,3 +66,27 @@ body.ctl{background:#07123a;color:#fff;padding-bottom:30px}
 .runs .four{background:#0e8f4f}.runs .six{background:#7c22d4}
 .runs button:active{transform:scale(.95)}
 .back-matches{display:block;margin-top:20px;background:#0ea5e9}
+/* ---------- Part 4B: overlay controls ---------- */
+[hidden]{display:none!important}
+.grid.g3{grid-template-columns:repeat(3,1fr)}
+.grid.g3 .g{font-size:13px;padding:12px 4px}
+.g.blue{background:#0ea5e9}.g.pink{background:#ec4899}.g.sky{background:#0ea5e9;color:#052}.g.lime{background:#22c55e;color:#052}
+.g.on,.pgrid button.on{outline:3px solid var(--gold);background:#7c22d4}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px;padding:12px 0;border-top:1px solid #ffffff22;border-bottom:1px solid #ffffff22}
+.chip{border:0;border-radius:99px;padding:9px 16px;color:#fff;font:inherit;font-weight:600;font-size:13px}
+.chip.green{background:#0f9d58}.chip.hide{background:#7f1d1d;border:2px solid #ef4444}
+.sw{display:flex;align-items:center;gap:6px;font-size:14px}
+.sw input{width:20px;height:20px}
+.send{display:block;margin:12px auto 0;background:var(--gold);color:#222;border:0;border-radius:99px;padding:8px 26px;font:inherit;font-weight:700}
+.btn.endbig{background:#b45309;width:100%;margin-top:18px;padding:20px;font-size:20px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.row3 .g{font-size:13px}
+.btn.ovg{width:100%;margin-top:14px;background:#1d4ed8;padding:18px;font-size:19px}
+.btn.custom{width:100%;margin-top:12px;background:#dc1010;border:3px solid #3b82f6;padding:12px}
+.panel{background:#13287a;border-radius:16px;padding:12px;margin-top:12px}
+.btn.closep{width:100%;background:#0f7a1a;margin-bottom:12px;padding:12px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pgrid button{background:#9b5a7e;color:#fff;border:0;border-radius:10px;padding:14px 4px;font:inherit;font-size:12px;font-weight:600;text-transform:uppercase}
+.pbox{background:#000;border-radius:12px;padding:12px;margin-top:14px}
+.pbox select{width:100%;padding:13px;border-radius:12px;border:1px solid #475569;background:#1e293b;color:#fff;font:inherit}
