@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create Tournament – CrickBD</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html" class="back" aria-label="Back">←</a>
+  <div class="logo">Crick<b>BD</b></div>
+  <span class="live">LIVE</span>
+</header>
+
+<main class="page">
+  <h2 class="ptitle">Tournament Details</h2>
+  <p class="sub">Fill in the details to set up your tournament</p>
+
+  <form id="tourForm" class="form">
+    <label>Tournament Name
+      <input type="text" id="tName" placeholder="e.g. Village Premier League 2026" required>
+    </label>
+
+    <label>Place / Venue
+      <input type="text" id="tPlace" placeholder="e.g. Rajshahi Stadium" required>
+    </label>
+
+    <label>Organizer
+      <input type="text" id="tOrganizer" placeholder="Organizer name">
+    </label>
+
+    <label>Sponsor
+      <input type="text" id="tSponsor" placeholder="Main sponsor name">
+    </label>
+
+    <div class="row">
+      <label>Start Date
+        <input type="date" id="tStart" required>
+      </label>
+      <label>End Date
+        <input type="date" id="tEnd">
+      </label>
+    </div>
+
+    <div class="row">
+      <label>Format
+        <select id="tFormat">
+          <option>T20</option>
+          <option>T10</option>
+          <option>ODI</option>
+          <option>Test</option>
+          <option>Custom</option>
+        </select>
+      </label>
+      <label>Number of Teams
+        <input type="number" id="tTeams" min="2" max="64" value="8">
+      </label>
+    </div>
+
+    <label>Tournament Logo (optional)
+      <input type="file" id="tLogo" accept="image/*">
+    </label>
+    <img id="logoPreview" class="logo-preview" alt="" hidden>
+
+    <button type="submit" class="btn create">Create Tournament</button>
+  </form>
+</main>
+
+<script src="js/tournament.js"></script>
+</body>
+</html>
