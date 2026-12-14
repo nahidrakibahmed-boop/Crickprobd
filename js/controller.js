@@ -17,6 +17,9 @@ const team = (n) => (n === 1 ? m.team1 : m.team2);
 const ask = (label, def) => (prompt(label, def) || def).trim();
 const newBat = (name) => ({ name, r: 0, b: 0, f: 0, s: 0 });
 const bw = () => L.bowlers[L.bowler];
+const wagonOn = () => {
+  try { return !!JSON.parse(localStorage.getItem('crickbd_overlay')).wagon; } catch (e) { return false; }
+};
 
 function setBowler(name) {
   if (!L.bowlers[name]) L.bowlers[name] = { name, b: 0, r: 0, w: 0 };
@@ -27,6 +30,13 @@ function save() {
   m.live = L;
   try {
     localStorage.setItem('crickbd_current_match', JSON.stringify(m));
+    // keep a copy (without undo history) in the matches list for tournament stats
+    const copy = JSON.parse(JSON.stringify(m));
+    if (copy.live) copy.live.history = [];
+    const all = JSON.parse(localStorage.getItem('crickbd_matches') || '[]');
+    const i = all.findIndex((x) => x.id === m.id);
+    if (i >= 0) all[i] = copy; else all.push(copy);
+    localStorage.setItem('crickbd_matches', JSON.stringify(all));
   } catch (e) {
     alert('Could not save the match data.');
   }
@@ -44,6 +54,7 @@ function start() {
     };
   }
   L = m.live;
+  L.ovr = L.ovr || {}; L.pr = L.pr || 0; L.pb = L.pb || 0; L.wag = L.wag || [];
   ensurePlayers();
   save();
   render();
@@ -103,11 +114,16 @@ function ball(runs, extra, wicket) {
   }
 
   L.runs += total;
-  if (legal) { L.balls++; b.b++; }
+  const oi = Math.floor(L.balls / 6);
+  L.ovr[oi] = (L.ovr[oi] || 0) + total;
+  L.pr += total;
+  if (legal) { L.balls++; L.pb++; b.b++; }
 
   if (wicket) {
     L.wkts++;
     (L.out = L.out || []).push({ inn: L.inn, name: s.name, r: s.r, b: s.b, f: s.f, s: s.s });
+    L.lastP = { a: s.name, b: L.non ? L.non.name : '', runs: L.pr, balls: L.pb };
+    L.pr = 0; L.pb = 0;
     label += label === '0' ? 'W' : '+W';
     const runOut = confirm('Run out?\nOK = Run out\nCancel = Other wicket (bowler gets credit)');
     if (!runOut) b.w++;
@@ -116,6 +132,12 @@ function ball(runs, extra, wicket) {
     }
   } else if (runs % 2 === 1) {
     [L.striker, L.non] = [L.non, L.striker];
+  }
+
+  // wagon wheel: ask shot direction (only when Wagon switch is ON)
+  if (!wicket && runs > 0 && (!extra || extra === 'nb') && wagonOn()) {
+    const z = parseInt(prompt('Shot direction (1-8)\n1 Straight  2 Cover  3 Point  4 Third man\n5 Fine leg  6 Square leg  7 Mid-wicket  8 Mid-on', ''), 10);
+    if (z >= 1 && z <= 8) L.wag.push({ z, r: runs, inn: L.inn });
   }
 
   L.over.push(label);
@@ -145,11 +167,20 @@ function checkEnd() {
 function endInnings() {
   m.score[L.bat] = { runs: L.runs, wickets: L.wkts, balls: L.balls };
 
+  // archive this innings (used for tournament stats)
+  (m.archive = m.archive || []).push({
+    inn: L.inn, bat: L.bat,
+    bats: (L.out || []).filter((x) => x.inn === L.inn).concat([L.striker, L.non].filter(Boolean))
+      .map((p) => ({ name: p.name, r: p.r, b: p.b, f: p.f || 0, s: p.s || 0 })),
+    bowls: Object.values(L.bowlers || {}).map((x) => ({ name: x.name, b: x.b, r: x.r, w: x.w }))
+  });
+
   if (L.inn === 1) {
     const target = L.runs + 1;
     L = Object.assign({}, L, {
       inn: 2, bat: L.bowl, bowl: L.bat,
       runs: 0, wkts: 0, balls: 0, extras: 0, target,
+      ovr: {}, pr: 0, pb: 0, lastP: null,
       striker: null, non: null, bowler: null, bowlers: {}, over: []
     });
     save();
@@ -170,6 +201,7 @@ function endInnings() {
       text = team(L.bowl).name + ' won by ' + r + ' run' + (r === 1 ? '' : 's');
     }
     L.done = true;
+    m.winner = L.runs >= L.target ? team(L.bat).name : (L.runs === L.target - 1 ? 'tie' : team(L.bowl).name);
     m.result = text;
     save();
     render();
@@ -216,7 +248,6 @@ function render() {
 
 /* ---------- buttons ---------- */
 function bindEvents() {
-  // only one extra can be ticked at a time
   document.querySelectorAll('.extras input[data-x]').forEach((c) => {
     c.addEventListener('change', () => {
       if (c.checked) {
