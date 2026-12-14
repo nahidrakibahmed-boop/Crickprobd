@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create New Match – CrickBD</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="tournament.html" class="back" aria-label="Back">←</a>
+  <div class="logo">Crick<b>BD</b></div>
+  <span class="live">LIVE</span>
+</header>
+
+<main class="page">
+  <div class="banner" id="tourBanner">No tournament selected</div>
+  <h2 class="ptitle">Create a New Match</h2>
+  <p class="sub">Set up teams, overs and toss</p>
+
+  <form id="matchForm" class="form">
+    <div class="row">
+      <label>Match No
+        <input type="number" id="mNo" min="1" value="1" required>
+      </label>
+      <label>Match Type / Stage
+        <input type="text" id="mType" placeholder="e.g. Group A">
+      </label>
+    </div>
+
+    <label>Team 1 Name
+      <input type="text" id="t1Name" placeholder="e.g. Rajshahi Warriors" required>
+    </label>
+    <label>Team 1 Short Name
+      <input type="text" id="t1Short" maxlength="4" placeholder="e.g. RAJ" required>
+    </label>
+
+    <label>Team 2 Name
+      <input type="text" id="t2Name" placeholder="e.g. Dhaka Dynamites" required>
+    </label>
+    <label>Team 2 Short Name
+      <input type="text" id="t2Short" maxlength="4" placeholder="e.g. DHK" required>
+    </label>
+
+    <div class="row">
+      <label>Overs
+        <input type="number" id="mOvers" min="1" max="100" value="20" required>
+      </label>
+      <label>Players per Team
+        <input type="number" id="mPlayers" min="2" max="15" value="11" required>
+      </label>
+    </div>
+
+    <label>Venue
+      <input type="text" id="mVenue" placeholder="Match venue">
+    </label>
+
+    <label>Match Date
+      <input type="date" id="mDate">
+    </label>
+
+    <label>Toss Won By
+      <select id="tossWinner" required>
+        <option value="">Enter team names first</option>
+      </select>
+    </label>
+
+    <label>Elected To
+      <select id="tossChoice">
+        <option value="bat">Bat</option>
+        <option value="bowl">Bowl</option>
+      </select>
+    </label>
+
+    <button type="submit" class="btn create">Start Scoring</button>
+  </form>
+</main>
+
+<script src="js/match.js"></script>
+</body>
+</html>
