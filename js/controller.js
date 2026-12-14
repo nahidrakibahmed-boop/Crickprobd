@@ -40,7 +40,7 @@ function start() {
       inn: 1, bat, bowl: bat === 1 ? 2 : 1,
       runs: 0, wkts: 0, balls: 0, extras: 0, target: null,
       striker: null, non: null, bowler: null, bowlers: {},
-      over: [], history: [], done: false
+      over: [], out: [], history: [], done: false
     };
   }
   L = m.live;
@@ -107,6 +107,7 @@ function ball(runs, extra, wicket) {
 
   if (wicket) {
     L.wkts++;
+    (L.out = L.out || []).push({ inn: L.inn, name: s.name, r: s.r, b: s.b, f: s.f, s: s.s });
     label += label === '0' ? 'W' : '+W';
     const runOut = confirm('Run out?\nOK = Run out\nCancel = Other wicket (bowler gets credit)');
     if (!runOut) b.w++;
