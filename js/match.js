@@ -7,7 +7,7 @@ const tournament = rd('crickbd_current_tournament', null);
 const teams = rd('crickbd_teams', []);
 
 if (tournament) {
-  $('tourBanner').textContent = tournament.name + ' · ' + tournament.place;
+  $('tourBanner').textContent = tournament.name + (tournament.place ? ' · ' + tournament.place : '');
   $('mVenue').value = tournament.place || '';
   $('mOvers').value = tournament.format === 'T10' ? 10 : tournament.format === 'ODI' ? 50 : 20;
 }
@@ -17,34 +17,47 @@ $('mDate').value = new Date().toISOString().slice(0, 10);
 $('teamList').innerHTML = teams.map((t) => '<option value="' + esc(t.name) + '">').join('');
 const byName = (n) => teams.find((t) => t.name.toLowerCase() === String(n).trim().toLowerCase());
 
-// toss dropdown follows the team names
+/* ---------- toss dropdown (always rebuilt from the current team names) ---------- */
 function updateToss() {
   const n1 = $('t1Name').value.trim();
   const n2 = $('t2Name').value.trim();
   const sel = $('tossWinner');
   const old = sel.value;
-  sel.innerHTML = '';
-  if (!n1 || !n2) { sel.innerHTML = '<option value="">Enter team names first</option>'; return; }
+  if (!n1 || !n2) {
+    sel.innerHTML = '<option value="">Enter team names first</option>';
+    return;
+  }
   sel.innerHTML = '<option value="1">' + esc(n1) + '</option><option value="2">' + esc(n2) + '</option>';
-  if (old) sel.value = old;
+  if (old === '1' || old === '2') sel.value = old;
 }
 
 function wire(nameId, shortId) {
-  $(nameId).addEventListener('input', updateToss);
-  $(nameId).addEventListener('change', () => {
-    const f = byName($(nameId).value);
+  const el = $(nameId);
+  ['input', 'change', 'keyup', 'blur', 'paste'].forEach((ev) => {
+    el.addEventListener(ev, () => setTimeout(updateToss, 0));
+  });
+  el.addEventListener('change', () => {
+    const f = byName(el.value);
     if (f) $(shortId).value = f.short;
   });
-  $(nameId).addEventListener('blur', () => {
+  el.addEventListener('blur', () => {
     const s = $(shortId);
-    if (!s.value) s.value = $(nameId).value.trim().slice(0, 3).toUpperCase();
+    if (!s.value) s.value = el.value.trim().slice(0, 3).toUpperCase();
   });
 }
 wire('t1Name', 't1Short');
 wire('t2Name', 't2Short');
 
+// refresh right before the toss box opens, so it can never be stale
+['focus', 'mousedown', 'touchstart', 'click'].forEach((ev) => {
+  $('tossWinner').addEventListener(ev, updateToss);
+});
+updateToss();
+
+/* ---------- start scoring ---------- */
 form.addEventListener('submit', (e) => {
   e.preventDefault();
+  updateToss();
 
   const f1 = byName($('t1Name').value);
   const f2 = byName($('t2Name').value);
