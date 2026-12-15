@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teams – CrickBD</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html" class="back" aria-label="Back">←</a>
+  <div class="logo">Crick<b>BD</b></div>
+  <span class="live">LIVE</span>
+</header>
+<main class="page">
+  <h2 class="ptitle">Teams</h2>
+  <p class="sub">Create teams and add players once, use them in every match</p>
+  <form id="teamForm" class="form">
+    <div class="row">
+      <label>Team Name
+        <input type="text" id="teamName" placeholder="e.g. Rajshahi Warriors" required>
+      </label>
+      <label>Short
+        <input type="text" id="teamShort" maxlength="4" placeholder="RAJ">
+      </label>
+    </div>
+    <button type="submit" class="btn create">Add Team</button>
+  </form>
+  <div id="list"></div>
+</main>
+<script src="js/team.js"></script>
+</body>
+</html>
