@@ -12,11 +12,12 @@ window.addEventListener('error', function (e) {
   var rd = function (k, d) {
     try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; }
   };
+  var ovs = function (b) { return Math.floor(b / 6) + '.' + (b % 6); };
 
-  /* ---------- build the player boxes if the page does not have them ---------- */
-  if (!document.getElementById('crickbdPlayerStyle')) {
+  /* ---------- styles + boxes are added by this script if the page does not have them ---------- */
+  if (!$('crickbdMatchStyle')) {
     var st = document.createElement('style');
-    st.id = 'crickbdPlayerStyle';
+    st.id = 'crickbdMatchStyle';
     st.textContent =
       '.pblock{background:var(--card);border:1.5px solid #9aa8d8;border-radius:14px;padding:12px}' +
       '.phead{display:flex;justify-content:space-between;align-items:center;font-weight:600}' +
@@ -26,7 +27,10 @@ window.addEventListener('error', function (e) {
       '.chipx{background:#e0e7ff;color:#0a1a4a;padding:6px 12px;border-radius:99px;font-size:14px;display:flex;gap:8px;align-items:center}' +
       '.chipx button{border:0;background:none;font-size:18px;color:#c1123c;padding:0}' +
       '.sbtn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;color:#fff;background:#1d5fe0}' +
-      '.sbtn.g{background:var(--green)}';
+      '.sbtn.g{background:var(--green)}.sbtn.r{background:var(--red)}' +
+      '.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.muted{opacity:.7;font-size:14px}' +
+      '.hist{margin-top:26px}.hrow{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:0 2px 10px #0001}' +
+      '.empty{text-align:center;opacity:.6;padding:24px 0}';
     document.head.appendChild(st);
   }
   [1, 2].forEach(function (n) {
@@ -43,19 +47,76 @@ window.addEventListener('error', function (e) {
       '<div class="chips" id="chips' + n + '"></div>';
     after.parentNode.insertBefore(box, after.nextSibling);
   });
+  if (!$('history')) {
+    var form = $('matchForm');
+    var sec = document.createElement('section');
+    sec.className = 'hist';
+    sec.innerHTML = '<h2 class="ptitle">Match History</h2><div id="history"></div>';
+    form.parentNode.insertBefore(sec, form.nextSibling);
+  }
 
   var tournament = rd('crickbd_current_tournament', null);
   var teams = rd('crickbd_teams', []);
-  var allMatches = rd('crickbd_matches', []);
   var squad = { 1: [], 2: [] };
 
+  /* ---------- history (right below Start Scoring) ---------- */
+  function statusOf(m) {
+    var L = m.live;
+    if (!L) return 'Not started';
+    if (L.done) return m.result || 'Finished';
+    var t = L.bat === 1 ? m.team1 : m.team2;
+    return 'Live · ' + t.short + ' ' + L.runs + '-' + L.wkts + ' (' + ovs(L.balls) + ')';
+  }
+
+  function tourMatches() {
+    var all = rd('crickbd_matches', []);
+    if (tournament) all = all.filter(function (m) { return m.tournamentId === tournament.id; });
+    return all.sort(function (a, b) { return (b.no || 0) - (a.no || 0); });
+  }
+
+  function drawHistory() {
+    var list = tourMatches();
+    $('history').innerHTML = list.length ? list.map(function (m) {
+      var done = m.live && m.live.done;
+      return '<div class="hrow"><div style="font-weight:600">Match ' + esc(m.no) + (m.type ? ' · ' + esc(m.type) : '') + ': ' +
+        esc(m.team1.name) + ' vs ' + esc(m.team2.name) + '</div>' +
+        '<div class="muted">' + esc(statusOf(m)) + (m.date ? ' · ' + esc(m.date) : '') + '</div>' +
+        '<div class="acts"><button type="button" class="sbtn" data-open="' + esc(m.id) + '">' + (done ? 'View' : 'Continue') + '</button>' +
+        '<button type="button" class="sbtn r" data-del="' + esc(m.id) + '">Delete</button></div></div>';
+    }).join('') : '<div class="empty">No matches yet. Your matches will appear here.</div>';
+  }
+
+  $('history').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var all = rd('crickbd_matches', []);
+    if (b.dataset.open) {
+      var cur = rd('crickbd_current_match', null);
+      var m = cur && cur.id === b.dataset.open ? cur : all.filter(function (x) { return x.id === b.dataset.open; })[0];
+      if (!m) return;
+      try {
+        localStorage.setItem('crickbd_current_match', JSON.stringify(m));
+        var t = rd('crickbd_tournaments', []).filter(function (x) { return x.id === m.tournamentId; })[0];
+        if (t) localStorage.setItem('crickbd_current_tournament', JSON.stringify(t));
+      } catch (err) { alert('Could not open the match.'); return; }
+      location.href = 'controller.html';
+    } else if (b.dataset.del) {
+      if (!confirm('Delete this match? This cannot be undone.')) return;
+      localStorage.setItem('crickbd_matches', JSON.stringify(all.filter(function (x) { return x.id !== b.dataset.del; })));
+      var c2 = rd('crickbd_current_match', null);
+      if (c2 && c2.id === b.dataset.del) localStorage.removeItem('crickbd_current_match');
+      drawHistory();
+      $('mNo').value = tourMatches().length + 1;
+    }
+  });
+
+  /* ---------- defaults from the tournament ---------- */
   if (tournament) {
     $('tourBanner').textContent = tournament.name + (tournament.place ? ' · ' + tournament.place : '');
     $('mVenue').value = tournament.place || '';
     $('mOvers').value = tournament.format === 'T10' ? 10 : tournament.format === 'ODI' ? 50 : 20;
-    var count = allMatches.filter(function (m) { return m.tournamentId === tournament.id; }).length;
-    $('mNo').value = count + 1;
   }
+  $('mNo').value = tourMatches().length + 1;
   $('mDate').value = new Date().toISOString().slice(0, 10);
 
   /* saved teams -> suggestions */
@@ -148,6 +209,7 @@ window.addEventListener('error', function (e) {
   updateToss();
   drawSquad(1);
   drawSquad(2);
+  drawHistory();
 
   /* ---------- start scoring ---------- */
   $('matchForm').addEventListener('submit', function (e) {
