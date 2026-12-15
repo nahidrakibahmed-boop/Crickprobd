@@ -9,7 +9,7 @@
 </head>
 <body>
 <header class="topbar">
-  <a href="tournament.html" class="back" aria-label="Back">←</a>
+  <a href="matches.html" class="back" aria-label="Back">←</a>
   <div class="logo">Crick<b>BD</b></div>
   <span class="live">LIVE</span>
 </header>
@@ -30,18 +30,19 @@
     </div>
 
     <label>Team 1 Name
-      <input type="text" id="t1Name" placeholder="e.g. Rajshahi Warriors" required>
+      <input type="text" id="t1Name" list="teamList" placeholder="e.g. Rajshahi Warriors" autocomplete="off" required>
     </label>
     <label>Team 1 Short Name
       <input type="text" id="t1Short" maxlength="4" placeholder="e.g. RAJ" required>
     </label>
 
     <label>Team 2 Name
-      <input type="text" id="t2Name" placeholder="e.g. Dhaka Dynamites" required>
+      <input type="text" id="t2Name" list="teamList" placeholder="e.g. Dhaka Dynamites" autocomplete="off" required>
     </label>
     <label>Team 2 Short Name
       <input type="text" id="t2Short" maxlength="4" placeholder="e.g. DHK" required>
     </label>
+    <datalist id="teamList"></datalist>
 
     <div class="row">
       <label>Overs
@@ -77,6 +78,6 @@
   </form>
 </main>
 
-<script src="js/match.js"></script>
+<script src="js/match.js?v=3"></script>
 </body>
 </html>
