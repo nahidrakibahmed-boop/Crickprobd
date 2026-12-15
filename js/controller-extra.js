@@ -1,4 +1,4 @@
-/* Part 4B + 5B – overlay controls. Runs after controller.js */
+/* Overlay controls. Runs after controller.js */
 if (typeof m !== 'undefined' && m) initExtra();
 
 function initExtra() {
@@ -8,7 +8,8 @@ function initExtra() {
   try { ov = JSON.parse(localStorage.getItem(OV_KEY)); } catch (e) {}
   ov = Object.assign(
     { screen: 'none', hide: false, theme: 1, speed: false, speedVal: '',
-      wagon: false, custom: '', player: '', name: '', weather: '', t: 0 },
+      wagon: false, custom: '', player: '', name: '', weather: '',
+      c1: '', c2: '', acc: '', acc2: '', t: 0 },
     ov || {}
   );
 
@@ -31,7 +32,7 @@ function initExtra() {
       const key = b.dataset.ov || b.dataset.key;
       b.classList.toggle('on', ov.screen === key);
     });
-    $('bHide').textContent = ov.hide ? 'Show Display' : 'Hide Display';
+    $('bHide').textContent = ov.hide ? 'Show Score Card' : 'Hide Score Card';
     $('swSpeed').checked = ov.speed;
     $('swWagon').checked = ov.wagon;
   }
@@ -80,11 +81,70 @@ function initExtra() {
     show('custom', { custom: t });
   });
 
-  /* ----- Customize / Hide / Speed / Wagon / Send ----- */
-  $('bCustomize').addEventListener('click', () => {
-    const t = prompt('Overlay theme:\n1 = PSL 2026\n2 = Champions Trophy', ov.theme);
-    if (t === '1' || t === '2') { ov.theme = Number(t); pushOv(); }
-  });
+  /* ----- Customize: theme + colours (gradient) ----- */
+  const DEFS = {
+    1: ['#33098a', '#0f0426', '#b8ff2e', '#ffc928'],
+    2: ['#0f4aa8', '#031026', '#f4c64f', '#4fd8ff'],
+    3: ['#1c1c26', '#2a0a12', '#ff3b4e', '#ffb400']
+  };
+  const PRESETS = [
+    ['Purple', '#33098a', '#0f0426', '#b8ff2e', '#ffc928'],
+    ['Blue', '#0f4aa8', '#031026', '#f4c64f', '#4fd8ff'],
+    ['Red', '#b3122b', '#2a0309', '#ffffff', '#ffb400'],
+    ['Green', '#0b7a3b', '#04210f', '#b8ff2e', '#ffffff'],
+    ['Black', '#232323', '#050505', '#ffc928', '#ffffff']
+  ];
+  const KEYS = ['c1', 'c2', 'acc', 'acc2'];
+  const IDS = ['cuC1', 'cuC2', 'cuAcc', 'cuAcc2'];
+
+  function customize() {
+    const old = document.getElementById('cuModal');
+    if (old) old.remove();
+    const w = document.createElement('div');
+    w.id = 'cuModal';
+    w.style.cssText = 'position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:flex-end;justify-content:center';
+    const lab = 'display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px';
+    const colorBox = (id, text) => '<label style="' + lab + '">' + text + '<input type="color" id="' + id + '" style="width:100%;height:46px;border:0;border-radius:10px;padding:0"></label>';
+    w.innerHTML =
+      '<div style="background:#fff;color:#0a1a4a;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto;font-family:Rubik,sans-serif">' +
+      '<div style="font-size:20px;font-weight:700;margin-bottom:12px">Customize Overlay</div>' +
+      '<label style="' + lab + '">Theme<select id="cuTheme" style="font:inherit;padding:12px;border-radius:10px;border:1.5px solid #9aa8d8">' +
+      '<option value="1">Theme 1 · PSL 2026</option><option value="2">Theme 2 · Champions Trophy</option><option value="3">Theme 3 · BBL style</option></select></label>' +
+      '<div style="font-weight:600;font-size:14px;margin:14px 0 6px">Quick colours</div>' +
+      '<div id="cuPre" style="display:flex;gap:8px;flex-wrap:wrap"></div>' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">' +
+      colorBox('cuC1', 'Gradient colour 1') + colorBox('cuC2', 'Gradient colour 2') +
+      colorBox('cuAcc', 'Highlight colour') + colorBox('cuAcc2', 'Gold / second highlight') + '</div>' +
+      '<div style="display:flex;gap:10px;margin-top:18px">' +
+      '<button id="cuReset" style="flex:1;padding:13px;border:0;border-radius:12px;background:#e11d48;color:#fff;font:inherit;font-weight:700">Reset colours</button>' +
+      '<button id="cuDone" style="flex:1;padding:13px;border:0;border-radius:12px;background:#0fa958;color:#fff;font:inherit;font-weight:700">Done</button></div></div>';
+    document.body.appendChild(w);
+
+    const g = (id) => document.getElementById(id);
+    function refresh() {
+      g('cuTheme').value = String(ov.theme || 1);
+      const d = DEFS[ov.theme] || DEFS[1];
+      KEYS.forEach((k, i) => { g(IDS[i]).value = ov[k] || d[i]; });
+    }
+    PRESETS.forEach((p) => {
+      const b = document.createElement('button');
+      b.textContent = p[0];
+      b.style.cssText = 'border:0;border-radius:99px;padding:9px 14px;color:#fff;font:inherit;font-weight:600;background:linear-gradient(90deg,' + p[1] + ',' + p[2] + ');outline:2px solid ' + p[3];
+      b.addEventListener('click', () => {
+        ov.c1 = p[1]; ov.c2 = p[2]; ov.acc = p[3]; ov.acc2 = p[4];
+        refresh(); pushOv();
+      });
+      g('cuPre').appendChild(b);
+    });
+    g('cuTheme').addEventListener('change', (e) => { ov.theme = Number(e.target.value); refresh(); pushOv(); });
+    IDS.forEach((id, i) => g(id).addEventListener('input', (e) => { ov[KEYS[i]] = e.target.value; pushOv(); }));
+    g('cuReset').addEventListener('click', () => { KEYS.forEach((k) => { ov[k] = ''; }); refresh(); pushOv(); });
+    g('cuDone').addEventListener('click', () => w.remove());
+    refresh();
+  }
+  $('bCustomize').addEventListener('click', customize);
+
+  /* ----- Hide score card / speed / wagon / send ----- */
   $('bHide').addEventListener('click', () => { ov.hide = !ov.hide; pushOv(); });
   $('swWagon').addEventListener('change', (e) => { ov.wagon = e.target.checked; pushOv(); });
   $('swSpeed').addEventListener('change', (e) => {
