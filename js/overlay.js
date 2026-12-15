@@ -21,15 +21,27 @@ const team = (m, n) => (n === 1 ? m.team1 : m.team2);
 const rate = (r, b) => (b > 0 ? (r / (b / 6)).toFixed(2) : '0.00');
 const sr = (r, b) => (b > 0 ? ((r * 100) / b).toFixed(1) : '0.0');
 
+/* ---------- custom colours ---------- */
+const okHex = (h) => /^#[0-9a-f]{6}$/i.test(h || '');
+const lum = (h) => { const n = parseInt(h.slice(1), 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
+const inkFor = (h) => (lum(h) > 0.6 ? '#10031f' : '#ffffff');
+function applyColors(ov) {
+  ['c1', 'c2', 'acc', 'acc2'].forEach((k) => {
+    if (okHex(ov[k])) stage.style.setProperty('--' + k, ov[k]); else stage.style.removeProperty('--' + k);
+  });
+  if (okHex(ov.acc)) stage.style.setProperty('--ink', inkFor(ov.acc)); else stage.style.removeProperty('--ink');
+  if (okHex(ov.acc2)) stage.style.setProperty('--ink2', inkFor(ov.acc2)); else stage.style.removeProperty('--ink2');
+}
+
 /* ---------- full-screen effects ---------- */
 let fxTimer = null;
 function fx(kind, tag, big, sub) {
   const el = $('fx');
   const col = {
-    f: ['var(--acc2)', '#ffffff', 'var(--ink)'],
+    f: ['var(--acc2)', '#ffffff', 'var(--ink2)'],
     s: ['var(--acc)', '#ffffff', 'var(--ink)'],
     w: ['var(--hot)', '#7a0a26', '#ffffff'],
-    m: ['var(--acc2)', 'var(--acc)', 'var(--ink)']
+    m: ['var(--acc2)', 'var(--acc)', 'var(--ink2)']
   }[kind];
   let h = '<div class="fx-wash" style="--fc:' + col[0] + '"></div>' +
     '<div class="fx-band" style="--fa:' + col[0] + ';--fb:' + col[1] + ';--ft:' + col[2] + '"><div class="fx-in">' +
@@ -47,7 +59,6 @@ function fx(kind, tag, big, sub) {
   fxTimer = setTimeout(() => { el.innerHTML = ''; }, 3600);
 }
 
-/* ---------- screens ---------- */
 function battersNow(L) {
   const out = (L.out || []).filter((x) => x.inn === L.inn);
   return out.concat([L.striker, L.non].filter(Boolean));
@@ -81,6 +92,39 @@ function detectEvents(m) {
   prev = { mid: m.id, inn: L.inn, runs: L.runs, wkts: L.wkts, balls: L.balls, sn: L.striker ? L.striker.name : '', bats };
 }
 
+/* ---------- team sheet pieces (PSL style) ---------- */
+function nameHtml(n) {
+  const w = String(n).trim().split(/\s+/);
+  return w.length > 1 ? esc(w.slice(0, -1).join(' ')) + ' <b>' + esc(w[w.length - 1]) + '</b>' : '<b>' + esc(w[0]) + '</b>';
+}
+function emblem(tm) {
+  return '<div class="em">' + (tm.logo
+    ? '<img alt="" src="' + esc(tm.logo) + '">'
+    : '<div class="o"></div><div class="i"></div><div class="code">' + esc(tm.short) + '</div>') + '</div>' +
+    '<div class="tn">' + String(tm.name).trim().split(/\s+/).map((w, i) => '<span style="--i:' + i + '">' + esc(w) + '</span>').join('') + '</div>';
+}
+function rowsHtml(c) {
+  const tpl = '1fr ' + (c.cols || []).map((w) => w + 'px').join(' ');
+  let h = '';
+  if (c.head) h += '<div class="sh-row head" style="grid-template-columns:' + tpl + '">' + c.head.map((x, i) => '<span class="' + (i ? 'c' : '') + '">' + esc(x) + '</span>').join('') + '</div>';
+  c.rows.forEach((r, i) => {
+    h += '<div class="sh-row' + (r.gold ? ' gold' : '') + (r.dim ? ' dim' : '') + '" style="--i:' + i + ';grid-template-columns:' + tpl + '"><span class="nmx">' + r.n + '</span>' +
+      r.c.map((x) => '<span class="c">' + x + '</span>').join('') + '</div>';
+  });
+  return h;
+}
+function sheet(c) {
+  return '<div class="sh-left"><div class="sh-title">' + c.title + '</div><div class="sh-sub">' + c.sub + '</div>' + rowsHtml(c) +
+    (c.foot ? '<div class="sh-foot">' + c.foot + '</div>' : '') + '</div><div class="sh-right">' + emblem(c.team) + '</div>';
+}
+function squadHtml(m, tsub) {
+  const col = (tm) => '<div><div class="sq-h">' + (tm.logo ? '<img alt="" src="' + esc(tm.logo) + '">' : '') + '<span>' + nameHtml(tm.name) + '</span></div>' +
+    ((tm.players || []).length
+      ? tm.players.map((p, i) => '<div class="sh-row" style="--i:' + i + ';grid-template-columns:1fr 80px"><span class="nmx">' + nameHtml(p) + '</span><span class="c">#' + (i + 1) + '</span></div>').join('')
+      : '<div class="sh-row" style="grid-template-columns:1fr"><span class="nmx">No players added</span></div>') + '</div>';
+  return '<div class="sq"><div class="sq-t">Squads · ' + tsub + '</div><div class="sq-g">' + col(m.team1) + col(m.team2) + '</div></div>';
+}
+
 function batTable(list) {
   let h = '<div class="tr h"><span>Batter</span><span>Runs</span><span>Balls</span><span>4s / 6s</span></div>';
   list.forEach((p) => {
@@ -96,12 +140,30 @@ function bowlTable(list) {
   return h;
 }
 
+/* ---------- which graphic to show ---------- */
 function build(k, m, ov, t) {
-  const L = m.live, bt = team(m, L.bat);
+  const L = m.live, bt = team(m, L.bat), bo = team(m, L.bowl);
   const left = m.overs * 6 - L.balls;
   const need = L.target ? L.target - L.runs : 0;
   const S = (x) => ['strip', x];
   const P = (title, body) => ['panel', title, body];
+  const SH = (c) => ['sheet', sheet(c)];
+  const tsub = esc((t && t.name ? t.name : 'CrickBD') + ' · Match ' + m.no);
+  const toss = esc(team(m, m.toss.winner).name + ' won the toss & elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl'));
+
+  const battingRows = (list) => {
+    const rows = list.map((p) => ({
+      n: nameHtml(p.name) + (p === L.striker ? ' *' : ''),
+      c: ['<b>' + p.r + '</b><small>(' + p.b + ')</small>', (p.f || 0) + ' / ' + (p.s || 0)],
+      gold: p === L.striker
+    }));
+    return rows;
+  };
+  const bowlingRows = (list) => list.map((p) => ({
+    n: nameHtml(p.name) + (L.bowler === p.name ? ' *' : ''),
+    c: [ovs(p.b), '<b>' + p.w + '</b> - ' + p.r],
+    gold: L.bowler === p.name
+  }));
 
   switch (k) {
     case 'custom': return ov.custom ? S(ov.custom) : null;
@@ -121,6 +183,45 @@ function build(k, m, ov, t) {
       const o = (L.out || []).filter((x) => x.inn === L.inn).pop();
       return S(o ? 'Last wicket: ' + o.name + ' ' + o.r + ' (' + o.b + ')' : 'No wicket yet');
     }
+
+    case 'team1': case 'team2': {
+      const tm = k === 'team2' ? m.team2 : m.team1;
+      const pl = tm.players || [];
+      return SH({
+        team: tm, title: nameHtml(tm.name), sub: tsub + ' · Playing XI', cols: [110], foot: toss,
+        rows: pl.length ? pl.map((p, i) => ({ n: nameHtml(p), c: ['#' + (i + 1)] })) : [{ n: 'No players added', c: [''] }]
+      });
+    }
+    case 'squad': return ['sheet', squadHtml(m, tsub)];
+
+    case 'batt': {
+      const list = battersNow(L);
+      const rows = battingRows(list);
+      const seen = new Set(list.map((p) => p.name));
+      (bt.players || []).filter((n) => !seen.has(n)).forEach((n) => rows.push({ n: nameHtml(n), c: ['—', '—'], dim: true }));
+      return SH({ team: bt, title: nameHtml(bt.name), sub: tsub + ' · Batting', head: ['Batter', 'Runs', '4s / 6s'], cols: [190, 170], rows: rows.slice(0, 11) });
+    }
+    case 'bowl': {
+      const rows = bowlingRows(Object.values(L.bowlers || {}));
+      return SH({ team: bo, title: nameHtml(bo.name), sub: tsub + ' · Bowling', head: ['Bowler', 'Overs', 'W - R'], cols: [170, 190], rows: rows.length ? rows : [{ n: 'No bowler yet', c: ['', ''] }] });
+    }
+    case 'match': {
+      const row = (n) => {
+        const sc = n === L.bat ? { runs: L.runs, wickets: L.wkts, balls: L.balls } : (m.score[n] && L.inn === 2 ? m.score[n] : null);
+        return { n: nameHtml(team(m, n).name), c: [sc ? '<b>' + sc.runs + '-' + sc.wickets + '</b>' : '-', sc ? ovs(sc.balls) : ''], gold: n === L.bat };
+      };
+      const sub = L.done ? m.result : (L.inn === 2 ? 'Target ' + L.target : '1st innings in progress');
+      return SH({ team: bt, title: '<b>Match</b> Summary', sub: tsub, head: ['Team', 'Score', 'Overs'], cols: [210, 160], rows: [row(1), row(2)], foot: esc(sub) });
+    }
+    case 'topRun': {
+      const rows = battingRows(battersNow(L).slice().sort((a, b) => b.r - a.r).slice(0, 3));
+      return SH({ team: bt, title: '<b>Top</b> Run Scorers', sub: tsub, head: ['Batter', 'Runs', '4s / 6s'], cols: [190, 170], rows });
+    }
+    case 'topWicket': {
+      const rows = bowlingRows(Object.values(L.bowlers || {}).sort((a, b) => b.w - a.w).slice(0, 3));
+      return SH({ team: bo, title: '<b>Top</b> Wicket Takers', sub: tsub, head: ['Bowler', 'Overs', 'W - R'], cols: [170, 190], rows: rows.length ? rows : [{ n: 'No bowler yet', c: ['', ''] }] });
+    }
+
     case 'toss': {
       const w = team(m, m.toss.winner);
       return P('Toss', '<div class="huge">' + esc(w.name) + '</div><div class="mid">won the toss and elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl') + ' first</div>');
@@ -130,33 +231,15 @@ function build(k, m, ov, t) {
     case 'opening':
       return P('Match ' + m.no + (m.type ? ' · ' + esc(m.type) : ''),
         '<div class="vs"><span>' + esc(m.team1.name) + '</span><i>VS</i><span>' + esc(m.team2.name) + '</span></div><div class="mid">' + esc(m.venue || '') + ' · ' + m.overs + ' overs</div>');
-    case 'team1': case 'team2': case 'squad': {
-      const tm = k === 'team2' ? m.team2 : m.team1;
-      return k === 'squad'
-        ? P('Squads', '<div class="vs"><span>' + esc(m.team1.name) + '</span><i>VS</i><span>' + esc(m.team2.name) + '</span></div>')
-        : P('Team', '<div class="huge">' + esc(tm.name) + '</div><div class="mid">' + esc(tm.short) + '</div>');
-    }
-    case 'match': {
-      const row = (n) => {
-        const sc = n === L.bat ? { runs: L.runs, wickets: L.wkts, balls: L.balls } : (m.score[n] && L.inn === 2 ? m.score[n] : null);
-        return '<div class="tr" style="grid-template-columns:1fr 200px 200px"><span>' + esc(team(m, n).name) + '</span><span><b>' + (sc ? sc.runs + '-' + sc.wickets : '-') + '</b></span><span>' + (sc ? ovs(sc.balls) : '') + '</span></div>';
-      };
-      let sub = L.done ? m.result : (L.inn === 2 ? 'Target ' + L.target : '1st innings');
-      return P('Match Summary', row(1) + row(2) + '<div class="res">' + esc(sub) + '</div>');
-    }
-    case 'batt': return P('Batting', batTable(battersNow(L)));
-    case 'bowl': return P('Bowling', bowlTable(Object.values(L.bowlers || {})));
-    case 'topRun': return P('Top Run Scorers', batTable(battersNow(L).sort((a, b) => b.r - a.r).slice(0, 3)));
-    case 'topWicket': return P('Top Wicket Takers', bowlTable(Object.values(L.bowlers || {}).sort((a, b) => b.w - a.w).slice(0, 3)));
     case 'newBatter': return P('New Batter', '<div class="huge">' + esc(ov.name) + '</div>');
     case 'newBowler': return P('New Bowler', '<div class="huge">' + esc(ov.name) + '</div>');
     case 'motm': return P('Man of the Match', '<div class="huge">' + esc(ov.player) + '</div>');
     case 'playerMatch': {
       const bat = battersNow(L).find((x) => x.name === ov.player);
-      const bo = (L.bowlers || {})[ov.player];
+      const bw = (L.bowlers || {})[ov.player];
       let h = '<div class="huge" style="font-size:84px">' + esc(ov.player) + '</div>';
       if (bat) h += '<div class="mid">Batting: <b style="color:var(--acc)">' + bat.r + '</b> (' + bat.b + ') · SR ' + sr(bat.r, bat.b) + ' · 4s ' + (bat.f || 0) + ' · 6s ' + (bat.s || 0) + '</div>';
-      if (bo) h += '<div class="mid">Bowling: <b style="color:var(--acc)">' + bo.w + '-' + bo.r + '</b> (' + ovs(bo.b) + ' ov)</div>';
+      if (bw) h += '<div class="mid">Bowling: <b style="color:var(--acc)">' + bw.w + '-' + bw.r + '</b> (' + ovs(bw.b) + ' ov)</div>';
       return P('This Match', h);
     }
     default: return window.buildExtra ? window.buildExtra(k, m, ov, t) : null;
@@ -164,7 +247,9 @@ function build(k, m, ov, t) {
 }
 
 /* ---------- main draw ---------- */
-let lastRaw = '', lastStrip = '', lastPanel = '';
+const logoIn = (tm) => (tm.logo ? '<img alt="" src="' + esc(tm.logo) + '">' : esc(tm.short));
+let lastRaw = '', lastStrip = '', lastPanel = '', lastSheet = '', lastSheetKey = '';
+
 function tick() {
   const raw = localStorage.getItem('crickbd_current_match') + '|' + localStorage.getItem('crickbd_overlay') + '|' + localStorage.getItem('crickbd_current_tournament');
   if (raw === lastRaw) return;
@@ -178,51 +263,89 @@ function tick() {
 
   const forced = params.get('theme');
   const theme = forced ? Number(forced) : (ov.theme || 1);
-  stage.classList.toggle('t1', theme !== 2);
+  stage.classList.toggle('t1', theme === 1 || (theme !== 2 && theme !== 3));
   stage.classList.toggle('t2', theme === 2);
+  stage.classList.toggle('t3', theme === 3);
   stage.classList.toggle('hide', !!ov.hide);
+  applyColors(ov);
 
   detectEvents(m);
 
-  /* score bug */
   const bat = team(m, L.bat), bowl = team(m, L.bowl);
-  $('bug').classList.remove('off');
-  $('bTour').textContent = t && t.name ? t.name : 'CRICKBD';
-  $('bInn').textContent = L.inn === 2 ? '2ND INNINGS · TARGET ' + L.target : '1ST INNINGS';
-  $('bTeam').textContent = bat.short;
-  $('bTeam2').textContent = bowl.short;
-  $('bRuns').textContent = L.runs;
-  $('bWkts').textContent = L.wkts;
-  $('bOvers').textContent = ovs(L.balls);
-  $('bCrr').textContent = rate(L.runs, L.balls);
-
   const s = L.striker, n = L.non;
-  $('bS1n').textContent = s ? s.name + ' *' : '-';
-  $('bS1r').textContent = s ? s.r : '';
-  $('bS1b').textContent = s ? '(' + s.b + ')' : '';
-  $('bS2n').textContent = n ? n.name : '-';
-  $('bS2r').textContent = n ? n.r : '';
-  $('bS2b').textContent = n ? '(' + n.b + ')' : '';
-
   const b = L.bowler ? L.bowlers[L.bowler] : null;
-  $('bBn').textContent = b ? b.name : '-';
-  $('bBf').textContent = b ? b.w + '-' + b.r + ' (' + ovs(b.b) + ')' : '';
-  $('bBalls').innerHTML = (L.over || []).map((x) => {
-    const c = x === '4' ? 'f' : x === '6' ? 's' : /W/.test(x) ? 'w' : '';
-    return '<i class="' + c + '">' + esc(x) + '</i>';
-  }).join('');
+  const isT3 = theme === 3;
+  $('bug').style.display = isT3 ? 'none' : '';
+  $('bug3').style.display = isT3 ? '' : 'none';
 
-  let sub;
-  if (L.done) sub = m.result;
-  else if (L.inn === 2) {
-    const left = m.overs * 6 - L.balls, need = Math.max(L.target - L.runs, 0);
-    sub = bat.short + ' need ' + need + ' from ' + left + ' balls · RRR ' + (left > 0 ? rate(need, left) : '0.00');
-  } else sub = team(m, m.toss.winner).short + ' won the toss · elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl');
-  if (ov.speed && ov.speedVal) sub += ' · ' + ov.speedVal + ' km/h';
-  $('bSub').textContent = sub;
+  if (!isT3) {
+    /* theme 1 and 2 score bug */
+    $('bug').classList.remove('off');
+    $('bTour').textContent = t && t.name ? t.name : 'CRICKBD';
+    $('bInn').textContent = L.inn === 2 ? '2ND INNINGS · TARGET ' + L.target : '1ST INNINGS';
+    $('bTeam').textContent = bat.short;
+    $('bTeam2').textContent = bowl.short;
+    $('bRuns').textContent = L.runs;
+    $('bWkts').textContent = L.wkts;
+    $('bOvers').textContent = ovs(L.balls);
+    $('bCrr').textContent = rate(L.runs, L.balls);
+    $('bS1n').textContent = s ? s.name + ' *' : '-';
+    $('bS1r').textContent = s ? s.r : '';
+    $('bS1b').textContent = s ? '(' + s.b + ')' : '';
+    $('bS2n').textContent = n ? n.name : '-';
+    $('bS2r').textContent = n ? n.r : '';
+    $('bS2b').textContent = n ? '(' + n.b + ')' : '';
+    $('bBn').textContent = b ? b.name : '-';
+    $('bBf').textContent = b ? b.w + '-' + b.r + ' (' + ovs(b.b) + ')' : '';
+    $('bBalls').innerHTML = (L.over || []).map((x) => {
+      const c = x === '4' ? 'f' : x === '6' ? 's' : /W/.test(x) ? 'w' : '';
+      return '<i class="' + c + '">' + esc(x) + '</i>';
+    }).join('');
+    let sub;
+    if (L.done) sub = m.result;
+    else if (L.inn === 2) {
+      const left = m.overs * 6 - L.balls, need = Math.max(L.target - L.runs, 0);
+      sub = bat.short + ' need ' + need + ' from ' + left + ' balls · RRR ' + (left > 0 ? rate(need, left) : '0.00');
+    } else sub = team(m, m.toss.winner).short + ' won the toss · elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl');
+    if (ov.speed && ov.speedVal) sub += ' · ' + ov.speedVal + ' km/h';
+    $('bSub').textContent = sub;
+  } else {
+    /* theme 3 (BBL style bar) */
+    $('bug3').classList.remove('off');
+    $('xLogoL').innerHTML = logoIn(bat);
+    $('xLogoR').innerHTML = logoIn(bowl);
+    $('xRuns').textContent = L.runs;
+    $('xWkts').textContent = L.wkts;
+    $('xOvers').textContent = ovs(L.balls);
+    const cell = (p) => (p ? '<span class="xn">' + esc(p.name) + '</span><b>' + p.r + '</b><em>' + p.b + '</em>' : '<span class="xn">-</span>');
+    $('xB1').innerHTML = cell(s);
+    $('xB2').innerHTML = cell(n);
 
-  /* strip or panel (re-draw only when content changes, so animations do not restart) */
-  const strip = $('strip'), screen = $('screen');
+    const rem = m.overs * 6 - L.balls;
+    const crr = L.balls ? L.runs / (L.balls / 6) : 0;
+    const proj = (rt) => L.runs + Math.round(rt * rem / 6);
+    let pj;
+    if (L.done) pj = esc(m.result);
+    else if (L.inn === 2) {
+      const need = Math.max(L.target - L.runs, 0);
+      pj = 'Need <b>' + need + '</b> from <b>' + rem + '</b> balls · RRR <b>' + (rem > 0 ? rate(need, rem) : '0.00') + '</b>';
+    } else {
+      pj = 'Projected: current <b>' + proj(crr) + '</b> 6 RPO <b>' + proj(6) + '</b> 8 RPO <b>' + proj(8) + '</b> 10 RPO <b>' + proj(10) + '</b>';
+    }
+    if (ov.speed && ov.speedVal) pj += ' · ' + esc(ov.speedVal) + ' km/h';
+    $('xProj').innerHTML = pj;
+
+    $('xBn').innerHTML = b ? esc(b.name) + ' <b>' + b.w + ' - ' + b.r + '</b><em>' + ovs(b.b) + '</em>' : '-';
+    const balls = (L.over || []).map((x) => {
+      const c = x === '4' ? 'f' : x === '6' ? 's' : /W/.test(x) ? 'w' : 'n';
+      return '<i class="' + c + '">' + esc(x) + '</i>';
+    });
+    while (balls.length < 6) balls.push('<i></i>');
+    $('xBalls').innerHTML = balls.join('');
+  }
+
+  /* strip / sheet / panel (redraw only when the content changes, so animations do not restart) */
+  const strip = $('strip'), screen = $('screen'), shEl = $('sheet');
   const r = ov.screen && ov.screen !== 'none' ? build(ov.screen, m, ov, t) : null;
 
   if (r && r[0] === 'strip') {
@@ -235,6 +358,16 @@ function tick() {
     if (html !== lastPanel) { screen.innerHTML = html; lastPanel = html; }
     screen.classList.add('show');
   } else { screen.classList.remove('show'); lastPanel = ''; }
+
+  if (r && r[0] === 'sheet') {
+    if (r[1] !== lastSheet) {
+      shEl.classList.toggle('still', lastSheetKey === ov.screen && shEl.classList.contains('show'));
+      shEl.querySelector('.sh-in').innerHTML = r[1];
+      lastSheet = r[1];
+      lastSheetKey = ov.screen;
+    }
+    shEl.classList.add('show');
+  } else { shEl.classList.remove('show'); lastSheet = ''; lastSheetKey = ''; }
 }
 
 addEventListener('storage', tick);
