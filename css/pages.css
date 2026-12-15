@@ -1,0 +1,16 @@
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;box-shadow:0 2px 10px #0001}
+.card h3{margin:0 0 4px;font-size:18px}
+.muted{opacity:.7;font-size:14px}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sbtn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;color:#fff;background:#1d5fe0}
+.sbtn.g{background:var(--green)}.sbtn.r{background:var(--red)}.sbtn.d{background:#475569}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chipx{background:#e0e7ff;color:#0a1a4a;padding:6px 12px;border-radius:99px;font-size:14px;display:flex;gap:8px;align-items:center}
+.chipx button{border:0;background:none;font-size:18px;color:#c1123c;padding:0}
+@media(prefers-color-scheme:dark){.chipx{background:#1d2c6b;color:#fff}}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.statgrid div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.statgrid b{display:block;font-size:22px}.statgrid small{opacity:.7}
+.empty{text-align:center;opacity:.6;padding:30px 0}
+.pitem{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;font:inherit;color:inherit;background:var(--card);border-radius:12px;padding:12px 14px;margin-top:8px;text-align:left}
+.pitem b{color:var(--green)}
