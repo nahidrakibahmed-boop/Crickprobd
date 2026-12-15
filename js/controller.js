@@ -3,12 +3,6 @@ let m = null;
 let L = null;
 
 try { m = JSON.parse(localStorage.getItem('crickbd_current_match')); } catch (e) {}
-if (!m) {
-  alert('No match found. Please create a match first.');
-  location.href = 'match.html';
-} else {
-  start();
-}
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -55,10 +49,14 @@ function start() {
   }
   L = m.live;
   L.ovr = L.ovr || {}; L.pr = L.pr || 0; L.pb = L.pb || 0; L.wag = L.wag || [];
-  ensurePlayers();
-  save();
+  L.out = L.out || []; L.history = L.history || [];
   render();
   bindEvents();
+  setTimeout(() => {
+    ensurePlayers();
+    save();
+    render();
+  }, 100);
 }
 
 function ensurePlayers() {
@@ -121,7 +119,7 @@ function ball(runs, extra, wicket) {
 
   if (wicket) {
     L.wkts++;
-    (L.out = L.out || []).push({ inn: L.inn, name: s.name, r: s.r, b: s.b, f: s.f, s: s.s });
+    L.out.push({ inn: L.inn, name: s.name, r: s.r, b: s.b, f: s.f, s: s.s });
     L.lastP = { a: s.name, b: L.non ? L.non.name : '', runs: L.pr, balls: L.pb };
     L.pr = 0; L.pb = 0;
     label += label === '0' ? 'W' : '+W';
@@ -170,7 +168,7 @@ function endInnings() {
   // archive this innings (used for tournament stats)
   (m.archive = m.archive || []).push({
     inn: L.inn, bat: L.bat,
-    bats: (L.out || []).filter((x) => x.inn === L.inn).concat([L.striker, L.non].filter(Boolean))
+    bats: L.out.filter((x) => x.inn === L.inn).concat([L.striker, L.non].filter(Boolean))
       .map((p) => ({ name: p.name, r: p.r, b: p.b, f: p.f || 0, s: p.s || 0 })),
     bowls: Object.values(L.bowlers || {}).map((x) => ({ name: x.name, b: x.b, r: x.r, w: x.w }))
   });
@@ -304,4 +302,12 @@ function bindEvents() {
     if (!isNaN(ov)) L.balls = ov * 6 + (bl || 0);
     save(); render();
   });
+}
+
+/* ---------- start (must stay at the very end of the file) ---------- */
+if (!m) {
+  alert('No match found. Please create a match first.');
+  location.href = 'match.html';
+} else {
+  start();
 }
