@@ -1,0 +1,58 @@
+(function () {
+  /* register the service worker */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+
+  var btn = document.getElementById('installBtn');
+  var hint = document.getElementById('installHint');
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  var deferred = null;
+
+  function showHint(text) {
+    if (!hint) return;
+    hint.textContent = text;
+    hint.hidden = false;
+  }
+
+  if (standalone) {
+    if (btn) btn.hidden = true;
+    return;
+  }
+
+  /* Android / Chrome / Brave: real install prompt */
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    if (btn) btn.hidden = false;
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferred = null;
+    if (btn) btn.hidden = true;
+    showHint('App installed ✓');
+  });
+
+  if (btn) {
+    btn.addEventListener('click', function () {
+      if (deferred) {
+        deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+      } else {
+        showHint('Tap the browser menu (⋮) and choose “Install app” or “Add to Home screen”.');
+      }
+    });
+    /* iPhone has no install prompt: show the manual steps */
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (ios) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        showHint('On iPhone: tap the Share button, then “Add to Home Screen”.');
+      });
+    }
+    /* if the browser never fires the prompt, still offer the button with manual steps */
+    setTimeout(function () { if (!deferred && btn.hidden && !standalone) btn.hidden = false; }, 2500);
+  }
+})();
