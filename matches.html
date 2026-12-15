@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matches – CrickBD</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+<header class="topbar">
+  <a href="index.html" class="back" aria-label="Back">←</a>
+  <div class="logo">Crick<b>BD</b></div>
+  <span class="live">LIVE</span>
+</header>
+<main class="page">
+  <h2 class="ptitle">Matches</h2>
+  <p class="sub">Continue, review or delete your matches</p>
+  <a class="btn create" href="match.html" style="display:block">+ New Match</a>
+  <div id="list"></div>
+
+  <div class="card">
+    <h3>Backup &amp; Restore</h3>
+    <div class="muted">Save all your tournaments, teams and matches to a file, or load them back.</div>
+    <div class="acts">
+      <button class="sbtn g" id="bExport">Export Backup</button>
+      <button class="sbtn d" id="bImport">Import Backup</button>
+      <input type="file" id="fImport" accept="application/json,.json" hidden>
+    </div>
+  </div>
+</main>
+<script src="js/matches.js"></script>
+</body>
+</html>
