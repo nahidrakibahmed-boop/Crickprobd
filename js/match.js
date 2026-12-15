@@ -1,4 +1,3 @@
-/* show any script error on screen, so problems are easy to spot */
 window.addEventListener('error', function (e) {
   alert('Script error: ' + e.message);
 });
@@ -14,17 +13,52 @@ window.addEventListener('error', function (e) {
     try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; }
   };
 
+  /* ---------- build the player boxes if the page does not have them ---------- */
+  if (!document.getElementById('crickbdPlayerStyle')) {
+    var st = document.createElement('style');
+    st.id = 'crickbdPlayerStyle';
+    st.textContent =
+      '.pblock{background:var(--card);border:1.5px solid #9aa8d8;border-radius:14px;padding:12px}' +
+      '.phead{display:flex;justify-content:space-between;align-items:center;font-weight:600}' +
+      '.cnt{font-weight:700;color:var(--red)}.cnt.ok{color:var(--green)}' +
+      '.padd{display:flex;gap:8px;margin-top:10px}.padd input{flex:1;min-width:0}' +
+      '.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}' +
+      '.chipx{background:#e0e7ff;color:#0a1a4a;padding:6px 12px;border-radius:99px;font-size:14px;display:flex;gap:8px;align-items:center}' +
+      '.chipx button{border:0;background:none;font-size:18px;color:#c1123c;padding:0}' +
+      '.sbtn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;color:#fff;background:#1d5fe0}' +
+      '.sbtn.g{background:var(--green)}';
+    document.head.appendChild(st);
+  }
+  [1, 2].forEach(function (n) {
+    if ($('cnt' + n)) return;
+    var anchor = $('t' + n + 'Short');
+    if (!anchor) return;
+    var after = anchor.closest('label') || anchor;
+    var box = document.createElement('div');
+    box.className = 'pblock';
+    box.innerHTML =
+      '<div class="phead"><span>Team ' + n + ' Players</span><span class="cnt" id="cnt' + n + '">0/11</span></div>' +
+      '<div class="padd"><input type="text" id="p' + n + 'In" placeholder="Player name (or many, separated by comma)" autocomplete="off">' +
+      '<button type="button" class="sbtn g" id="p' + n + 'Add">Add</button></div>' +
+      '<div class="chips" id="chips' + n + '"></div>';
+    after.parentNode.insertBefore(box, after.nextSibling);
+  });
+
   var tournament = rd('crickbd_current_tournament', null);
   var teams = rd('crickbd_teams', []);
+  var allMatches = rd('crickbd_matches', []);
+  var squad = { 1: [], 2: [] };
 
   if (tournament) {
     $('tourBanner').textContent = tournament.name + (tournament.place ? ' · ' + tournament.place : '');
     $('mVenue').value = tournament.place || '';
     $('mOvers').value = tournament.format === 'T10' ? 10 : tournament.format === 'ODI' ? 50 : 20;
+    var count = allMatches.filter(function (m) { return m.tournamentId === tournament.id; }).length;
+    $('mNo').value = count + 1;
   }
   $('mDate').value = new Date().toISOString().slice(0, 10);
 
-  /* saved teams -> suggestions (skipped safely if the list is not on the page) */
+  /* saved teams -> suggestions */
   var dl = $('teamList');
   if (dl) dl.innerHTML = teams.map(function (t) { return '<option value="' + esc(t.name) + '">'; }).join('');
   var byName = function (n) {
@@ -32,7 +66,49 @@ window.addEventListener('error', function (e) {
     return teams.filter(function (t) { return t.name.toLowerCase() === q; })[0];
   };
 
-  /* ---------- toss dropdown: always rebuilt from the current team names ---------- */
+  var need = function () { return Math.max(2, Number($('mPlayers').value) || 11); };
+
+  /* ---------- player lists ---------- */
+  function drawSquad(n) {
+    var list = squad[n];
+    $('chips' + n).innerHTML = list.map(function (p, j) {
+      return '<span class="chipx">' + esc(p) + '<button type="button" data-rm="' + n + ',' + j + '" aria-label="Remove">×</button></span>';
+    }).join('');
+    var c = $('cnt' + n);
+    c.textContent = list.length + '/' + need();
+    c.className = 'cnt' + (list.length === need() ? ' ok' : '');
+  }
+
+  function addPlayers(n) {
+    var inp = $('p' + n + 'In');
+    var names = inp.value.split(/[,\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    var full = false;
+    names.forEach(function (name) {
+      if (squad[n].length >= need()) { full = true; return; }
+      var dup = squad[n].some(function (p) { return p.toLowerCase() === name.toLowerCase(); });
+      if (!dup) squad[n].push(name);
+    });
+    if (full) alert('Team ' + n + ' already has ' + need() + ' players.');
+    inp.value = '';
+    drawSquad(n);
+    inp.focus();
+  }
+
+  [1, 2].forEach(function (n) {
+    $('p' + n + 'Add').addEventListener('click', function () { addPlayers(n); });
+    $('p' + n + 'In').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); addPlayers(n); }
+    });
+    $('chips' + n).addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      squad[n].splice(Number(b.dataset.rm.split(',')[1]), 1);
+      drawSquad(n);
+    });
+  });
+  $('mPlayers').addEventListener('input', function () { drawSquad(1); drawSquad(2); });
+
+  /* ---------- toss dropdown ---------- */
   function updateToss() {
     var n1 = $('t1Name').value.trim();
     var n2 = $('t2Name').value.trim();
@@ -46,42 +122,48 @@ window.addEventListener('error', function (e) {
     if (old === '1' || old === '2') sel.value = old;
   }
 
-  function wire(nameId, shortId) {
-    var el = $(nameId);
+  function wire(n) {
+    var el = $('t' + n + 'Name');
     ['input', 'change', 'keyup', 'blur', 'paste'].forEach(function (ev) {
       el.addEventListener(ev, function () { setTimeout(updateToss, 0); });
     });
     el.addEventListener('change', function () {
       var f = byName(el.value);
-      if (f) $(shortId).value = f.short;
+      if (f) {
+        $('t' + n + 'Short').value = f.short;
+        if (!squad[n].length) { squad[n] = f.players.slice(0, need()); drawSquad(n); }
+      }
     });
     el.addEventListener('blur', function () {
-      var s = $(shortId);
+      var s = $('t' + n + 'Short');
       if (!s.value) s.value = el.value.trim().slice(0, 3).toUpperCase();
     });
   }
-  wire('t1Name', 't1Short');
-  wire('t2Name', 't2Short');
+  wire(1);
+  wire(2);
 
   ['focus', 'mousedown', 'touchstart', 'click'].forEach(function (ev) {
     $('tossWinner').addEventListener(ev, updateToss);
   });
   updateToss();
+  drawSquad(1);
+  drawSquad(2);
 
   /* ---------- start scoring ---------- */
   $('matchForm').addEventListener('submit', function (e) {
     e.preventDefault();
     updateToss();
 
-    var f1 = byName($('t1Name').value);
-    var f2 = byName($('t2Name').value);
-    var team1 = { name: $('t1Name').value.trim(), short: $('t1Short').value.trim().toUpperCase(), players: f1 ? f1.players.slice() : [] };
-    var team2 = { name: $('t2Name').value.trim(), short: $('t2Short').value.trim().toUpperCase(), players: f2 ? f2.players.slice() : [] };
+    var team1 = { name: $('t1Name').value.trim(), short: $('t1Short').value.trim().toUpperCase(), players: squad[1].slice() };
+    var team2 = { name: $('t2Name').value.trim(), short: $('t2Short').value.trim().toUpperCase(), players: squad[2].slice() };
 
     if (team1.name.toLowerCase() === team2.name.toLowerCase()) {
       alert('Team 1 and Team 2 must have different names.');
       return;
     }
+    var k = need();
+    if (team1.players.length !== k) { alert('Team 1 needs exactly ' + k + ' players (now ' + team1.players.length + ').'); return; }
+    if (team2.players.length !== k) { alert('Team 2 needs exactly ' + k + ' players (now ' + team2.players.length + ').'); return; }
 
     var tossWinner = $('tossWinner').value;
     var choice = $('tossChoice').value;
@@ -97,7 +179,7 @@ window.addEventListener('error', function (e) {
       type: $('mType').value.trim(),
       team1: team1, team2: team2,
       overs: Number($('mOvers').value),
-      players: Number($('mPlayers').value),
+      players: k,
       venue: $('mVenue').value.trim(),
       date: $('mDate').value,
       toss: { winner: tossTeam, choice: choice },
@@ -110,6 +192,15 @@ window.addEventListener('error', function (e) {
     };
 
     try {
+      /* remember the teams and their players for next time */
+      var saved = rd('crickbd_teams', []);
+      [team1, team2].forEach(function (t) {
+        var f = saved.filter(function (x) { return x.name.toLowerCase() === t.name.toLowerCase(); })[0];
+        if (f) { f.short = t.short; f.players = t.players.slice(); }
+        else saved.push({ id: 'tm_' + Date.now() + Math.floor(Math.random() * 1000), name: t.name, short: t.short, players: t.players.slice() });
+      });
+      localStorage.setItem('crickbd_teams', JSON.stringify(saved));
+
       localStorage.setItem('crickbd_current_match', JSON.stringify(match));
       var all = rd('crickbd_matches', []);
       all.push(match);
