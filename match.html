@@ -6,10 +6,21 @@
 <title>Create New Match – CrickBD</title>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/pages.css">
+<style>
+.pblock{background:var(--card);border:1.5px solid #9aa8d8;border-radius:14px;padding:12px}
+.phead{display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.cnt{font-weight:700;color:var(--red)}
+.cnt.ok{color:var(--green)}
+.padd{display:flex;gap:8px;margin-top:10px}
+.padd input{flex:1;min-width:0}
+.hist{margin-top:26px}
+.hrow{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:0 2px 10px #0001}
+</style>
 </head>
 <body>
 <header class="topbar">
-  <a href="matches.html" class="back" aria-label="Back">←</a>
+  <a href="tournament.html" class="back" aria-label="Back">←</a>
   <div class="logo">Crick<b>BD</b></div>
   <span class="live">LIVE</span>
 </header>
@@ -17,7 +28,7 @@
 <main class="page">
   <div class="banner" id="tourBanner">No tournament selected</div>
   <h2 class="ptitle">Create a New Match</h2>
-  <p class="sub">Set up teams, overs and toss</p>
+  <p class="sub">Set up teams, players, overs and toss</p>
 
   <form id="matchForm" class="form">
     <div class="row">
@@ -29,21 +40,6 @@
       </label>
     </div>
 
-    <label>Team 1 Name
-      <input type="text" id="t1Name" list="teamList" placeholder="e.g. Rajshahi Warriors" autocomplete="off" required>
-    </label>
-    <label>Team 1 Short Name
-      <input type="text" id="t1Short" maxlength="4" placeholder="e.g. RAJ" required>
-    </label>
-
-    <label>Team 2 Name
-      <input type="text" id="t2Name" list="teamList" placeholder="e.g. Dhaka Dynamites" autocomplete="off" required>
-    </label>
-    <label>Team 2 Short Name
-      <input type="text" id="t2Short" maxlength="4" placeholder="e.g. DHK" required>
-    </label>
-    <datalist id="teamList"></datalist>
-
     <div class="row">
       <label>Overs
         <input type="number" id="mOvers" min="1" max="100" value="20" required>
@@ -52,6 +48,37 @@
         <input type="number" id="mPlayers" min="2" max="15" value="11" required>
       </label>
     </div>
+
+    <label>Team 1 Name
+      <input type="text" id="t1Name" list="teamList" placeholder="e.g. Rajshahi Warriors" autocomplete="off" required>
+    </label>
+    <label>Team 1 Short Name
+      <input type="text" id="t1Short" maxlength="4" placeholder="e.g. RAJ" required>
+    </label>
+    <div class="pblock">
+      <div class="phead"><span>Team 1 Players</span><span class="cnt" id="cnt1">0/11</span></div>
+      <div class="padd">
+        <input type="text" id="p1In" placeholder="Player name (or many, separated by comma)" autocomplete="off">
+        <button type="button" class="sbtn g" id="p1Add">Add</button>
+      </div>
+      <div class="chips" id="chips1"></div>
+    </div>
+
+    <label>Team 2 Name
+      <input type="text" id="t2Name" list="teamList" placeholder="e.g. Dhaka Dynamites" autocomplete="off" required>
+    </label>
+    <label>Team 2 Short Name
+      <input type="text" id="t2Short" maxlength="4" placeholder="e.g. DHK" required>
+    </label>
+    <div class="pblock">
+      <div class="phead"><span>Team 2 Players</span><span class="cnt" id="cnt2">0/11</span></div>
+      <div class="padd">
+        <input type="text" id="p2In" placeholder="Player name (or many, separated by comma)" autocomplete="off">
+        <button type="button" class="sbtn g" id="p2Add">Add</button>
+      </div>
+      <div class="chips" id="chips2"></div>
+    </div>
+    <datalist id="teamList"></datalist>
 
     <label>Venue
       <input type="text" id="mVenue" placeholder="Match venue">
@@ -76,8 +103,13 @@
 
     <button type="submit" class="btn create">Start Scoring</button>
   </form>
+
+  <section class="hist" id="histBox">
+    <h2 class="ptitle">Match History</h2>
+    <div id="history"></div>
+  </section>
 </main>
 
-<script src="js/match.js?v=3"></script>
+<script src="js/match.js?v=5"></script>
 </body>
 </html>
