@@ -21,13 +21,36 @@
     <a class="theme" id="theme2" href="overlay.html?theme=2&bg=1"><div class="pv pv2"></div>Theme 2 · Champions Trophy<br><small>Tap to preview</small></a>
   </div>
   <div class="form" style="margin-top:20px">
+    <label>Your room code
+      <input type="text" id="roomCode" readonly>
+    </label>
     <label>Overlay link (use this in OBS)
       <input type="text" id="ovLink" readonly>
     </label>
+    <button type="button" class="btn create" id="copyLink">Copy Overlay Link</button>
   </div>
 </main>
 <script>
-document.getElementById('ovLink').value = new URL('overlay.html', location.href).href;
+(function () {
+  var room = localStorage.getItem('crickbd_room');
+  if (!room) {
+    var chars = 'abcdefghjkmnpqrstuvwxyz23456789', a = new Uint8Array(8);
+    crypto.getRandomValues(a);
+    room = '';
+    for (var i = 0; i < 8; i++) room += chars[a[i] % chars.length];
+    localStorage.setItem('crickbd_room', room);
+  }
+  var url = new URL('overlay.html', location.href).href + '?room=' + room;
+  document.getElementById('roomCode').value = room;
+  document.getElementById('ovLink').value = url;
+  document.getElementById('copyLink').addEventListener('click', function () {
+    var b = this;
+    function done() { b.textContent = 'Copied ✓'; setTimeout(function () { b.textContent = 'Copy Overlay Link'; }, 1500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () { prompt('Copy this link:', url); });
+    } else prompt('Copy this link:', url);
+  });
+})();
 </script>
 </body>
 </html>
