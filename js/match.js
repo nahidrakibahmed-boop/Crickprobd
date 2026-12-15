@@ -30,22 +30,31 @@ window.addEventListener('error', function (e) {
       '.sbtn.g{background:var(--green)}.sbtn.r{background:var(--red)}' +
       '.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.muted{opacity:.7;font-size:14px}' +
       '.hist{margin-top:26px}.hrow{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:0 2px 10px #0001}' +
-      '.empty{text-align:center;opacity:.6;padding:24px 0}';
+      '.empty{text-align:center;opacity:.6;padding:24px 0}' +
+      '.lgrow{display:flex;align-items:center;gap:12px}.lgimg{width:64px;height:64px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid #9aa8d8}';
     document.head.appendChild(st);
   }
   [1, 2].forEach(function (n) {
-    if ($('cnt' + n)) return;
     var anchor = $('t' + n + 'Short');
     if (!anchor) return;
     var after = anchor.closest('label') || anchor;
-    var box = document.createElement('div');
-    box.className = 'pblock';
-    box.innerHTML =
-      '<div class="phead"><span>Team ' + n + ' Players</span><span class="cnt" id="cnt' + n + '">0/11</span></div>' +
-      '<div class="padd"><input type="text" id="p' + n + 'In" placeholder="Player name (or many, separated by comma)" autocomplete="off">' +
-      '<button type="button" class="sbtn g" id="p' + n + 'Add">Add</button></div>' +
-      '<div class="chips" id="chips' + n + '"></div>';
-    after.parentNode.insertBefore(box, after.nextSibling);
+    if (!$('cnt' + n)) {
+      var box = document.createElement('div');
+      box.className = 'pblock';
+      box.innerHTML =
+        '<div class="phead"><span>Team ' + n + ' Players</span><span class="cnt" id="cnt' + n + '">0/11</span></div>' +
+        '<div class="padd"><input type="text" id="p' + n + 'In" placeholder="Player name (or many, separated by comma)" autocomplete="off">' +
+        '<button type="button" class="sbtn g" id="p' + n + 'Add">Add</button></div>' +
+        '<div class="chips" id="chips' + n + '"></div>';
+      after.parentNode.insertBefore(box, after.nextSibling);
+    }
+    if (!$('logo' + n)) {
+      var lg = document.createElement('label');
+      lg.innerHTML = 'Team ' + n + ' Logo (optional)' +
+        '<div class="lgrow"><input type="file" id="logo' + n + '" accept="image/*" style="flex:1;min-width:0">' +
+        '<img id="logoImg' + n + '" class="lgimg" alt="" hidden></div>';
+      after.parentNode.insertBefore(lg, after.nextSibling);
+    }
   });
   if (!$('history')) {
     var form = $('matchForm');
@@ -58,6 +67,37 @@ window.addEventListener('error', function (e) {
   var tournament = rd('crickbd_current_tournament', null);
   var teams = rd('crickbd_teams', []);
   var squad = { 1: [], 2: [] };
+  var logos = { 1: '', 2: '' };
+
+  /* ---------- team logos (optional, shrunk so they stay light) ---------- */
+  function shrink(file, cb) {
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 240 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * s));
+        c.height = Math.max(1, Math.round(img.height * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/webp', 0.9));
+      };
+      img.onerror = function () { alert('Could not read this image.'); };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+  function showLogo(n) {
+    var im = $('logoImg' + n);
+    if (logos[n]) { im.src = logos[n]; im.hidden = false; } else { im.hidden = true; }
+  }
+  [1, 2].forEach(function (n) {
+    $('logo' + n).addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (!f) { logos[n] = ''; showLogo(n); return; }
+      shrink(f, function (d) { logos[n] = d; showLogo(n); });
+    });
+  });
 
   /* ---------- history (right below Start Scoring) ---------- */
   function statusOf(m) {
@@ -193,6 +233,7 @@ window.addEventListener('error', function (e) {
       if (f) {
         $('t' + n + 'Short').value = f.short;
         if (!squad[n].length) { squad[n] = f.players.slice(0, need()); drawSquad(n); }
+        if (!logos[n] && f.logo) { logos[n] = f.logo; showLogo(n); }
       }
     });
     el.addEventListener('blur', function () {
@@ -216,8 +257,8 @@ window.addEventListener('error', function (e) {
     e.preventDefault();
     updateToss();
 
-    var team1 = { name: $('t1Name').value.trim(), short: $('t1Short').value.trim().toUpperCase(), players: squad[1].slice() };
-    var team2 = { name: $('t2Name').value.trim(), short: $('t2Short').value.trim().toUpperCase(), players: squad[2].slice() };
+    var team1 = { name: $('t1Name').value.trim(), short: $('t1Short').value.trim().toUpperCase(), players: squad[1].slice(), logo: logos[1] };
+    var team2 = { name: $('t2Name').value.trim(), short: $('t2Short').value.trim().toUpperCase(), players: squad[2].slice(), logo: logos[2] };
 
     if (team1.name.toLowerCase() === team2.name.toLowerCase()) {
       alert('Team 1 and Team 2 must have different names.');
@@ -254,12 +295,12 @@ window.addEventListener('error', function (e) {
     };
 
     try {
-      /* remember the teams and their players for next time */
+      /* remember the teams, their players and logos for next time */
       var saved = rd('crickbd_teams', []);
       [team1, team2].forEach(function (t) {
         var f = saved.filter(function (x) { return x.name.toLowerCase() === t.name.toLowerCase(); })[0];
-        if (f) { f.short = t.short; f.players = t.players.slice(); }
-        else saved.push({ id: 'tm_' + Date.now() + Math.floor(Math.random() * 1000), name: t.name, short: t.short, players: t.players.slice() });
+        if (f) { f.short = t.short; f.players = t.players.slice(); if (t.logo) f.logo = t.logo; }
+        else saved.push({ id: 'tm_' + Date.now() + Math.floor(Math.random() * 1000), name: t.name, short: t.short, players: t.players.slice(), logo: t.logo || '' });
       });
       localStorage.setItem('crickbd_teams', JSON.stringify(saved));
 
