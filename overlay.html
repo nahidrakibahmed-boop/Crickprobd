@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CrickBD Overlay</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/overlay.css">
 </head>
 <body>
 <div id="stage" class="t1">
 
+  <div id="sheet"><div class="sh-in"></div></div>
   <div id="screen"></div>
   <div id="strip"></div>
 
@@ -35,8 +36,21 @@
     <div class="b-sub" id="bSub"></div>
   </div>
 
-  <div id="fx"></div>
+  <div id="bug3" class="off" style="display:none">
+    <div class="x-team"><div class="x-logo" id="xLogoL"></div></div>
+    <div class="x-left">
+      <div class="x-score"><span id="xRuns">0</span><i>-</i><span id="xWkts">0</span></div>
+      <div class="x-ovr">OVERS <b id="xOvers">0.0</b></div>
+    </div>
+    <div class="x-mid">
+      <div class="x-bats"><div class="x-b" id="xB2"></div><div class="x-b s" id="xB1"></div></div>
+      <div class="x-proj" id="xProj"></div>
+    </div>
+    <div class="x-bowl"><div class="x-bn" id="xBn">-</div><div class="x-balls" id="xBalls"></div></div>
+    <div class="x-team"><div class="x-logo" id="xLogoR"></div></div>
+  </div>
 
+  <div id="fx"></div>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -44,6 +58,5 @@
 <script src="js/sync.js"></script>
 <script src="js/overlay-extra.js"></script>
 <script src="js/overlay.js"></script>
-<script src="js/overlay-squad.js"></script>
 </body>
 </html>
