@@ -3,7 +3,7 @@ const stage = $('stage');
 const params = new URLSearchParams(location.search);
 if (params.get('bg') === '1') document.body.classList.add('preview');
 
-/* ---------- fit to any window (exact 1:1 at 1920x1080) ---------- */
+/* ---------- fit to any window size (vector scaling, stays sharp at 1080p / 4K) ---------- */
 function fit() {
   const s = Math.min(innerWidth / 1920, innerHeight / 1080);
   stage.style.transform = 'scale(' + s + ')';
@@ -21,24 +21,30 @@ const team = (m, n) => (n === 1 ? m.team1 : m.team2);
 const rate = (r, b) => (b > 0 ? (r / (b / 6)).toFixed(2) : '0.00');
 const sr = (r, b) => (b > 0 ? ((r * 100) / b).toFixed(1) : '0.0');
 
-/* ---------- 4 / 6 / wicket pop-up ---------- */
-let prev = null;
-function pop(text, cls) {
-  const p = $('pop');
-  p.className = '';
-  void p.offsetWidth;
-  p.textContent = text;
-  p.className = cls + ' go';
-}
-function detectEvents(m) {
-  const L = m.live;
-  if (prev && prev.mid === m.id && prev.inn === L.inn) {
-    const dr = L.runs - prev.runs, dw = L.wkts - prev.wkts, db = L.balls - prev.balls;
-    if (dw > 0) pop('WICKET', 'w');
-    else if (dr === 4 && db === 1) pop('FOUR', 'f');
-    else if (dr === 6 && db === 1) pop('SIX', 's');
+/* ---------- full-screen effects ---------- */
+let fxTimer = null;
+function fx(kind, tag, big, sub) {
+  const el = $('fx');
+  const col = {
+    f: ['var(--acc2)', '#ffffff', 'var(--ink)'],
+    s: ['var(--acc)', '#ffffff', 'var(--ink)'],
+    w: ['var(--hot)', '#7a0a26', '#ffffff'],
+    m: ['var(--acc2)', 'var(--acc)', 'var(--ink)']
+  }[kind];
+  let h = '<div class="fx-wash" style="--fc:' + col[0] + '"></div>' +
+    '<div class="fx-band" style="--fa:' + col[0] + ';--fb:' + col[1] + ';--ft:' + col[2] + '"><div class="fx-in">' +
+    '<div class="fx-tag">' + esc(tag) + '</div><div class="fx-big">' + esc(big) + '</div><div class="fx-sub">' + esc(sub) + '</div></div></div>';
+  if (kind === 's' || kind === 'm') h += '<div class="fx-ring"></div>';
+  if (kind === 's') {
+    const colors = ['var(--acc)', 'var(--acc2)', '#ffffff', 'var(--hot)'];
+    for (let i = 0; i < 46; i++) {
+      const a = Math.random() * Math.PI * 2, d = 380 + Math.random() * 620;
+      h += '<i class="fx-p" style="background:' + colors[i % 4] + ';--x:' + Math.round(Math.cos(a) * d) + 'px;--y:' + Math.round(Math.sin(a) * d * 0.7 + 260) + 'px;--r:' + Math.round(Math.random() * 900 - 450) + 'deg;--d:' + (0.25 + Math.random() * 0.35).toFixed(2) + 's"></i>';
+    }
   }
-  prev = { mid: m.id, inn: L.inn, runs: L.runs, wkts: L.wkts, balls: L.balls };
+  el.innerHTML = h;
+  clearTimeout(fxTimer);
+  fxTimer = setTimeout(() => { el.innerHTML = ''; }, 3600);
 }
 
 /* ---------- screens ---------- */
@@ -46,6 +52,35 @@ function battersNow(L) {
   const out = (L.out || []).filter((x) => x.inn === L.inn);
   return out.concat([L.striker, L.non].filter(Boolean));
 }
+
+/* ---------- detect four / six / wicket / milestone ---------- */
+let prev = null;
+function detectEvents(m) {
+  const L = m.live;
+  const bats = {};
+  battersNow(L).forEach((p) => { bats[p.name] = p.r; });
+  if (prev && prev.mid === m.id && prev.inn === L.inn) {
+    const dr = L.runs - prev.runs, dw = L.wkts - prev.wkts, db = L.balls - prev.balls;
+    let done = false;
+    if (dw > 0) {
+      const o = (L.out || []).filter((x) => x.inn === L.inn).pop();
+      fx('w', 'Dismissal', 'WICKET', o ? o.name + ' ' + o.r + ' (' + o.b + ')' : '');
+      done = true;
+    }
+    if (!done) {
+      for (const name in bats) {
+        const was = prev.bats[name];
+        if (was === undefined) continue;
+        if (was < 100 && bats[name] >= 100) { fx('m', 'Century', '100', name + ' · ' + bats[name] + ' runs'); done = true; break; }
+        if (was < 50 && bats[name] >= 50) { fx('m', 'Half Century', '50', name + ' · ' + bats[name] + ' runs'); done = true; break; }
+      }
+    }
+    if (!done && db === 1 && dr === 6) { fx('s', 'Maximum', 'SIX', prev.sn || ''); done = true; }
+    if (!done && db === 1 && dr === 4) { fx('f', 'Boundary', 'FOUR', prev.sn || ''); }
+  }
+  prev = { mid: m.id, inn: L.inn, runs: L.runs, wkts: L.wkts, balls: L.balls, sn: L.striker ? L.striker.name : '', bats };
+}
+
 function batTable(list) {
   let h = '<div class="tr h"><span>Batter</span><span>Runs</span><span>Balls</span><span>4s / 6s</span></div>';
   list.forEach((p) => {
@@ -119,7 +154,7 @@ function build(k, m, ov, t) {
     case 'playerMatch': {
       const bat = battersNow(L).find((x) => x.name === ov.player);
       const bo = (L.bowlers || {})[ov.player];
-      let h = '<div class="huge" style="font-size:80px">' + esc(ov.player) + '</div>';
+      let h = '<div class="huge" style="font-size:84px">' + esc(ov.player) + '</div>';
       if (bat) h += '<div class="mid">Batting: <b style="color:var(--acc)">' + bat.r + '</b> (' + bat.b + ') · SR ' + sr(bat.r, bat.b) + ' · 4s ' + (bat.f || 0) + ' · 6s ' + (bat.s || 0) + '</div>';
       if (bo) h += '<div class="mid">Bowling: <b style="color:var(--acc)">' + bo.w + '-' + bo.r + '</b> (' + ovs(bo.b) + ' ov)</div>';
       return P('This Match', h);
@@ -129,7 +164,7 @@ function build(k, m, ov, t) {
 }
 
 /* ---------- main draw ---------- */
-let lastRaw = '';
+let lastRaw = '', lastStrip = '', lastPanel = '';
 function tick() {
   const raw = localStorage.getItem('crickbd_current_match') + '|' + localStorage.getItem('crickbd_overlay') + '|' + localStorage.getItem('crickbd_current_tournament');
   if (raw === lastRaw) return;
@@ -150,13 +185,16 @@ function tick() {
   detectEvents(m);
 
   /* score bug */
-  const bat = team(m, L.bat);
+  const bat = team(m, L.bat), bowl = team(m, L.bowl);
   $('bug').classList.remove('off');
   $('bTour').textContent = t && t.name ? t.name : 'CRICKBD';
+  $('bInn').textContent = L.inn === 2 ? '2ND INNINGS · TARGET ' + L.target : '1ST INNINGS';
   $('bTeam').textContent = bat.short;
+  $('bTeam2').textContent = bowl.short;
   $('bRuns').textContent = L.runs;
   $('bWkts').textContent = L.wkts;
   $('bOvers').textContent = ovs(L.balls);
+  $('bCrr').textContent = rate(L.runs, L.balls);
 
   const s = L.striker, n = L.non;
   $('bS1n').textContent = s ? s.name + ' *' : '-';
@@ -176,22 +214,27 @@ function tick() {
 
   let sub;
   if (L.done) sub = m.result;
-  else if (L.inn === 2) sub = bat.short + ' need ' + Math.max(L.target - L.runs, 0) + ' from ' + (m.overs * 6 - L.balls) + ' balls';
-  else sub = 'CRR ' + rate(L.runs, L.balls) + ' · ' + esc(team(m, m.toss.winner).short) + ' won the toss';
+  else if (L.inn === 2) {
+    const left = m.overs * 6 - L.balls, need = Math.max(L.target - L.runs, 0);
+    sub = bat.short + ' need ' + need + ' from ' + left + ' balls · RRR ' + (left > 0 ? rate(need, left) : '0.00');
+  } else sub = team(m, m.toss.winner).short + ' won the toss · elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl');
   if (ov.speed && ov.speedVal) sub += ' · ' + ov.speedVal + ' km/h';
-  $('bSub').innerHTML = sub;
+  $('bSub').textContent = sub;
 
-  /* strip or panel */
+  /* strip or panel (re-draw only when content changes, so animations do not restart) */
   const strip = $('strip'), screen = $('screen');
   const r = ov.screen && ov.screen !== 'none' ? build(ov.screen, m, ov, t) : null;
+
   if (r && r[0] === 'strip') {
-    strip.textContent = r[1];
+    if (r[1] !== lastStrip) { strip.textContent = r[1]; lastStrip = r[1]; }
     strip.classList.add('show');
-  } else strip.classList.remove('show');
+  } else { strip.classList.remove('show'); lastStrip = ''; }
+
   if (r && r[0] === 'panel') {
-    screen.innerHTML = '<div class="p-head">' + r[1] + '</div><div class="p-body">' + r[2] + '</div>';
+    const html = '<div class="p-head">' + r[1] + '</div><div class="p-body">' + r[2] + '</div>';
+    if (html !== lastPanel) { screen.innerHTML = html; lastPanel = html; }
     screen.classList.add('show');
-  } else screen.classList.remove('show');
+  } else { screen.classList.remove('show'); lastPanel = ''; }
 }
 
 addEventListener('storage', tick);
