@@ -84,7 +84,7 @@
       '<button class="uopt" data-c="team">Create Team</button>' +
       '<button class="uopt" data-c="no">Cancel</button></div>' +
     '<section class="ushe" id="uSet"><div class="ugrab"></div><h3>Settings</h3><p class="unote">Everything you need to run the overlay.</p>' +
-      '<div class="ugrp"><small>Default overlay theme</small><div class="useg" id="sTheme"><button data-t="1">PSL 2026</button><button data-t="2">Champions</button><button data-t="3">BBL</button></div></div>' +
+      '<div class="ugrp"><small>Default overlay theme</small><div class="useg" id="sTheme" style="grid-template-columns:repeat(4,1fr)"><button data-t="1">PSL</button><button data-t="2">Champ.</button><button data-t="3">BBL</button><button data-t="4">Retro</button></div></div>' +
       '<div class="ugrp"><small>Overlay link (OBS / PRISM)</small><div class="ufld"><input type="text" id="sLink" readonly><button class="ub g" id="sCopy">Copy</button></div><p class="unote">Room code: <b id="sRoom">-</b> · Browser Source size 1920 × 1080</p></div>' +
       '<div class="ugrp"><small>Install app</small><button class="ub g" id="sInst" style="width:100%">⬇ Install App</button><p class="unote" id="sInstHint" hidden></p></div>' +
       '<div class="ugrp"><small>Backup</small><div class="u2"><button class="ub d" id="sExp">Export backup</button><button class="ub d" id="sImp">Import backup</button></div><input type="file" id="sFile" accept="application/json,.json" hidden></div>' +
