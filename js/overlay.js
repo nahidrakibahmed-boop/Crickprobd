@@ -120,24 +120,9 @@ function sheet(c) {
 function squadHtml(m, tsub) {
   const col = (tm) => '<div><div class="sq-h">' + (tm.logo ? '<img alt="" src="' + esc(tm.logo) + '">' : '') + '<span>' + nameHtml(tm.name) + '</span></div>' +
     ((tm.players || []).length
-      ? tm.players.map((p, i) => '<div class="sh-row" style="--i:' + i + ';grid-template-columns:1fr 80px"><span class="nmx">' + nameHtml(p) + '</span><span class="c">#' + (i + 1) + '</span></div>').join('')
+      ? tm.players.map((p, i) => '<div class="sh-row" style="--i:' + i + ';grid-template-columns:1fr 90px"><span class="nmx">' + nameHtml(p) + '</span><span class="c">#' + (i + 1) + '</span></div>').join('')
       : '<div class="sh-row" style="grid-template-columns:1fr"><span class="nmx">No players added</span></div>') + '</div>';
   return '<div class="sq"><div class="sq-t">Squads · ' + tsub + '</div><div class="sq-g">' + col(m.team1) + col(m.team2) + '</div></div>';
-}
-
-function batTable(list) {
-  let h = '<div class="tr h"><span>Batter</span><span>Runs</span><span>Balls</span><span>4s / 6s</span></div>';
-  list.forEach((p) => {
-    h += '<div class="tr"><span>' + esc(p.name) + '</span><span><b>' + p.r + '</b></span><span>' + p.b + '</span><span>' + (p.f || 0) + ' / ' + (p.s || 0) + '</span></div>';
-  });
-  return h;
-}
-function bowlTable(list) {
-  let h = '<div class="tr h"><span>Bowler</span><span>Overs</span><span>Runs</span><span>Wickets</span></div>';
-  list.forEach((p) => {
-    h += '<div class="tr"><span>' + esc(p.name) + '</span><span>' + ovs(p.b) + '</span><span>' + p.r + '</span><span><b>' + p.w + '</b></span></div>';
-  });
-  return h;
 }
 
 /* ---------- which graphic to show ---------- */
@@ -151,19 +136,20 @@ function build(k, m, ov, t) {
   const tsub = esc((t && t.name ? t.name : 'CrickBD') + ' · Match ' + m.no);
   const toss = esc(team(m, m.toss.winner).name + ' won the toss & elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl'));
 
-  const battingRows = (list) => {
-    const rows = list.map((p) => ({
-      n: nameHtml(p.name) + (p === L.striker ? ' *' : ''),
-      c: ['<b>' + p.r + '</b><small>(' + p.b + ')</small>', (p.f || 0) + ' / ' + (p.s || 0)],
-      gold: p === L.striker
-    }));
-    return rows;
-  };
+  const BAT_HEAD = ['Batter', 'Runs', 'Balls', '4s / 6s'], BAT_COLS = [150, 150, 210];
+  const BOWL_HEAD = ['Bowler', 'Overs', 'Runs', 'Wkts'], BOWL_COLS = [150, 150, 150];
+
+  const battingRows = (list) => list.map((p) => ({
+    n: nameHtml(p.name) + (p === L.striker ? ' *' : ''),
+    c: ['<b>' + p.r + '</b>', p.b, (p.f || 0) + ' / ' + (p.s || 0)],
+    gold: p === L.striker
+  }));
   const bowlingRows = (list) => list.map((p) => ({
     n: nameHtml(p.name) + (L.bowler === p.name ? ' *' : ''),
-    c: [ovs(p.b), '<b>' + p.w + '</b> - ' + p.r],
+    c: [ovs(p.b), p.r, '<b>' + p.w + '</b>'],
     gold: L.bowler === p.name
   }));
+  const noBowler = [{ n: 'No bowler yet', c: ['', '', ''] }];
 
   switch (k) {
     case 'custom': return ov.custom ? S(ov.custom) : null;
@@ -188,7 +174,7 @@ function build(k, m, ov, t) {
       const tm = k === 'team2' ? m.team2 : m.team1;
       const pl = tm.players || [];
       return SH({
-        team: tm, title: nameHtml(tm.name), sub: tsub + ' · Playing XI', cols: [110], foot: toss,
+        team: tm, title: nameHtml(tm.name), sub: tsub + ' · Playing XI', cols: [120], foot: toss,
         rows: pl.length ? pl.map((p, i) => ({ n: nameHtml(p), c: ['#' + (i + 1)] })) : [{ n: 'No players added', c: [''] }]
       });
     }
@@ -198,12 +184,12 @@ function build(k, m, ov, t) {
       const list = battersNow(L);
       const rows = battingRows(list);
       const seen = new Set(list.map((p) => p.name));
-      (bt.players || []).filter((n) => !seen.has(n)).forEach((n) => rows.push({ n: nameHtml(n), c: ['—', '—'], dim: true }));
-      return SH({ team: bt, title: nameHtml(bt.name), sub: tsub + ' · Batting', head: ['Batter', 'Runs', '4s / 6s'], cols: [190, 170], rows: rows.slice(0, 11) });
+      (bt.players || []).filter((n) => !seen.has(n)).forEach((n) => rows.push({ n: nameHtml(n), c: ['—', '—', '—'], dim: true }));
+      return SH({ team: bt, title: nameHtml(bt.name), sub: tsub + ' · Batting', head: BAT_HEAD, cols: BAT_COLS, rows: rows.slice(0, 11) });
     }
     case 'bowl': {
       const rows = bowlingRows(Object.values(L.bowlers || {}));
-      return SH({ team: bo, title: nameHtml(bo.name), sub: tsub + ' · Bowling', head: ['Bowler', 'Overs', 'W - R'], cols: [170, 190], rows: rows.length ? rows : [{ n: 'No bowler yet', c: ['', ''] }] });
+      return SH({ team: bo, title: nameHtml(bo.name), sub: tsub + ' · Bowling', head: BOWL_HEAD, cols: BOWL_COLS, rows: rows.length ? rows : noBowler });
     }
     case 'match': {
       const row = (n) => {
@@ -211,15 +197,15 @@ function build(k, m, ov, t) {
         return { n: nameHtml(team(m, n).name), c: [sc ? '<b>' + sc.runs + '-' + sc.wickets + '</b>' : '-', sc ? ovs(sc.balls) : ''], gold: n === L.bat };
       };
       const sub = L.done ? m.result : (L.inn === 2 ? 'Target ' + L.target : '1st innings in progress');
-      return SH({ team: bt, title: '<b>Match</b> Summary', sub: tsub, head: ['Team', 'Score', 'Overs'], cols: [210, 160], rows: [row(1), row(2)], foot: esc(sub) });
+      return SH({ team: bt, title: '<b>Match</b> Summary', sub: tsub, head: ['Team', 'Score', 'Overs'], cols: [230, 190], rows: [row(1), row(2)], foot: esc(sub) });
     }
     case 'topRun': {
       const rows = battingRows(battersNow(L).slice().sort((a, b) => b.r - a.r).slice(0, 3));
-      return SH({ team: bt, title: '<b>Top</b> Run Scorers', sub: tsub, head: ['Batter', 'Runs', '4s / 6s'], cols: [190, 170], rows });
+      return SH({ team: bt, title: '<b>Top</b> Run Scorers', sub: tsub, head: BAT_HEAD, cols: BAT_COLS, rows });
     }
     case 'topWicket': {
       const rows = bowlingRows(Object.values(L.bowlers || {}).sort((a, b) => b.w - a.w).slice(0, 3));
-      return SH({ team: bo, title: '<b>Top</b> Wicket Takers', sub: tsub, head: ['Bowler', 'Overs', 'W - R'], cols: [170, 190], rows: rows.length ? rows : [{ n: 'No bowler yet', c: ['', ''] }] });
+      return SH({ team: bo, title: '<b>Top</b> Wicket Takers', sub: tsub, head: BOWL_HEAD, cols: BOWL_COLS, rows: rows.length ? rows : noBowler });
     }
 
     case 'toss': {
@@ -335,7 +321,9 @@ function tick() {
     if (ov.speed && ov.speedVal) pj += ' · ' + esc(ov.speedVal) + ' km/h';
     $('xProj').innerHTML = pj;
 
-    $('xBn').innerHTML = b ? esc(b.name) + ' <b>' + b.w + ' - ' + b.r + '</b><em>' + ovs(b.b) + '</em>' : '-';
+    $('xBn').innerHTML = b
+      ? '<span class="bnm">' + esc(b.name) + '</span><span class="bst"><b>' + b.w + ' - ' + b.r + '</b><em>' + ovs(b.b) + '</em></span>'
+      : '<span class="bnm">-</span>';
     const balls = (L.over || []).map((x) => {
       const c = x === '4' ? 'f' : x === '6' ? 's' : /W/.test(x) ? 'w' : 'n';
       return '<i class="' + c + '">' + esc(x) + '</i>';
