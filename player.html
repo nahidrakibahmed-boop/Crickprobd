@@ -2,25 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Player Account – CrickBD</title>
+<meta name="theme-color" content="#060d26">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/ui.css">
 </head>
-<body>
-<header class="topbar">
-  <a href="index.html" class="back" aria-label="Back">←</a>
-  <div class="logo">Crick<b>BD</b></div>
-  <span class="live">LIVE</span>
-</header>
+<body data-nav="team">
 <main class="page">
-  <h2 class="ptitle">Player Account</h2>
-  <p class="sub">Career stats from all your matches</p>
+  <h2 class="ptt">Player Account</h2>
+  <p class="psb">Career stats from all your matches</p>
   <div class="form"><input type="text" id="q" placeholder="Search player"></div>
   <div id="detail"></div>
   <div id="list"></div>
 </main>
+<script src="js/ui.js"></script>
 <script src="js/player.js"></script>
 </body>
 </html>
