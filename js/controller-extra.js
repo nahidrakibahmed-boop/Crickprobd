@@ -85,7 +85,8 @@ function initExtra() {
   const DEFS = {
     1: ['#33098a', '#0f0426', '#b8ff2e', '#ffc928'],
     2: ['#0f4aa8', '#031026', '#f4c64f', '#4fd8ff'],
-    3: ['#1c1c26', '#2a0a12', '#ff3b4e', '#ffb400']
+    3: ['#1c1c26', '#2a0a12', '#ff3b4e', '#ffb400'],
+    4: ['#0b0b10', '#1546c9', '#f2c200', '#ffd84a']
   };
   const PRESETS = [
     ['Purple', '#33098a', '#0f0426', '#b8ff2e', '#ffc928'],
@@ -109,7 +110,7 @@ function initExtra() {
       '<div style="background:#fff;color:#0a1a4a;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto;font-family:Rubik,sans-serif">' +
       '<div style="font-size:20px;font-weight:700;margin-bottom:12px">Customize Overlay</div>' +
       '<label style="' + lab + '">Theme<select id="cuTheme" style="font:inherit;padding:12px;border-radius:10px;border:1.5px solid #9aa8d8">' +
-      '<option value="1">Theme 1 · PSL 2026</option><option value="2">Theme 2 · Champions Trophy</option><option value="3">Theme 3 · BBL style</option></select></label>' +
+      '<option value="1">Theme 1 · PSL 2026</option><option value="2">Theme 2 · Champions Trophy</option><option value="3">Theme 3 · BBL style</option><option value="4">Theme 4 · Retro Pulse</option></select></label>' +
       '<div style="font-weight:600;font-size:14px;margin:14px 0 6px">Quick colours</div>' +
       '<div id="cuPre" style="display:flex;gap:8px;flex-wrap:wrap"></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">' +
