@@ -1,0 +1,45 @@
+/* Theme 4 · Retro Pulse */
+.t4{--c1:#0b0b10;--c2:#1546c9;--acc:#f2c200;--acc2:#ffd84a;--hot:#ff3b4e;--ink:#14100a;--ink2:#14100a}
+#stage.hide #bug4{opacity:0!important;transform:translateY(280px)!important}
+.t4 #strip{bottom:206px;border-radius:8px;border-left:10px solid var(--acc);padding-right:44px}
+.t4 .p-head{border-radius:14px 14px 0 0}
+.t4 .p-body{border-radius:0 0 14px 14px;border-bottom:8px solid var(--acc)}
+
+#bug4{--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='112' viewBox='0 0 360 112'%3E%3Cpolygon points='0,0 120,0 60,70' fill='white' fill-opacity='.05'/%3E%3Cpolygon points='120,0 240,0 180,56' fill='black' fill-opacity='.18'/%3E%3Cpolygon points='240,0 360,0 300,80' fill='white' fill-opacity='.07'/%3E%3Cpolygon points='0,112 90,40 180,112' fill='black' fill-opacity='.2'/%3E%3Cpolygon points='180,112 270,30 360,112' fill='white' fill-opacity='.05'/%3E%3Cpolygon points='60,70 120,0 180,56 120,112' fill='white' fill-opacity='.035'/%3E%3Cpolygon points='300,80 360,0 360,112' fill='black' fill-opacity='.15'/%3E%3C/svg%3E");
+position:absolute;left:70px;bottom:56px;width:1780px;height:112px;display:flex;align-items:stretch;color:#fff;font-family:'Rubik',sans-serif;
+filter:drop-shadow(10px 12px 0 rgba(0,0,0,.38));text-shadow:0 2px 0 rgba(0,0,0,.5);
+transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .4s}
+#bug4.off{transform:translateY(260px);opacity:0}
+#bug4 [hidden]{display:none!important}
+#bug4 .r-team,#bug4 .r-score,#bug4 .r-mid,#bug4 .r-tgt,#bug4 .r-bowl{background-size:360px 100%,100% 100%;background-repeat:repeat-x,no-repeat}
+#bug4>*{flex:none}
+
+.r-team{width:150px;display:flex;align-items:center;justify-content:center;background-image:var(--tex),linear-gradient(var(--c1),var(--c1))}
+.r-team b{font:700 58px/1 'Rubik',sans-serif;letter-spacing:2px}
+.r-team.b{background-image:var(--tex),linear-gradient(var(--c2),var(--c2))}
+
+.r-score{width:270px;display:flex;flex-direction:column;justify-content:center;padding:0 16px;background-image:var(--tex),linear-gradient(180deg,var(--acc2),var(--acc));color:var(--ink);text-shadow:none}
+.r-score .rs{display:flex;align-items:flex-start;gap:6px}
+.r-score .rs b{font:italic 700 68px/1 'Rubik',sans-serif;white-space:nowrap}
+.r-score .rs i{margin-top:6px;font:700 16px/1 'Rubik',sans-serif;font-style:normal;background:var(--ink);color:var(--acc);padding:3px 6px;border-radius:3px}
+.r-score small{margin-top:4px;font:600 17px/1 'Rubik',sans-serif;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.r-mid{flex:1;min-width:0;display:flex;background-image:var(--tex),linear-gradient(90deg,var(--c1) 0%,var(--c1) 22%,#4a3a00 58%,#a88300 100%)}
+.r-ovr{width:210px;flex:none;display:flex;align-items:center;justify-content:center;font:italic 600 46px 'Rubik',sans-serif}
+.r-bat{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 26px 0 6px}
+.rl{display:flex;align-items:center;gap:12px;font:600 31px/1.05 'Rubik',sans-serif;text-transform:uppercase}
+.rl .ic{width:24px;flex:none;display:flex;align-items:center;justify-content:center}
+.rl .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:1px}
+.rl b{font:700 33px/1 'Rubik',sans-serif;white-space:nowrap}
+
+.r-tgt{width:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background-image:var(--tex),linear-gradient(var(--acc),var(--acc));color:var(--ink);text-shadow:none}
+.r-tgt small{font:italic 600 24px/1 'Rubik',sans-serif;letter-spacing:1px}
+.r-tgt b{font:italic 700 56px/1 'Rubik',sans-serif}
+
+.r-bowl{width:480px;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:0 24px;background-image:var(--tex),linear-gradient(90deg,#0a0e2a,var(--c2))}
+.rb{display:flex;gap:7px;align-items:center;min-height:34px}
+.rb i{width:34px;height:34px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 18px 'Rubik',sans-serif;font-style:normal;background:#fff;color:#10131f;text-shadow:none}
+.rb i.e{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45)}
+.rb i.f,.rb i.s{background:var(--acc);color:var(--ink)}
+.rb i.w{background:#000;color:#fff;border:2px solid #fff}
+.rb i.x{font-size:13px}
