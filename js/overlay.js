@@ -21,6 +21,9 @@ const team = (m, n) => (n === 1 ? m.team1 : m.team2);
 const rate = (r, b) => (b > 0 ? (r / (b / 6)).toFixed(2) : '0.00');
 const sr = (r, b) => (b > 0 ? ((r * 100) / b).toFixed(1) : '0.0');
 
+const CHECK_IC = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
+const BALL_IC = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M6 6c4 3 4 9 0 12M18 6c-4 3-4 9 0 12" stroke-width="1.8"/></svg>';
+
 /* ---------- custom colours ---------- */
 const okHex = (h) => /^#[0-9a-f]{6}$/i.test(h || '');
 const lum = (h) => { const n = parseInt(h.slice(1), 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
@@ -248,10 +251,9 @@ function tick() {
   const L = m.live;
 
   const forced = params.get('theme');
-  const theme = forced ? Number(forced) : (ov.theme || 1);
-  stage.classList.toggle('t1', theme === 1 || (theme !== 2 && theme !== 3));
-  stage.classList.toggle('t2', theme === 2);
-  stage.classList.toggle('t3', theme === 3);
+  const want = forced ? Number(forced) : (ov.theme || 1);
+  const th = [1, 2, 3, 4].indexOf(want) > -1 ? want : 1;
+  [1, 2, 3, 4].forEach((n) => stage.classList.toggle('t' + n, th === n));
   stage.classList.toggle('hide', !!ov.hide);
   applyColors(ov);
 
@@ -260,42 +262,11 @@ function tick() {
   const bat = team(m, L.bat), bowl = team(m, L.bowl);
   const s = L.striker, n = L.non;
   const b = L.bowler ? L.bowlers[L.bowler] : null;
-  const isT3 = theme === 3;
-  $('bug').style.display = isT3 ? 'none' : '';
-  $('bug3').style.display = isT3 ? '' : 'none';
+  $('bug').style.display = (th === 1 || th === 2) ? '' : 'none';
+  $('bug3').style.display = th === 3 ? '' : 'none';
+  $('bug4').style.display = th === 4 ? '' : 'none';
 
-  if (!isT3) {
-    /* theme 1 and 2 score bug */
-    $('bug').classList.remove('off');
-    $('bTour').textContent = t && t.name ? t.name : 'CRICKBD';
-    $('bInn').textContent = L.inn === 2 ? '2ND INNINGS · TARGET ' + L.target : '1ST INNINGS';
-    $('bTeam').textContent = bat.short;
-    $('bTeam2').textContent = bowl.short;
-    $('bRuns').textContent = L.runs;
-    $('bWkts').textContent = L.wkts;
-    $('bOvers').textContent = ovs(L.balls);
-    $('bCrr').textContent = rate(L.runs, L.balls);
-    $('bS1n').textContent = s ? s.name + ' *' : '-';
-    $('bS1r').textContent = s ? s.r : '';
-    $('bS1b').textContent = s ? '(' + s.b + ')' : '';
-    $('bS2n').textContent = n ? n.name : '-';
-    $('bS2r').textContent = n ? n.r : '';
-    $('bS2b').textContent = n ? '(' + n.b + ')' : '';
-    $('bBn').textContent = b ? b.name : '-';
-    $('bBf').textContent = b ? b.w + '-' + b.r + ' (' + ovs(b.b) + ')' : '';
-    $('bBalls').innerHTML = (L.over || []).map((x) => {
-      const c = x === '4' ? 'f' : x === '6' ? 's' : /W/.test(x) ? 'w' : '';
-      return '<i class="' + c + '">' + esc(x) + '</i>';
-    }).join('');
-    let sub;
-    if (L.done) sub = m.result;
-    else if (L.inn === 2) {
-      const left = m.overs * 6 - L.balls, need = Math.max(L.target - L.runs, 0);
-      sub = bat.short + ' need ' + need + ' from ' + left + ' balls · RRR ' + (left > 0 ? rate(need, left) : '0.00');
-    } else sub = team(m, m.toss.winner).short + ' won the toss · elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl');
-    if (ov.speed && ov.speedVal) sub += ' · ' + ov.speedVal + ' km/h';
-    $('bSub').textContent = sub;
-  } else {
+  if (th === 3) {
     /* theme 3 (BBL style bar) */
     $('bug3').classList.remove('off');
     $('xLogoL').innerHTML = logoIn(bat);
@@ -330,6 +301,69 @@ function tick() {
     });
     while (balls.length < 6) balls.push('<i></i>');
     $('xBalls').innerHTML = balls.join('');
+  } else if (th === 4) {
+    /* theme 4 (Retro Pulse) */
+    $('bug4').classList.remove('off');
+    const pp = m.overs >= 40 ? 10 : Math.max(1, Math.round(m.overs * 0.3));
+    $('rTeam').textContent = bat.short;
+    $('rTeam2').textContent = bowl.short;
+    $('rScore').textContent = L.runs + '-' + L.wkts;
+    $('rPP').hidden = !(L.balls < pp * 6 && !L.done);
+    $('rToss').textContent = L.done ? (m.result || '') : 'TOSS : ' + team(m, m.toss.winner).short + (ov.speed && ov.speedVal ? ' · ' + ov.speedVal + ' KM/H' : '');
+    $('rOvr').textContent = ovs(L.balls) + '(' + m.overs + ')';
+    const line = (p, mark) => p
+      ? '<span class="ic">' + (mark ? CHECK_IC : '') + '</span><span class="nm">' + esc(p.name) + '</span><b>' + p.r + '(' + p.b + ')</b>'
+      : '<span class="ic"></span><span class="nm">-</span>';
+    $('rB1').innerHTML = line(s, true);
+    $('rB2').innerHTML = line(n, false);
+    if (L.inn === 2 && L.target) { $('rTL').textContent = 'TARGET'; $('rTV').textContent = L.target; }
+    else { $('rTL').textContent = 'CRR'; $('rTV').textContent = rate(L.runs, L.balls); }
+    $('rBw').innerHTML = b
+      ? '<span class="ic">' + BALL_IC + '</span><span class="nm">' + esc(b.name) + '</span><b>' + b.w + '-' + b.r + ' (' + ovs(b.b) + ')</b>'
+      : '<span class="ic"></span><span class="nm">-</span>';
+    const dots = (L.over || []).slice(-8).map((x) => {
+      let c = '', txt = x;
+      if (/^Wd/i.test(x)) { c = 'x'; txt = 'wd'; }
+      else if (/^Nb/i.test(x)) { c = 'x'; txt = 'nb'; }
+      else if (/W/.test(x)) { c = 'w'; txt = 'W'; }
+      else if (x === '4') c = 'f';
+      else if (x === '6') c = 's';
+      else if (/^(B|Lb)/.test(x)) { c = 'x'; txt = x.toLowerCase(); }
+      return '<i class="' + c + '">' + esc(txt) + '</i>';
+    });
+    while (dots.length < 6) dots.push('<i class="e"></i>');
+    $('rBalls').innerHTML = dots.join('');
+  } else {
+    /* theme 1 and 2 score bug */
+    $('bug').classList.remove('off');
+    $('bTour').textContent = t && t.name ? t.name : 'CRICKBD';
+    $('bInn').textContent = L.inn === 2 ? '2ND INNINGS · TARGET ' + L.target : '1ST INNINGS';
+    $('bTeam').textContent = bat.short;
+    $('bTeam2').textContent = bowl.short;
+    $('bRuns').textContent = L.runs;
+    $('bWkts').textContent = L.wkts;
+    $('bOvers').textContent = ovs(L.balls);
+    $('bCrr').textContent = rate(L.runs, L.balls);
+    $('bS1n').textContent = s ? s.name + ' *' : '-';
+    $('bS1r').textContent = s ? s.r : '';
+    $('bS1b').textContent = s ? '(' + s.b + ')' : '';
+    $('bS2n').textContent = n ? n.name : '-';
+    $('bS2r').textContent = n ? n.r : '';
+    $('bS2b').textContent = n ? '(' + n.b + ')' : '';
+    $('bBn').textContent = b ? b.name : '-';
+    $('bBf').textContent = b ? b.w + '-' + b.r + ' (' + ovs(b.b) + ')' : '';
+    $('bBalls').innerHTML = (L.over || []).map((x) => {
+      const c = x === '4' ? 'f' : x === '6' ? 's' : /W/.test(x) ? 'w' : '';
+      return '<i class="' + c + '">' + esc(x) + '</i>';
+    }).join('');
+    let sub;
+    if (L.done) sub = m.result;
+    else if (L.inn === 2) {
+      const left = m.overs * 6 - L.balls, need = Math.max(L.target - L.runs, 0);
+      sub = bat.short + ' need ' + need + ' from ' + left + ' balls · RRR ' + (left > 0 ? rate(need, left) : '0.00');
+    } else sub = team(m, m.toss.winner).short + ' won the toss · elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl');
+    if (ov.speed && ov.speedVal) sub += ' · ' + ov.speedVal + ' km/h';
+    $('bSub').textContent = sub;
   }
 
   /* strip / sheet / panel (redraw only when the content changes, so animations do not restart) */
