@@ -8,7 +8,7 @@ body.preview{background:radial-gradient(ellipse at 50% 30%,#1d6b3a,#0b2a18 60%,#
 .t3{--c1:#1c1c26;--c2:#2a0a12;--acc:#ff3b4e;--acc2:#ffb400;--hot:#ff3b4e;--ink:#ffffff;--ink2:#1a1100}
 
 /* hide = only the main score card disappears */
-#stage.hide #bug,#stage.hide #bug3{opacity:0!important;transform:translateY(280px)!important}
+#stage.hide #bug,#stage.hide #bug3{opacity:0!important;transform:translateY(300px)!important}
 #stage.hide #strip{bottom:60px}
 
 /* ---------- score bug (theme 1 and 2) ---------- */
@@ -52,36 +52,38 @@ body.preview{background:radial-gradient(ellipse at 50% 30%,#1d6b3a,#0b2a18 60%,#
 .t2 .b-sub{border-radius:0 0 14px 14px;margin-left:24px}
 
 /* ---------- theme 3 score bar (BBL style) ---------- */
-#bug3{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;align-items:stretch;color:#fff;background:linear-gradient(180deg,var(--c1),var(--c2));border-top:4px solid var(--acc);filter:drop-shadow(0 -8px 24px rgba(0,0,0,.5));transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .4s;text-shadow:0 2px 0 rgba(0,0,0,.45)}
-#bug3.off{transform:translateY(200px);opacity:0}
-.x-team{width:170px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28)}
-.x-logo{width:116px;height:116px;display:flex;align-items:center;justify-content:center;border-radius:18px;background:var(--acc);color:var(--ink);font:700 56px 'Barlow Condensed',sans-serif;letter-spacing:2px;text-shadow:none;overflow:hidden}
+#bug3{position:absolute;left:0;right:0;bottom:0;height:156px;display:flex;align-items:stretch;color:#fff;background:linear-gradient(180deg,rgba(30,30,38,.94),rgba(8,8,12,.98));border-top:3px solid rgba(255,255,255,.35);filter:drop-shadow(0 -8px 24px rgba(0,0,0,.5));transition:transform .8s cubic-bezier(.2,.9,.25,1),opacity .4s;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#bug3.off{transform:translateY(210px);opacity:0}
+.x-team{width:190px;flex:none;display:flex;align-items:center;justify-content:center}
+.x-logo{width:128px;height:128px;display:flex;align-items:center;justify-content:center;border-radius:20px;background:#fff;color:var(--hot);font:700 60px 'Barlow Condensed',sans-serif;letter-spacing:2px;text-shadow:none;overflow:hidden;border:4px solid var(--hot);box-sizing:border-box}
 .x-logo img{max-width:100%;max-height:100%;object-fit:contain}
-.x-left{width:330px;flex:none;display:flex;flex-direction:column;justify-content:center;padding-left:26px}
-.x-score{font:700 102px/1 'Barlow Condensed',sans-serif;color:var(--acc);font-style:italic}
-.x-score i{margin:0 4px;font-style:normal;color:#fff}
-.x-ovr{font:600 28px 'Rubik',sans-serif;letter-spacing:3px}
-.x-ovr b{font:700 40px 'Barlow Condensed',sans-serif;color:var(--acc2);margin-left:8px}
-.x-mid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 10px}
-.x-bats{display:flex}
-.x-b{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px;padding:10px 20px;background:#fff;color:#14141c;text-shadow:none;font:600 32px 'Rubik',sans-serif;text-transform:uppercase}
-.x-b.s{background:var(--acc);color:var(--ink)}
+.x-left{width:340px;flex:none;display:flex;flex-direction:column;justify-content:center}
+.x-score{font:700 112px/1 'Barlow Condensed',sans-serif;color:var(--hot);font-style:italic;letter-spacing:2px}
+.x-score i{margin:0 4px;font-style:normal;color:var(--hot)}
+.x-ovr{font:500 36px 'Rubik',sans-serif;letter-spacing:2px;margin-top:2px}
+.x-ovr b{font:700 44px 'Barlow Condensed',sans-serif;color:#fff;margin-left:10px}
+.x-mid{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 20px}
+.x-bats{display:flex;border:3px solid #fff;background:#fff}
+.x-b{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px;padding:8px 18px;background:#fff;color:#14141c;text-shadow:none;font:600 36px 'Rubik',sans-serif;text-transform:uppercase;letter-spacing:1px}
+.x-b.s{background:var(--hot);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 .x-b .xn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.x-b b{font:700 44px/1 'Barlow Condensed',sans-serif}
-.x-b em{font-style:normal;font-size:26px;opacity:.75}
-.x-proj{font:500 24px 'Rubik',sans-serif;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.x-proj b{color:var(--acc2);font-weight:700;margin:0 6px 0 2px}
-.x-bowl{width:430px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 24px}
-.x-bn{font:600 32px 'Rubik',sans-serif;color:var(--acc2);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.x-bn b{color:#fff;font:700 42px 'Barlow Condensed',sans-serif;margin:0 6px}
-.x-bn em{font-style:normal;font-size:24px;opacity:.8}
-.x-balls{display:flex;gap:8px}
-.x-balls i{width:38px;height:38px;box-sizing:border-box;border-radius:50%;border:3px solid rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;font:600 18px 'Rubik',sans-serif;font-style:normal;text-shadow:none}
+.x-b b{font:700 50px/1 'Barlow Condensed',sans-serif}
+.x-b em{font-style:normal;font-size:30px;opacity:.85;min-width:46px}
+.x-proj{font:500 27px 'Rubik',sans-serif;letter-spacing:1px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(255,255,255,.78)}
+.x-proj b{color:#fff;font-weight:700;margin:0 8px 0 2px}
+.x-bowl{width:440px;flex:none;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 20px}
+.x-bn{display:flex;flex-direction:column;gap:0}
+.bnm{font:600 34px 'Rubik',sans-serif;color:var(--acc2);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bst{display:flex;align-items:baseline;gap:14px}
+.bst b{font:700 56px/1 'Barlow Condensed',sans-serif;color:#fff}
+.bst em{font-style:normal;font:600 34px 'Rubik',sans-serif;color:var(--acc2)}
+.x-balls{display:flex;gap:9px}
+.x-balls i{width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:3px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font:600 22px 'Rubik',sans-serif;font-style:normal;text-shadow:none}
 .x-balls i.f{background:var(--acc2);border-color:var(--acc2);color:var(--ink2)}
-.x-balls i.s{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.x-balls i.s{background:var(--acc);border-color:var(--acc);color:#fff}
 .x-balls i.w{background:var(--hot);border-color:var(--hot);color:#fff}
 .x-balls i.n{background:#fff;border-color:#fff;color:#14141c}
-.t3 #strip{bottom:178px}
+.t3 #strip{bottom:190px}
 
 /* ---------- team sheet (squad, summaries) ---------- */
 #sheet{position:absolute;inset:0;opacity:0;transition:opacity .5s;pointer-events:none;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2))}
@@ -89,23 +91,22 @@ body.preview{background:radial-gradient(ellipse at 50% 30%,#1d6b3a,#0b2a18 60%,#
 #sheet::before{content:"";position:absolute;right:-180px;top:-140px;width:680px;height:1500px;transform:skewX(-16deg);background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.32))}
 #sheet::after{content:"";position:absolute;right:20px;bottom:-240px;width:240px;height:880px;transform:skewX(-16deg);background:var(--acc2);opacity:.92}
 .sh-in{position:absolute;inset:0;z-index:2}
-.sh-left{position:absolute;left:200px;top:44px;width:1080px;animation:shl .7s cubic-bezier(.2,.9,.25,1) both}
+.sh-left{position:absolute;left:170px;top:30px;width:1120px;animation:shl .7s cubic-bezier(.2,.9,.25,1) both}
 @keyframes shl{from{opacity:0;transform:translateX(-90px)}to{opacity:1;transform:none}}
-.sh-title{font:400 62px/1.05 'Rubik',sans-serif;letter-spacing:4px;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-title{font:400 72px/1.05 'Rubik',sans-serif;letter-spacing:4px;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sh-title b{font-weight:700}
-.sh-sub{margin:4px 0 16px;font:500 27px 'Rubik',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--acc2);text-shadow:0 2px 0 rgba(0,0,0,.4)}
-.sh-row{display:grid;align-items:center;height:46px;background:linear-gradient(180deg,#fff 0%,#e3e3ea 100%);color:#1a0f33;border-bottom:2px solid rgba(0,0,0,.12);padding-left:18px;font:500 27px 'Rubik',sans-serif;text-transform:uppercase;letter-spacing:1px;animation:rin .5s both;animation-delay:calc(var(--i,0)*60ms + .3s)}
+.sh-sub{margin:2px 0 14px;font:500 31px 'Rubik',sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--acc2);text-shadow:0 2px 0 rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-row{display:grid;align-items:center;height:52px;background:linear-gradient(180deg,#fff 0%,#e3e3ea 100%);color:#1a0f33;border-bottom:2px solid rgba(0,0,0,.12);padding-left:20px;font:500 33px 'Rubik',sans-serif;text-transform:uppercase;letter-spacing:1px;animation:rin .5s both;animation-delay:calc(var(--i,0)*60ms + .3s)}
 @keyframes rin{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
 .sh-row b{font-weight:700}
 .sh-row .nmx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-row .c{height:100%;display:flex;align-items:center;justify-content:center;border-left:3px solid var(--c1);padding:0 10px;font-size:25px;white-space:nowrap}
-.sh-row .c small{font-size:.78em;opacity:.7;margin-left:6px}
+.sh-row .c{height:100%;display:flex;align-items:center;justify-content:center;border-left:3px solid var(--c1);padding:0 8px;font-size:34px;white-space:nowrap}
 .sh-row.gold{background:linear-gradient(180deg,#ffe58a,var(--acc2));color:#1a1100;font-style:italic}
 .sh-row.dim{opacity:.55}
-.sh-row.head{background:transparent;color:var(--acc2);height:34px;font-size:20px;letter-spacing:4px;border-bottom:2px solid var(--acc2);animation:none;text-shadow:0 2px 0 rgba(0,0,0,.4)}
-.sh-row.head .c{border:0}
-.sh-foot{margin-top:12px;font:500 25px 'Rubik',sans-serif;letter-spacing:2px;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.45);animation:rin .6s .9s both}
-.sh-right{position:absolute;right:130px;top:60px;width:560px;text-align:center}
+.sh-row.head{background:transparent;color:var(--acc2);height:42px;font-size:23px;letter-spacing:4px;border-bottom:3px solid var(--acc2);animation:none;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.sh-row.head .c{border:0;font-size:23px}
+.sh-foot{margin-top:12px;font:500 30px 'Rubik',sans-serif;letter-spacing:2px;text-transform:uppercase;text-shadow:0 3px 0 rgba(0,0,0,.45);animation:rin .6s .9s both}
+.sh-right{position:absolute;right:110px;top:70px;width:560px;text-align:center}
 .em{position:relative;width:360px;height:410px;margin:0 auto;animation:emin 1s .15s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes emin{from{opacity:0;transform:translateY(-80px) scale(.55)}to{opacity:1;transform:none}}
 .em .o,.em .i{position:absolute;clip-path:polygon(50% 0,100% 12%,100% 60%,50% 100%,0 60%,0 12%)}
@@ -119,13 +120,14 @@ body.preview{background:radial-gradient(ellipse at 50% 30%,#1d6b3a,#0b2a18 60%,#
 #sheet.still *{animation:none!important}
 
 /* two-column squad */
-.sq{position:absolute;left:150px;right:150px;top:44px;animation:shl .7s both}
-.sq-t{font:500 30px 'Rubik',sans-serif;letter-spacing:5px;text-transform:uppercase;color:var(--acc2);margin-bottom:10px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
-.sq-g{display:grid;grid-template-columns:1fr 1fr;gap:70px}
-.sq-h{display:flex;align-items:center;gap:16px;font:400 50px/1.1 'Rubik',sans-serif;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;text-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap;overflow:hidden}
+.sq{position:absolute;left:120px;right:120px;top:30px;animation:shl .7s both}
+.sq-t{font:500 34px 'Rubik',sans-serif;letter-spacing:5px;text-transform:uppercase;color:var(--acc2);margin-bottom:8px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.sq-g{display:grid;grid-template-columns:1fr 1fr;gap:60px}
+.sq-h{display:flex;align-items:center;gap:16px;font:400 56px/1.1 'Rubik',sans-serif;letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;text-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap;overflow:hidden}
 .sq-h b{font-weight:700}
-.sq-h img{height:64px;width:64px;object-fit:contain}
-.sq .sh-row{height:44px;font-size:26px}
+.sq-h img{height:66px;width:66px;object-fit:contain}
+.sq .sh-row{height:52px;font-size:34px}
+.sq .sh-row .c{font-size:30px}
 
 /* ---------- four / six / wicket / milestone effects ---------- */
 #fx{position:absolute;inset:0;pointer-events:none}
