@@ -81,6 +81,20 @@ function undo() {
   render();
 }
 
+/* ---------- how a batter got out ---------- */
+function dismissal(bowlerName) {
+  const c = (prompt('How out?\n1 Bowled\n2 Caught\n3 LBW\n4 Run out\n5 Stumped\n6 Other (retired out etc.)', '1') || '1').trim();
+  const types = { '1': 'bowled', '2': 'caught', '3': 'lbw', '4': 'runout', '5': 'stumped', '6': 'other' };
+  const how = types[c] || 'other';
+  let fielder = '';
+  if (how === 'caught' || how === 'runout' || how === 'stumped') {
+    const q = how === 'caught' ? 'Catch taken by' : how === 'runout' ? 'Run out by' : 'Stumped by (keeper)';
+    fielder = (prompt(q + ' (leave empty if unknown)', '') || '').trim();
+    if (how === 'caught' && !fielder) fielder = bowlerName;
+  }
+  return { how, fielder };
+}
+
 /* ---------- scoring ---------- */
 function ball(runs, extra, wicket) {
   if (L.done) { alert('This match is finished.'); return; }
@@ -119,12 +133,12 @@ function ball(runs, extra, wicket) {
 
   if (wicket) {
     L.wkts++;
-    L.out.push({ inn: L.inn, name: s.name, r: s.r, b: s.b, f: s.f, s: s.s });
+    const dm = dismissal(b.name);
+    L.out.push({ inn: L.inn, name: s.name, r: s.r, b: s.b, f: s.f, s: s.s, how: dm.how, fielder: dm.fielder, by: b.name });
     L.lastP = { a: s.name, b: L.non ? L.non.name : '', runs: L.pr, balls: L.pb };
     L.pr = 0; L.pb = 0;
     label += label === '0' ? 'W' : '+W';
-    const runOut = confirm('Run out?\nOK = Run out\nCancel = Other wicket (bowler gets credit)');
-    if (!runOut) b.w++;
+    if (dm.how === 'bowled' || dm.how === 'caught' || dm.how === 'lbw' || dm.how === 'stumped') b.w++;
     if (L.wkts < m.players - 1) {
       L.striker = newBat(ask('New batter name', 'Batter ' + (L.wkts + 2)));
     }
@@ -165,12 +179,13 @@ function checkEnd() {
 function endInnings() {
   m.score[L.bat] = { runs: L.runs, wickets: L.wkts, balls: L.balls };
 
-  // archive this innings (used for tournament stats)
+  // archive this innings (used for tournament stats and leaderboards)
   (m.archive = m.archive || []).push({
     inn: L.inn, bat: L.bat,
     bats: L.out.filter((x) => x.inn === L.inn).concat([L.striker, L.non].filter(Boolean))
       .map((p) => ({ name: p.name, r: p.r, b: p.b, f: p.f || 0, s: p.s || 0 })),
-    bowls: Object.values(L.bowlers || {}).map((x) => ({ name: x.name, b: x.b, r: x.r, w: x.w }))
+    bowls: Object.values(L.bowlers || {}).map((x) => ({ name: x.name, b: x.b, r: x.r, w: x.w })),
+    outs: L.out.filter((x) => x.inn === L.inn).map((o) => ({ name: o.name, how: o.how || '', by: o.by || '', fielder: o.fielder || '' }))
   });
 
   if (L.inn === 1) {
