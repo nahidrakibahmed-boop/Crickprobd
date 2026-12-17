@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="css/overlay.css">
 <link rel="stylesheet" href="css/overlay-t4.css">
 <link rel="stylesheet" href="css/overlay-sheet.css">
+<link rel="stylesheet" href="css/overlay-final.css">
 </head>
 <body>
 <div id="stage" class="t1">
@@ -16,55 +17,57 @@
   <div id="screen"></div>
   <div id="strip"></div>
 
-  <div id="bug" class="off">
-    <div class="b-top"><span id="bTour">CRICKBD</span><span id="bInn">1ST INNINGS</span></div>
-    <div class="b-main">
-      <div class="b-team"><small>BATTING</small><b id="bTeam">---</b></div>
-      <div class="b-score"><span id="bRuns">0</span><span class="dash">-</span><span id="bWkts">0</span></div>
-      <div class="b-ovr">
-        <div class="stat"><small>OVERS</small><b id="bOvers">0.0</b></div>
-        <div class="stat"><small>CRR</small><b id="bCrr">0.00</b></div>
+  <div id="legacy">
+    <div id="bug" class="off">
+      <div class="b-top"><span id="bTour">CRICKBD</span><span id="bInn">1ST INNINGS</span></div>
+      <div class="b-main">
+        <div class="b-team"><small>BATTING</small><b id="bTeam">---</b></div>
+        <div class="b-score"><span id="bRuns">0</span><span class="dash">-</span><span id="bWkts">0</span></div>
+        <div class="b-ovr">
+          <div class="stat"><small>OVERS</small><b id="bOvers">0.0</b></div>
+          <div class="stat"><small>CRR</small><b id="bCrr">0.00</b></div>
+        </div>
+        <div class="b-bat">
+          <div class="line"><span class="nm" id="bS1n">-</span><b id="bS1r"></b><em id="bS1b"></em></div>
+          <div class="line"><span class="nm" id="bS2n">-</span><b id="bS2r"></b><em id="bS2b"></em></div>
+        </div>
+        <div class="b-bowl">
+          <div class="line"><span class="nm" id="bBn">-</span><b id="bBf"></b></div>
+          <div class="balls" id="bBalls"></div>
+        </div>
+        <div class="b-team bowl"><small>BOWLING</small><b id="bTeam2">---</b></div>
       </div>
-      <div class="b-bat">
-        <div class="line"><span class="nm" id="bS1n">-</span><b id="bS1r"></b><em id="bS1b"></em></div>
-        <div class="line"><span class="nm" id="bS2n">-</span><b id="bS2r"></b><em id="bS2b"></em></div>
-      </div>
-      <div class="b-bowl">
-        <div class="line"><span class="nm" id="bBn">-</span><b id="bBf"></b></div>
-        <div class="balls" id="bBalls"></div>
-      </div>
-      <div class="b-team bowl"><small>BOWLING</small><b id="bTeam2">---</b></div>
+      <div class="b-sub" id="bSub"></div>
     </div>
-    <div class="b-sub" id="bSub"></div>
-  </div>
 
-  <div id="bug3" class="off" style="display:none">
-    <div class="x-team"><div class="x-logo" id="xLogoL"></div></div>
-    <div class="x-left">
-      <div class="x-score"><span id="xRuns">0</span><i>-</i><span id="xWkts">0</span></div>
-      <div class="x-ovr">OVERS <b id="xOvers">0.0</b></div>
+    <div id="bug3" class="off">
+      <div class="x-team"><div class="x-logo" id="xLogoL"></div></div>
+      <div class="x-left">
+        <div class="x-score"><span id="xRuns">0</span><i>-</i><span id="xWkts">0</span></div>
+        <div class="x-ovr">OVERS <b id="xOvers">0.0</b></div>
+      </div>
+      <div class="x-mid">
+        <div class="x-bats"><div class="x-b" id="xB2"></div><div class="x-b s" id="xB1"></div></div>
+        <div class="x-proj" id="xProj"></div>
+      </div>
+      <div class="x-bowl"><div class="x-bn" id="xBn">-</div><div class="x-balls" id="xBalls"></div></div>
+      <div class="x-team"><div class="x-logo" id="xLogoR"></div></div>
     </div>
-    <div class="x-mid">
-      <div class="x-bats"><div class="x-b" id="xB2"></div><div class="x-b s" id="xB1"></div></div>
-      <div class="x-proj" id="xProj"></div>
-    </div>
-    <div class="x-bowl"><div class="x-bn" id="xBn">-</div><div class="x-balls" id="xBalls"></div></div>
-    <div class="x-team"><div class="x-logo" id="xLogoR"></div></div>
-  </div>
 
-  <div id="bug4" class="off" style="display:none">
-    <div class="r-team"><b id="rTeam">---</b></div>
-    <div class="r-score">
-      <div class="rs"><b id="rScore">0-0</b><i id="rPP" hidden>P</i></div>
-      <small id="rToss">TOSS : -</small>
+    <div id="bug4" class="off">
+      <div class="r-team"><b id="rTeam">---</b></div>
+      <div class="r-score">
+        <div class="rs"><b id="rScore">0-0</b><i id="rPP" hidden>P</i></div>
+        <small id="rToss">TOSS : -</small>
+      </div>
+      <div class="r-mid">
+        <div class="r-ovr" id="rOvr">0.0(20)</div>
+        <div class="r-bat"><div class="rl" id="rB1"></div><div class="rl" id="rB2"></div></div>
+      </div>
+      <div class="r-tgt"><small id="rTL">TARGET</small><b id="rTV">0</b></div>
+      <div class="r-bowl"><div class="rl" id="rBw"></div><div class="rb" id="rBalls"></div></div>
+      <div class="r-team b"><b id="rTeam2">---</b></div>
     </div>
-    <div class="r-mid">
-      <div class="r-ovr" id="rOvr">0.0(20)</div>
-      <div class="r-bat"><div class="rl" id="rB1"></div><div class="rl" id="rB2"></div></div>
-    </div>
-    <div class="r-tgt"><small id="rTL">TARGET</small><b id="rTV">0</b></div>
-    <div class="r-bowl"><div class="rl" id="rBw"></div><div class="rb" id="rBalls"></div></div>
-    <div class="r-team b"><b id="rTeam2">---</b></div>
   </div>
 
   <div id="fx"></div>
@@ -76,5 +79,6 @@
 <script src="js/overlay-extra.js"></script>
 <script src="js/overlay.js"></script>
 <script src="js/overlay-sheet.js"></script>
+<script src="js/overlay-bugs.js"></script>
 </body>
 </html>
