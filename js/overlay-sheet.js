@@ -1,12 +1,15 @@
-/* Team sheet look + safe area + customize colours. Loaded after overlay.js */
+/* Team sheet look, safe area, customize colours. Loaded after overlay.js */
 (function () {
-  /* ---------- safe area: &safe=85 keeps everything inside the top 85% of the widget ---------- */
+  /* ---------- fit: always centred, width stretches on wide screens ---------- */
   var SAFE = Math.min(100, Math.max(50, Number(params.get('safe')) || 100)) / 100;
   function fit2() {
-    var s = Math.min(innerWidth / 1920, innerHeight * SAFE / 1080);
+    var vw = innerWidth, vh = innerHeight;
+    var s = Math.min(vw / 1920, vh * SAFE / 1080);
+    var W = Math.max(1920, vw / s);
+    stage.style.width = W + 'px';
     stage.style.transform = 'scale(' + s + ')';
-    stage.style.left = (innerWidth - 1920 * s) / 2 + 'px';
-    stage.style.top = SAFE < 1 ? '0px' : (innerHeight - 1080 * s) / 2 + 'px';
+    stage.style.left = '0px';
+    stage.style.top = ((vh - 1080 * s) / 2) + 'px';
   }
   addEventListener('resize', fit2);
   fit2();
@@ -36,51 +39,49 @@
   sheetColors();
   setInterval(sheetColors, 500);
 
-  /* ---------- running team name inside the diagonal band ---------- */
-  function bandText(name) {
+  /* ---------- running team name in the diagonal band ---------- */
+  function marquee(name) {
     var t = String(name || '').trim().toUpperCase() || 'TEAM';
-    var fs = 250, ls = 10, nat = 0;
-    for (var i = 0; i < t.length; i++) nat += (t.charAt(i) === ' ' ? 0.2 : 0.45) * fs + ls;
-    nat = Math.round(nat);
-    var P = nat + 240;
-    var n = Math.ceil(1500 / P) + 2;
-    var texts = '';
-    for (var k = 0; k < n; k++) {
-      texts += '<text x="' + (k * P) + '" y="0" textLength="' + nat + '" lengthAdjust="spacingAndGlyphs">' + esc(t) + '</text>';
-    }
-    var dur = Math.max(8, Math.round(P / 85));
-    return '<g transform="translate(1547 1168) rotate(-71)"><g class="run" style="--p:' + P + 'px;--dur:' + dur + 's" ' +
-      'font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="' + fs + '" letter-spacing="' + ls + '" ' +
-      'fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4">' + texts + '</g></g>';
+    var est = t.length * (0.4 * 260 + 14) + 2 * 90 + 46;
+    var n = Math.max(1, Math.ceil(1300 / est));
+    var item = '<span class="nm">' + esc(t) + '</span><b class="sp"></b>';
+    var copy = new Array(n + 1).join(item);
+    var dur = Math.max(10, Math.round(n * est / 90));
+    return '<div class="rbc"><div class="mqw"><div class="mq" style="--dur:' + dur + 's">' + copy + copy + '</div></div></div>';
   }
+  function tune() {
+    var q = document.querySelector('#sheet .mq');
+    if (!q) return;
+    var w = q.scrollWidth / 2;
+    if (w > 200) q.style.setProperty('--dur', Math.max(10, Math.round(w / 90)) + 's');
+  }
+  var shIn = document.querySelector('#sheet .sh-in');
+  if (window.MutationObserver && shIn) new MutationObserver(tune).observe(shIn, { childList: true });
 
   /* ---------- background decoration ---------- */
   function decor(full, name) {
-    var s = '<svg class="deco" viewBox="0 0 1920 1080" aria-hidden="true"><defs>' +
-      '<linearGradient id="dgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sD1)"/><stop offset="1" style="stop-color:var(--sD2)"/></linearGradient>' +
-      '<linearGradient id="dgY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sY)"/><stop offset="1" style="stop-color:var(--sY2)"/></linearGradient>' +
+    var left = '<svg class="decl" viewBox="0 0 1400 1080" width="1400" height="1080" aria-hidden="true"><defs>' +
       '<linearGradient id="dgL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-      '<pattern id="dgP" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><rect width="6" height="18" fill="#fff" fill-opacity=".11"/></pattern>' +
-      '<clipPath id="dgC"><polygon points="1717,0 1920,0 1920,172 1633,1080 1297,1080"/></clipPath></defs>' +
-      /* big slanted outlines behind the title */
+      '<pattern id="dgP" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><rect width="6" height="18" fill="#fff" fill-opacity=".11"/></pattern></defs>' +
       '<g fill="none" stroke="rgba(255,255,255,.17)" stroke-width="3"><polygon points="250,60 1330,60 1180,540 100,540"/><polygon points="292,86 1298,86 1160,514 142,514" stroke-width="2"/></g>' +
-      /* left texture: stripe field + speed bars */
       '<polygon points="0,560 100,515 100,1080 0,1080" fill="url(#dgP)"/>' +
       '<polygon points="0,880 560,690 560,1080 0,1080" fill="url(#dgP)" opacity=".7"/>' +
-      '<g fill="url(#dgL)"><polygon points="4,340 118,340 104,356 4,356"/><polygon points="4,376 92,376 78,392 4,392"/><polygon points="4,412 64,412 50,428 4,428"/>' +
-      '<polygon points="4,448 40,448 26,464 4,464" opacity=".7"/></g>';
+      '<g fill="url(#dgL)"><polygon points="4,340 118,340 104,356 4,356"/><polygon points="4,376 92,376 78,392 4,392"/><polygon points="4,412 64,412 50,428 4,428"/><polygon points="4,448 40,448 26,464 4,464" opacity=".7"/></g></svg>';
+    var defs = '<defs><linearGradient id="dgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sD1)"/><stop offset="1" style="stop-color:var(--sD2)"/></linearGradient>' +
+      '<linearGradient id="dgY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sY)"/><stop offset="1" style="stop-color:var(--sY2)"/></linearGradient></defs>';
+    var right;
     if (full) {
-      s += '<polygon points="1764,667 1920,640 1920,1080 1633,1080" fill="url(#dgY)"/>' +
-        '<g clip-path="url(#dgC)"><g class="band">' +
-        '<polygon points="1717,0 1920,0 1920,172 1633,1080 1297,1080" fill="url(#dgB)"/>' +
-        '<line x1="1717" y1="0" x2="1297" y2="1080" stroke="rgba(255,255,255,.42)" stroke-width="3"/>' +
-        bandText(name) +
-        '<circle cx="1860" cy="84" r="108" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/>' +
-        '</g></g>';
+      right = '<div class="decr"><svg viewBox="0 0 623 1080" width="623" height="1080" aria-hidden="true">' + defs +
+        '<polygon points="623,172 623,1080 336,1080" fill="url(#dgY)"/>' +
+        '<polygon points="420,0 623,0 623,172 336,1080 0,1080" fill="url(#dgB)"/>' +
+        '<line x1="420" y1="0" x2="0" y2="1080" stroke="rgba(255,255,255,.42)" stroke-width="3"/>' +
+        '<circle cx="563" cy="84" r="108" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/></svg>' +
+        marquee(name) + '</div>';
     } else {
-      s += '<polygon points="1760,820 1920,740 1920,1080 1600,1080" fill="url(#dgY)" opacity=".9"/>';
+      right = '<div class="decr"><svg viewBox="0 0 623 1080" width="623" height="1080" aria-hidden="true">' + defs +
+        '<polygon points="463,820 623,740 623,1080 303,1080" fill="url(#dgY)" opacity=".9"/></svg></div>';
     }
-    return s + '</svg>';
+    return left + right;
   }
 
   /* ---------- team shield (team name inside) ---------- */
