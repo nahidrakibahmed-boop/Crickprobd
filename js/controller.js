@@ -1,14 +1,16 @@
 const $ = (id) => document.getElementById(id);
 let m = null;
 let L = null;
+let busy = false;
 
 try { m = JSON.parse(localStorage.getItem('crickbd_current_match')); } catch (e) {}
 
 /* ---------- helpers ---------- */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ovs = (b) => Math.floor(b / 6) + '.' + (b % 6);
+const rate = (r, b) => (b > 0 ? (r / (b / 6)).toFixed(2) : '0.00');
+const lc = (s) => String(s).trim().toLowerCase();
 const team = (n) => (n === 1 ? m.team1 : m.team2);
-const ask = (label, def) => (prompt(label, def) || def).trim();
 const newBat = (name) => ({ name, r: 0, b: 0, f: 0, s: 0 });
 const bw = () => L.bowlers[L.bowler];
 const wagonOn = () => {
@@ -24,7 +26,6 @@ function save() {
   m.live = L;
   try {
     localStorage.setItem('crickbd_current_match', JSON.stringify(m));
-    // keep a copy (without undo history) in the matches list for tournament stats
     const copy = JSON.parse(JSON.stringify(m));
     if (copy.live) copy.live.history = [];
     const all = JSON.parse(localStorage.getItem('crickbd_matches') || '[]');
@@ -36,8 +37,91 @@ function save() {
   }
 }
 
+/* ---------- pop-up pickers ---------- */
+/* pick: choose a player from a list (or type a name).  returns name, '' = skipped, null = cancelled */
+function pick(o) {
+  return new Promise((resolve) => {
+    const old = $('pkModal'); if (old) old.remove();
+    const w = document.createElement('div');
+    w.id = 'pkModal'; w.className = 'pk';
+    const list = o.list || [];
+    const items = list.map((p, i) =>
+      '<button type="button" class="pki' + (p.disabled ? ' dis' : '') + '" data-i="' + i + '"' + (p.disabled ? ' disabled' : '') + '>' +
+      '<span class="pkn">' + esc(p.name) + '</span>' + (p.note ? '<em>' + esc(p.note) + '</em>' : '') +
+      '<span class="pkt">' + esc(p.tag || '') + '</span></button>').join('');
+    w.innerHTML = '<div class="pkb"><div class="pkh">' + esc(o.title) + '</div>' +
+      (o.sub ? '<div class="pks">' + esc(o.sub) + '</div>' : '') +
+      '<div class="pkl">' + (items || '<div class="pke">No players in this squad.<br>Type a name below.</div>') + '</div>' +
+      '<div class="pkw"><input id="pkIn" type="text" placeholder="Not in the list? Type a name" autocomplete="off"><button type="button" class="pka" id="pkAdd">Add</button></div>' +
+      '<div class="pkf">' + (o.skip ? '<button type="button" class="pkx" data-x="skip">' + esc(o.skip) + '</button>' : '') +
+      (o.cancel ? '<button type="button" class="pkx" data-x="cancel">Cancel</button>' : '') + '</div></div>';
+    document.body.appendChild(w);
+    const fin = (v) => { w.remove(); resolve(v); };
+    const typed = () => { const v = $('pkIn').value.trim(); if (v) fin(v); };
+    w.addEventListener('click', (e) => {
+      const it = e.target.closest('.pki');
+      if (it && !it.disabled) { fin(list[Number(it.dataset.i)].name); return; }
+      if (e.target.id === 'pkAdd') { typed(); return; }
+      const x = e.target.dataset ? e.target.dataset.x : '';
+      if (x === 'skip') fin('');
+      else if (x === 'cancel' || (e.target === w && o.cancel)) fin(null);
+    });
+    $('pkIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); typed(); } });
+  });
+}
+
+/* choose: pick one option out of a few buttons.  returns the key, null = cancelled */
+function choose(title, opts, cancel) {
+  return new Promise((resolve) => {
+    const old = $('pkModal'); if (old) old.remove();
+    const w = document.createElement('div');
+    w.id = 'pkModal'; w.className = 'pk';
+    w.innerHTML = '<div class="pkb"><div class="pkh">' + esc(title) + '</div><div class="pkc">' +
+      opts.map((o) => '<button type="button" class="pko" data-k="' + esc(o[0]) + '">' + esc(o[1]) + '</button>').join('') + '</div>' +
+      (cancel ? '<div class="pkf"><button type="button" class="pkx" data-x="cancel">Cancel</button></div>' : '') + '</div>';
+    document.body.appendChild(w);
+    const fin = (v) => { w.remove(); resolve(v); };
+    w.addEventListener('click', (e) => {
+      const b = e.target.closest('.pko');
+      if (b) { fin(b.dataset.k); return; }
+      if (cancel && (e.target === w || (e.target.dataset && e.target.dataset.x === 'cancel'))) fin(null);
+    });
+  });
+}
+
+/* ---------- squad based selection ---------- */
+function squadItems(n, noteFn) {
+  const tag = team(n).short;
+  return (team(n).players || []).map((name) => ({ name, tag, note: noteFn ? noteFn(name) : '' }));
+}
+
+async function pickBatter(title) {
+  const outs = new Set(L.out.filter((x) => x.inn === L.inn).map((x) => lc(x.name)));
+  const on = new Set([L.striker, L.non].filter(Boolean).map((p) => lc(p.name)));
+  const list = squadItems(L.bat);
+  list.forEach((p) => {
+    const k = lc(p.name);
+    if (outs.has(k)) { p.disabled = true; p.note = 'out'; }
+    else if (on.has(k)) { p.disabled = true; p.note = 'at the crease'; }
+  });
+  return await pick({ title, sub: team(L.bat).name + ' · select batter', list, cancel: false });
+}
+
+async function pickBowler(title, cancel, noRepeat) {
+  const last = noRepeat && L.lastBowler ? lc(L.lastBowler) : '';
+  const list = squadItems(L.bowl, (n) => { const b = L.bowlers[n]; return b ? ovs(b.b) + ' ov' : ''; });
+  list.forEach((p) => { if (last && lc(p.name) === last) { p.disabled = true; p.note = 'bowled last over'; } });
+  return await pick({ title, sub: team(L.bowl).name + ' · select bowler', list, cancel: !!cancel });
+}
+
+async function ensurePlayers() {
+  if (!L.striker) L.striker = newBat(await pickBatter('Select striker'));
+  if (!L.non) L.non = newBat(await pickBatter('Select non-striker'));
+  if (!L.bowler) setBowler(await pickBowler('Select bowler', false, true));
+}
+
 /* ---------- setup ---------- */
-function start() {
+async function start() {
   if (!m.live) {
     const bat = m.battingFirst;
     m.live = {
@@ -49,20 +133,11 @@ function start() {
   }
   L = m.live;
   L.ovr = L.ovr || {}; L.pr = L.pr || 0; L.pb = L.pb || 0; L.wag = L.wag || [];
-  L.out = L.out || []; L.history = L.history || [];
+  L.out = L.out || []; L.history = L.history || []; L.lastBowler = L.lastBowler || null;
   render();
   bindEvents();
-  setTimeout(() => {
-    ensurePlayers();
-    save();
-    render();
-  }, 100);
-}
-
-function ensurePlayers() {
-  if (!L.striker) L.striker = newBat(ask('Striker name', 'Batter 1'));
-  if (!L.non) L.non = newBat(ask('Non-striker name', 'Batter 2'));
-  if (!L.bowler) setBowler(ask('Bowler name', 'Bowler 1'));
+  busy = true;
+  try { await ensurePlayers(); save(); render(); } finally { busy = false; }
 }
 
 /* ---------- undo support ---------- */
@@ -82,23 +157,36 @@ function undo() {
 }
 
 /* ---------- how a batter got out ---------- */
-function dismissal(bowlerName) {
-  const c = (prompt('How out?\n1 Bowled\n2 Caught\n3 LBW\n4 Run out\n5 Stumped\n6 Other (retired out etc.)', '1') || '1').trim();
-  const types = { '1': 'bowled', '2': 'caught', '3': 'lbw', '4': 'runout', '5': 'stumped', '6': 'other' };
-  const how = types[c] || 'other';
-  let fielder = '';
-  if (how === 'caught' || how === 'runout' || how === 'stumped') {
-    const q = how === 'caught' ? 'Catch taken by' : how === 'runout' ? 'Run out by' : 'Stumped by (keeper)';
-    fielder = (prompt(q + ' (leave empty if unknown)', '') || '').trim();
-    if (how === 'caught' && !fielder) fielder = bowlerName;
+async function dismissal(bowlerName) {
+  const how = await choose('How was the batter out?', [
+    ['bowled', 'Bowled'], ['caught', 'Caught'], ['lbw', 'LBW'],
+    ['runout', 'Run out'], ['stumped', 'Stumped'], ['other', 'Other']
+  ]);
+  let who = 's', fielder = '';
+  if (how === 'runout' && L.non) {
+    who = await choose('Who is run out?', [['s', L.striker.name + ' (striker)'], ['n', L.non.name + ' (non-striker)']]);
   }
-  return { how, fielder };
+  if (how === 'caught' || how === 'runout' || how === 'stumped') {
+    const title = how === 'caught' ? 'Caught by' : how === 'runout' ? 'Run out by' : 'Stumped by';
+    const f = await pick({
+      title, sub: team(L.bowl).name + ' · select fielder', list: squadItems(L.bowl),
+      skip: how === 'caught' ? 'Caught & bowled' : 'Skip', cancel: false
+    });
+    fielder = f || (how === 'caught' ? bowlerName : '');
+  }
+  return { how, fielder, who };
 }
 
 /* ---------- scoring ---------- */
-function ball(runs, extra, wicket) {
+async function ball(runs, extra, wicket) {
+  if (busy) return;
   if (L.done) { alert('This match is finished.'); return; }
-  ensurePlayers();
+  busy = true;
+  try { await ball2(runs, extra, wicket); } finally { busy = false; }
+}
+
+async function ball2(runs, extra, wicket) {
+  await ensurePlayers();
   snap();
 
   const s = L.striker;
@@ -133,14 +221,16 @@ function ball(runs, extra, wicket) {
 
   if (wicket) {
     L.wkts++;
-    const dm = dismissal(b.name);
-    L.out.push({ inn: L.inn, name: s.name, r: s.r, b: s.b, f: s.f, s: s.s, how: dm.how, fielder: dm.fielder, by: b.name });
-    L.lastP = { a: s.name, b: L.non ? L.non.name : '', runs: L.pr, balls: L.pb };
+    const dm = await dismissal(b.name);
+    const outP = dm.who === 'n' && L.non ? L.non : s;
+    L.out.push({ inn: L.inn, name: outP.name, r: outP.r, b: outP.b, f: outP.f, s: outP.s, how: dm.how, fielder: dm.fielder, by: b.name });
+    L.lastP = { a: outP.name, b: outP === s ? (L.non ? L.non.name : '') : s.name, runs: L.pr, balls: L.pb };
     L.pr = 0; L.pb = 0;
     label += label === '0' ? 'W' : '+W';
-    if (dm.how === 'bowled' || dm.how === 'caught' || dm.how === 'lbw' || dm.how === 'stumped') b.w++;
+    if (['bowled', 'caught', 'lbw', 'stumped'].indexOf(dm.how) > -1) b.w++;
     if (L.wkts < m.players - 1) {
-      L.striker = newBat(ask('New batter name', 'Batter ' + (L.wkts + 2)));
+      const nm = await pickBatter('New batter');
+      if (outP === s) L.striker = newBat(nm); else L.non = newBat(nm);
     }
   } else if (runs % 2 === 1) {
     [L.striker, L.non] = [L.non, L.striker];
@@ -158,28 +248,30 @@ function ball(runs, extra, wicket) {
   if (overDone) {
     [L.striker, L.non] = [L.non, L.striker];
     L.over = [];
+    L.lastBowler = L.bowler;
     L.bowler = null;
   }
 
-  if (checkEnd()) return;
+  if (await checkEnd()) return;
 
   save();
   render();
   if (overDone) {
-    setTimeout(() => { ensurePlayers(); save(); render(); }, 150);
+    await ensurePlayers();
+    save();
+    render();
   }
 }
 
-function checkEnd() {
-  if (L.inn === 2 && L.runs >= L.target) { endInnings(); return true; }
-  if (L.wkts >= m.players - 1 || L.balls >= m.overs * 6) { endInnings(); return true; }
+async function checkEnd() {
+  if (L.inn === 2 && L.runs >= L.target) { await endInnings(); return true; }
+  if (L.wkts >= m.players - 1 || L.balls >= m.overs * 6) { await endInnings(); return true; }
   return false;
 }
 
-function endInnings() {
+async function endInnings() {
   m.score[L.bat] = { runs: L.runs, wickets: L.wkts, balls: L.balls };
 
-  // archive this innings (used for tournament stats and leaderboards)
   (m.archive = m.archive || []).push({
     inn: L.inn, bat: L.bat,
     bats: L.out.filter((x) => x.inn === L.inn).concat([L.striker, L.non].filter(Boolean))
@@ -193,13 +285,13 @@ function endInnings() {
     L = Object.assign({}, L, {
       inn: 2, bat: L.bowl, bowl: L.bat,
       runs: 0, wkts: 0, balls: 0, extras: 0, target,
-      ovr: {}, pr: 0, pb: 0, lastP: null,
+      ovr: {}, pr: 0, pb: 0, lastP: null, lastBowler: null,
       striker: null, non: null, bowler: null, bowlers: {}, over: []
     });
     save();
     render();
     alert('Innings 1 finished. Target: ' + target);
-    ensurePlayers();
+    await ensurePlayers();
     save();
     render();
   } else {
@@ -223,6 +315,35 @@ function endInnings() {
 }
 
 /* ---------- screen ---------- */
+let slotKey = '', slots = [null, null];
+function slotted() {
+  const key = m.id + ':' + L.inn;
+  if (key !== slotKey) { slotKey = key; slots = [null, null]; }
+  const pres = [L.striker, L.non].filter(Boolean);
+  if (pres.length === 2 && pres[0].name === pres[1].name) return [L.striker, L.non];
+  const names = pres.map((p) => p.name);
+  for (let i = 0; i < 2; i++) { if (slots[i] && names.indexOf(slots[i]) < 0) slots[i] = null; }
+  pres.forEach((p) => {
+    if (slots.indexOf(p.name) < 0) {
+      const k = slots.indexOf(null);
+      if (k > -1) slots[k] = p.name;
+    }
+  });
+  return slots.map((n) => pres.filter((p) => p.name === n)[0] || null);
+}
+
+function dot(x) {
+  x = String(x);
+  let c = '', t = x;
+  if (/^Wd/i.test(x)) { c = 'x'; t = 'wd'; }
+  else if (/^Nb/i.test(x)) { c = 'x'; t = 'nb'; }
+  else if (/W/.test(x)) { c = 'w'; t = 'W'; }
+  else if (x === '4') c = 'f';
+  else if (x === '6') c = 's';
+  else if (/^(B|Lb)/.test(x)) { c = 'x'; t = x.toLowerCase(); }
+  return '<i class="od ' + c + '">' + esc(t) + '</i>';
+}
+
 function render() {
   $('title').textContent = m.team1.short + ' VS ' + m.team2.short;
 
@@ -231,32 +352,31 @@ function render() {
     let r = 0, w = 0;
     if (t === L.bat) { r = L.runs; w = L.wkts; }
     else if (m.score[t] && L.inn === 2) { r = m.score[t].runs; w = m.score[t].wickets; }
-    rows += '<div class="trow"><span>' + (t === L.bat ? '➤ ' : '') + esc(team(t).name) +
-            '</span><span>' + r + '-' + w + '</span></div>';
+    const on = t === L.bat;
+    rows += '<div class="tr' + (on ? ' on' : '') + '"><span class="ar">' + (on ? '➤' : '') + '</span><i class="bar"></i><b>' + esc(team(t).name) + '</b><em>' + r + '-' + w + '</em></div>';
   });
   $('rows').innerHTML = rows;
 
   $('sbTeam').textContent = team(L.bat).short;
   $('sbScore').textContent = L.runs + '-' + L.wkts;
   $('sbOvers').textContent = ovs(L.balls) + ' / ' + m.overs;
-
-  let sub = 'MATCH NO: ' + m.no + (m.type ? ' · ' + m.type : '');
-  if (L.balls > 0) sub += ' · CRR ' + (L.runs / (L.balls / 6)).toFixed(2);
-  if (L.inn === 2) {
-    const needRuns = L.target - L.runs;
-    const left = m.overs * 6 - L.balls;
-    sub = 'Target ' + L.target + ' · Need ' + Math.max(needRuns, 0) + ' from ' + left + ' balls';
-  }
-  if (L.done) sub = m.result;
+  $('sbMatch').textContent = 'MATCH NO: ' + m.no + (m.type ? ' · ' + m.type : '');
+  $('sbCrr').textContent = rate(L.runs, L.balls);
+  let sub = '';
+  if (L.done) sub = m.result || '';
+  else if (L.inn === 2) sub = 'Target ' + L.target + ' · Need ' + Math.max(L.target - L.runs, 0) + ' from ' + (m.overs * 6 - L.balls) + ' balls';
   $('sbSub').textContent = sub;
+  $('sbSubW').hidden = !sub;
 
-  const s = L.striker, n = L.non, b = L.bowler ? bw() : null;
+  const s = L.striker, sl = slotted(), b = L.bowler ? bw() : null;
+  const pill = (p) => p
+    ? '<div class="bp' + (p === s ? ' on' : '') + '"><i class="dt"></i><b>' + esc(p.name) + (p === s ? ' *' : '') + '</b><span>' + p.r + ' <small>(' + p.b + ')</small></span></div>'
+    : '<div class="bp"><i class="dt"></i><b>-</b></div>';
   $('players').innerHTML =
-    '<div class="pl"><b>' + (s ? esc(s.name) : '-') + ' *</b><span>' + (s ? s.r + ' (' + s.b + ')' : '') + '</span></div>' +
-    '<div class="pl"><b>' + (n ? esc(n.name) : '-') + '</b><span>' + (n ? n.r + ' (' + n.b + ')' : '') + '</span></div>' +
-    '<div class="pl bowl"><b>' + (b ? esc(b.name) : '-') + '</b><span>' + (b ? b.w + '-' + b.r + ' (' + ovs(b.b) + ')' : '') + '</span></div>';
-
-  $('thisOver').innerHTML = L.over.map((x) => '<i>' + esc(x) + '</i>').join('');
+    '<div class="bt2">' + pill(sl[0]) + pill(sl[1]) + '</div>' +
+    '<div class="bo"><span class="bwl">BWL</span><b>' + (b ? esc(b.name) : '-') + '</b>' +
+    '<em>' + (b ? b.w + '-' + b.r + ' (' + ovs(b.b) + ')' : '') + '</em>' +
+    '<div class="ods">' + (L.over || []).map(dot).join('') + '</div></div>';
 }
 
 /* ---------- buttons ---------- */
@@ -271,42 +391,59 @@ function bindEvents() {
 
   $('runs').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-run]');
-    if (!btn) return;
+    if (!btn || busy) return;
     const ticked = document.querySelector('.extras input[data-x]:checked');
     const extra = ticked ? ticked.dataset.x : null;
     const wicket = $('xWicket').checked;
-    ball(Number(btn.dataset.run), extra, wicket);
     document.querySelectorAll('.extras input').forEach((c) => (c.checked = false));
+    ball(Number(btn.dataset.run), extra, wicket);
   });
 
-  $('bUndo').addEventListener('click', undo);
+  $('bUndo').addEventListener('click', () => { if (!busy) undo(); });
 
   $('bSwap').addEventListener('click', () => {
+    if (busy) return;
     snap();
     [L.striker, L.non] = [L.non, L.striker];
     save(); render();
   });
 
-  $('bBowler').addEventListener('click', () => {
-    snap();
-    setBowler(ask('New bowler name', 'Bowler'));
-    save(); render();
+  $('bBowler').addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const nm = await pickBowler('Change bowler', true, false);
+      if (nm) { snap(); setBowler(nm); save(); render(); }
+    } finally { busy = false; }
   });
 
-  $('bRetire').addEventListener('click', () => {
-    snap();
-    L.striker = newBat(ask('New batter name', 'Batter'));
-    save(); render();
+  $('bRetire').addEventListener('click', async () => {
+    if (busy || !L.striker) return;
+    busy = true;
+    try {
+      let who = 's';
+      if (L.non) {
+        who = await choose('Who is retiring?', [['s', L.striker.name + ' (striker)'], ['n', L.non.name + ' (non-striker)']], true);
+        if (who === null) return;
+      }
+      snap();
+      const p = who === 'n' ? L.non : L.striker;
+      L.out.push({ inn: L.inn, name: p.name, r: p.r, b: p.b, f: p.f, s: p.s, how: 'retired', fielder: '', by: '' });
+      const nm = await pickBatter('New batter');
+      if (who === 'n') L.non = newBat(nm); else L.striker = newBat(nm);
+      save(); render();
+    } finally { busy = false; }
   });
 
-  $('bEnd').addEventListener('click', () => {
-    if (L.done) return;
+  $('bEnd').addEventListener('click', async () => {
+    if (busy || L.done) return;
     if (!confirm('End this innings now?')) return;
-    snap();
-    endInnings();
+    busy = true;
+    try { snap(); await endInnings(); } finally { busy = false; }
   });
 
   $('bEdit').addEventListener('click', () => {
+    if (busy) return;
     snap();
     const r = parseInt(prompt('Total runs', L.runs), 10);
     const w = parseInt(prompt('Wickets', L.wkts), 10);
