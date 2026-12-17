@@ -1,4 +1,4 @@
-/* Team sheet look + safe area. Loaded after overlay.js */
+/* Team sheet look + safe area + customize colours. Loaded after overlay.js */
 (function () {
   /* ---------- safe area: &safe=85 keeps everything inside the top 85% of the widget ---------- */
   var SAFE = Math.min(100, Math.max(50, Number(params.get('safe')) || 100)) / 100;
@@ -11,34 +11,76 @@
   addEventListener('resize', fit2);
   fit2();
 
+  /* ---------- Customize colours -> sheet colours ---------- */
+  function hex2(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mix(a, b, t) {
+    var x = hex2(a), y = hex2(b);
+    return '#' + [0, 1, 2].map(function (i) {
+      return ('0' + Math.round(x[i] * (1 - t) + y[i] * t).toString(16)).slice(-2);
+    }).join('');
+  }
+  var VARS = ['--sA', '--sB', '--sC', '--sG', '--sY', '--sY2', '--sD1', '--sD2', '--sDiv'];
+  function sheetColors() {
+    var ov = read('crickbd_overlay') || {};
+    var any = ['c1', 'c2', 'acc', 'acc2'].some(function (k) { return okHex(ov[k]); });
+    if (!any) { VARS.forEach(function (n) { stage.style.removeProperty(n); }); return; }
+    var cs = getComputedStyle(stage);
+    var g = function (k) { return cs.getPropertyValue('--' + k).trim(); };
+    var c1 = g('c1'), c2 = g('c2'), a2 = g('acc2');
+    if (!okHex(c1) || !okHex(c2) || !okHex(a2)) return;
+    var set = function (n, v) { stage.style.setProperty(n, v); };
+    set('--sA', mix(c1, c2, .4)); set('--sB', c1); set('--sC', mix(c1, '#ffffff', .24));
+    set('--sG', a2); set('--sY', a2); set('--sY2', mix(a2, '#000000', .2));
+    set('--sD1', mix(c1, '#ffffff', .16)); set('--sD2', mix(c1, c2, .5)); set('--sDiv', mix(c1, c2, .25));
+  }
+  sheetColors();
+  setInterval(sheetColors, 500);
+
+  /* ---------- running team name inside the diagonal band ---------- */
+  function bandText(name) {
+    var t = String(name || '').trim().toUpperCase() || 'TEAM';
+    var fs = 250, ls = 10, nat = 0;
+    for (var i = 0; i < t.length; i++) nat += (t.charAt(i) === ' ' ? 0.2 : 0.45) * fs + ls;
+    nat = Math.round(nat);
+    var P = nat + 240;
+    var n = Math.ceil(1500 / P) + 2;
+    var texts = '';
+    for (var k = 0; k < n; k++) {
+      texts += '<text x="' + (k * P) + '" y="0" textLength="' + nat + '" lengthAdjust="spacingAndGlyphs">' + esc(t) + '</text>';
+    }
+    var dur = Math.max(8, Math.round(P / 85));
+    return '<g transform="translate(1547 1168) rotate(-71)"><g class="run" style="--p:' + P + 'px;--dur:' + dur + 's" ' +
+      'font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="' + fs + '" letter-spacing="' + ls + '" ' +
+      'fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4">' + texts + '</g></g>';
+  }
+
   /* ---------- background decoration ---------- */
-  function decor(full, tag) {
-    var len = Math.max(1, String(tag).length);
-    var fs = Math.min(300, Math.floor((1440 - 28 * len) / len));
+  function decor(full, name) {
     var s = '<svg class="deco" viewBox="0 0 1920 1080" aria-hidden="true"><defs>' +
-      '<linearGradient id="dgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d38bb"/><stop offset="1" stop-color="#33207e"/></linearGradient>' +
-      '<linearGradient id="dgY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7cd3e"/><stop offset="1" stop-color="#d9a415"/></linearGradient></defs>' +
-      '<g fill="none" stroke="rgba(255,255,255,.14)" stroke-width="3"><polygon points="250,60 1330,60 1180,540 100,540"/><polygon points="290,84 1300,84 1160,516 140,516" stroke-width="2"/></g>' +
-      '<g fill="rgba(255,255,255,.22)"><polygon points="14,372 106,372 98,382 6,382"/><polygon points="14,398 80,398 72,408 6,408"/><polygon points="14,424 50,424 42,434 6,434"/></g>';
+      '<linearGradient id="dgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sD1)"/><stop offset="1" style="stop-color:var(--sD2)"/></linearGradient>' +
+      '<linearGradient id="dgY" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sY)"/><stop offset="1" style="stop-color:var(--sY2)"/></linearGradient>' +
+      '<linearGradient id="dgL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<pattern id="dgP" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-62)"><rect width="6" height="18" fill="#fff" fill-opacity=".11"/></pattern>' +
+      '<clipPath id="dgC"><polygon points="1717,0 1920,0 1920,172 1633,1080 1297,1080"/></clipPath></defs>' +
+      /* big slanted outlines behind the title */
+      '<g fill="none" stroke="rgba(255,255,255,.17)" stroke-width="3"><polygon points="250,60 1330,60 1180,540 100,540"/><polygon points="292,86 1298,86 1160,514 142,514" stroke-width="2"/></g>' +
+      /* left texture: stripe field + speed bars */
+      '<polygon points="0,560 100,515 100,1080 0,1080" fill="url(#dgP)"/>' +
+      '<polygon points="0,880 560,690 560,1080 0,1080" fill="url(#dgP)" opacity=".7"/>' +
+      '<g fill="url(#dgL)"><polygon points="4,340 118,340 104,356 4,356"/><polygon points="4,376 92,376 78,392 4,392"/><polygon points="4,412 64,412 50,428 4,428"/>' +
+      '<polygon points="4,448 40,448 26,464 4,464" opacity=".7"/></g>';
     if (full) {
-      s += '<polygon points="1700,640 1920,640 1920,1080 1600,1080" fill="url(#dgY)"/>' +
-        '<g class="band"><polygon points="1717,0 1920,0 1657,1080 1297,1080" fill="url(#dgB)"/>' +
-        '<line x1="1717" y1="0" x2="1297" y2="1080" stroke="rgba(255,255,255,.38)" stroke-width="3"/>' +
-        '<text transform="translate(1597 1050) rotate(-72)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="' + fs + '" letter-spacing="14" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="4">' + esc(tag) + '</text>' +
-        '<circle cx="1832" cy="96" r="112" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="4"/></g>';
+      s += '<polygon points="1764,667 1920,640 1920,1080 1633,1080" fill="url(#dgY)"/>' +
+        '<g clip-path="url(#dgC)"><g class="band">' +
+        '<polygon points="1717,0 1920,0 1920,172 1633,1080 1297,1080" fill="url(#dgB)"/>' +
+        '<line x1="1717" y1="0" x2="1297" y2="1080" stroke="rgba(255,255,255,.42)" stroke-width="3"/>' +
+        bandText(name) +
+        '<circle cx="1860" cy="84" r="108" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/>' +
+        '</g></g>';
     } else {
       s += '<polygon points="1760,820 1920,740 1920,1080 1600,1080" fill="url(#dgY)" opacity=".9"/>';
     }
     return s + '</svg>';
-  }
-
-  function pickTag(c) {
-    var s = String(c.sub || '') + ' ' + String(c.title || '').replace(/<[^>]*>/g, '');
-    if (/Batting/i.test(s)) return 'BATTING';
-    if (/Bowling/i.test(s)) return 'BOWLING';
-    if (/Summary/i.test(s)) return 'MATCH';
-    if (/Top/i.test(s)) return 'TOP';
-    return 'TOSS';
   }
 
   /* ---------- team shield (team name inside) ---------- */
@@ -49,7 +91,7 @@
     var P = 'M200 6 L388 56 L388 262 C388 380 296 452 200 494 C104 452 12 380 12 262 L12 56 Z';
     return '<svg class="shs" viewBox="0 0 400 500" aria-hidden="true"><defs>' +
       '<linearGradient id="sgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#e2b232"/><stop offset="1" stop-color="#8e6810"/></linearGradient>' +
-      '<linearGradient id="sgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a3dcc"/><stop offset="1" stop-color="#26126a"/></linearGradient>' +
+      '<linearGradient id="sgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sD1)"/><stop offset="1" style="stop-color:var(--sD2)"/></linearGradient>' +
       '<path id="sgR" d="M58 428 Q200 480 342 428"/></defs>' +
       '<path d="' + P + '" fill="url(#sgA)" stroke="#5a3f06" stroke-width="3"/>' +
       '<path d="' + P + '" transform="translate(200 250) scale(.92) translate(-200 -250)" fill="url(#sgB)" stroke="#f7dd86" stroke-width="3"/>' +
@@ -96,7 +138,7 @@
   window.sheet = function (c) {
     var plain = String(c.title).replace(/<[^>]*>/g, '');
     var tfs = plain.length > 20 ? 52 : plain.length > 15 ? 62 : 74;
-    return decor(true, pickTag(c)) +
+    return decor(true, c.team && c.team.name) +
       '<div class="sh-left"><div class="sh-title" style="font-size:' + tfs + 'px">' + c.title + '</div><div class="sh-sub">' + c.sub + '</div>' +
       window.rowsHtml(c) + (c.foot ? '<div class="sh-foot">' + c.foot + '</div>' : '') + '</div>' +
       '<div class="sh-right">' + window.emblem(c.team) + '</div>';
