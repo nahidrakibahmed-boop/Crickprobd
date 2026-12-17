@@ -62,7 +62,7 @@ function initExtra() {
     b.addEventListener('click', () => show(b.dataset.ov));
   });
 
-  /* ----- Overlay Graphics panel ----- */
+  /* ----- Broadcast graphics engine ----- */
   const items = [
     ['info', 'Info Line'],
     ['lastWicket', 'Last Wicket'], ['needRun', 'Need Run'], ['partnership', 'Partnership'],
@@ -79,6 +79,7 @@ function initExtra() {
   const grid = $('ovGrid');
   items.forEach(([key, label]) => {
     const b = document.createElement('button');
+    b.type = 'button';
     b.dataset.key = key;
     if (key === 'info') {
       infoBtn = b;
@@ -99,8 +100,10 @@ function initExtra() {
     });
     grid.appendChild(b);
   });
-  $('bOvg').addEventListener('click', () => { $('ovPanel').hidden = false; });
-  $('ovClose').addEventListener('click', () => { $('ovPanel').hidden = true; });
+  $('ovClose').addEventListener('click', () => {
+    grid.hidden = !grid.hidden;
+    $('ovClose').textContent = grid.hidden ? 'Open' : 'Close';
+  });
 
   /* ----- Custom Text ----- */
   $('bCustomText').addEventListener('click', () => {
@@ -193,8 +196,9 @@ function initExtra() {
   $('bSend').addEventListener('click', () => {
     pushOv();
     const b = $('bSend');
-    b.textContent = 'SENT ✓';
-    setTimeout(() => { b.textContent = 'SEND'; }, 900);
+    const orig = b.innerHTML;
+    b.innerHTML = '<b>SENT ✓</b>';
+    setTimeout(() => { b.innerHTML = orig; }, 900);
   });
 
   /* ----- DLS ----- */
@@ -224,29 +228,29 @@ function initExtra() {
     if (n && n.trim()) show('newBowler', { name: n.trim() });
   });
 
-  /* ----- Select Player + stats ----- */
+  /* ----- Select Player: everyone from both squads, with the team short name ----- */
   function fillPlayers() {
     const sel = $('selPlayer');
     const keep = sel.value;
-    const names = new Set();
-    [L.striker, L.non].forEach((p) => p && names.add(p.name));
-    (L.out || []).forEach((p) => names.add(p.name));
-    Object.keys(L.bowlers || {}).forEach((n) => names.add(n));
-    sel.innerHTML = '';
-    const first = document.createElement('option');
-    first.value = '';
-    first.textContent = 'Select Player';
-    sel.appendChild(first);
-    names.forEach((n) => {
-      const o = document.createElement('option');
-      o.value = n;
-      o.textContent = n;
-      sel.appendChild(o);
-    });
+    const seen = {};
+    let html = '<option value="">Select Player</option>';
+    const add = (name, short) => {
+      const k = lc(name) + '|' + short;
+      if (seen[k]) return;
+      seen[k] = 1;
+      html += '<option value="' + esc(name) + '">' + esc(name) + ' · ' + esc(short) + '</option>';
+    };
+    [m.team1, m.team2].forEach((tm) => (tm.players || []).forEach((p) => add(p, tm.short)));
+    const batShort = team(L.bat).short, bowlShort = team(L.bowl).short;
+    [L.striker, L.non].forEach((p) => p && add(p.name, batShort));
+    (L.out || []).forEach((p) => add(p.name, batShort));
+    Object.keys(L.bowlers || {}).forEach((n) => add(n, bowlShort));
+    sel.innerHTML = html;
     sel.value = keep;
   }
   $('selPlayer').addEventListener('focus', fillPlayers);
   $('selPlayer').addEventListener('touchstart', fillPlayers);
+  fillPlayers();
 
   document.querySelectorAll('[data-pl]').forEach((b) => {
     b.addEventListener('click', () => {
