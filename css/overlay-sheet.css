@@ -1,0 +1,43 @@
+/* Team sheet look (PSL style) – loaded after overlay.css */
+#sheet{background:
+ linear-gradient(115deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,0) 38%),
+ radial-gradient(78% 64% at 58% 112%,#e3a649 0%,#cf8c50 24%,rgba(166,96,128,.82) 46%,rgba(80,46,150,0) 76%),
+ linear-gradient(180deg,#281770 0%,#331f86 32%,#46299a 58%,#6a449c 82%,#86599a 100%)}
+#sheet::before,#sheet::after{display:none}
+
+#sheet .deco{position:absolute;left:0;top:0;width:1920px;height:1080px;animation:dfade .9s both}
+@keyframes dfade{from{opacity:0}to{opacity:1}}
+#sheet .deco .band{animation:bandin 1s .05s cubic-bezier(.2,.9,.25,1) both}
+@keyframes bandin{from{transform:translateX(340px);opacity:0}to{transform:none;opacity:1}}
+
+/* table side */
+#sheet .sh-left{left:110px;top:48px;width:1070px}
+#sheet .sh-title{font:400 74px/1.06 'Rubik',sans-serif;letter-spacing:4px;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+#sheet .sh-title b{font-weight:700}
+#sheet .sh-sub{margin:2px 0 14px;font:500 30px 'Rubik',sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.sh-tbl{border-radius:10px;overflow:hidden;box-shadow:0 16px 34px rgba(0,0,0,.38)}
+#sheet .sh-row{height:50px;padding-left:20px;background:linear-gradient(180deg,#fff 0%,#f2f2f6 40%,#d6d6df 100%);color:#2a2142;font:500 30px 'Rubik',sans-serif;letter-spacing:1.5px;border-bottom:1px solid rgba(40,30,80,.22);box-shadow:inset 0 2px 0 rgba(255,255,255,.9)}
+#sheet .sh-row b{font-weight:700}
+#sheet .sh-row .c{border-left:3px solid #4a2c98;color:#2a2142;font-size:29px}
+#sheet .sh-row.gold{background:linear-gradient(180deg,#ffeaa3 0%,#f3c940 55%,#d9a41a 100%);color:#1a1100;font-style:italic}
+#sheet .sh-row.gold .c{color:#1a1100}
+#sheet .sh-row.dim{opacity:.6}
+#sheet .sh-row.head{height:44px;background:rgba(18,8,52,.72);color:#ffd84a;font-size:22px;letter-spacing:4px;border:0;border-radius:10px 10px 0 0;box-shadow:none;animation:none;margin-top:2px}
+#sheet .sh-row.head .c{border-left:0;color:#ffd84a;font-size:22px}
+#sheet .sh-foot{margin-top:14px;text-align:center;font:500 28px 'Rubik',sans-serif;letter-spacing:2px;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+
+/* two column squads */
+#sheet .sq{left:110px;right:110px;top:46px}
+#sheet .sq-t{font:500 30px 'Rubik',sans-serif;letter-spacing:5px;color:#fff}
+#sheet .sq-g{gap:60px}
+#sheet .sq-h{font:400 52px/1.1 'Rubik',sans-serif;margin-bottom:8px}
+#sheet .sq .sh-row{height:48px;font-size:29px}
+
+/* team shield */
+#sheet .sh-right{position:absolute;right:80px;top:150px;width:460px;text-align:center}
+.shd{position:relative;width:400px;height:500px;margin:0 auto;animation:emin 1s .15s cubic-bezier(.2,.9,.3,1.15) both;filter:drop-shadow(0 18px 26px rgba(0,0,0,.5))}
+.shs{position:absolute;inset:0;width:100%;height:100%}
+.shl{position:absolute;left:84px;top:84px;width:232px;height:170px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+.shn{position:absolute;left:62px;right:62px;top:178px;height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;line-height:.98;text-transform:uppercase;letter-spacing:2px;color:#f8dc7e;text-shadow:0 4px 0 rgba(0,0,0,.45)}
+.shn.lg{top:262px;height:128px}
+.shn span{display:block;animation:drop .8s cubic-bezier(.2,.9,.3,1.1) both;animation-delay:calc(.65s + var(--i)*.2s)}
