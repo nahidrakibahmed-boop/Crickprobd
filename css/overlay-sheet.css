@@ -1,10 +1,10 @@
 /* Team sheet (PSL style). Loaded after overlay.css */
 
-/* ---------- stacking order: score card is ALWAYS on top ---------- */
+/* ---------- stacking order: score bar is ALWAYS on top ---------- */
 #sheet{z-index:1}
 #screen{z-index:2}
 #strip{z-index:3}
-#bug,#bug3,#bug4{z-index:6}
+#cb{z-index:6}
 #fx{z-index:9}
 
 /* ---------- palettes per theme (theme 1 = master copy) ---------- */
@@ -15,29 +15,35 @@
 
 /* ---------- background gradient ---------- */
 #sheet{background:linear-gradient(180deg,var(--sA) 0%,var(--sB) 52%,var(--sC) 100%)}
-/* warm glow rising from the bottom */
 #sheet::before{display:block;content:"";position:absolute;left:0;top:0;right:auto;bottom:auto;width:100%;height:100%;transform:none;
  background:radial-gradient(62% 54% at 57% 110%,var(--sG) 0%,transparent 100%);opacity:.92;pointer-events:none}
-/* diagonal "/" light and shade across the upper part */
 #sheet::after{display:block;content:"";position:absolute;left:0;top:0;right:auto;bottom:auto;width:100%;height:100%;transform:none;opacity:1;
  background:linear-gradient(115deg,rgba(8,2,44,.46) 0%,rgba(8,2,44,0) 30%,rgba(255,255,255,.13) 47%,rgba(255,255,255,0) 64%);
  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 55%,transparent 92%);mask-image:linear-gradient(180deg,#000 0%,#000 55%,transparent 92%);pointer-events:none}
 
-#sheet .deco{position:absolute;left:0;top:0;width:1920px;height:1080px;animation:dfade .9s both}
+/* ---------- decoration ---------- */
+.decl{position:absolute;left:0;top:0;width:1400px;height:1080px;animation:dfade .9s both}
 @keyframes dfade{from{opacity:0}to{opacity:1}}
-#sheet .deco .band{animation:bandin 1s .05s cubic-bezier(.2,.9,.25,1) both}
+.decr{position:absolute;right:0;top:0;width:623px;height:1080px;animation:bandin 1s .05s cubic-bezier(.2,.9,.25,1) both}
 @keyframes bandin{from{transform:translateX(340px);opacity:0}to{transform:none;opacity:1}}
-.run{animation:bandrun var(--dur,20s) linear infinite}
-@keyframes bandrun{from{transform:translateX(calc(var(--p,1800px) * -1))}to{transform:translateX(0)}}
-#sheet.still .run{animation:bandrun var(--dur,20s) linear infinite!important}
+.decr svg{position:absolute;left:0;top:0;width:623px;height:1080px}
+
+/* running team name inside the band */
+.rbc{position:absolute;left:0;top:0;width:623px;height:1080px;clip-path:polygon(420px 0,623px 0,623px 172px,336px 1080px,0 1080px)}
+.mqw{position:absolute;left:168px;top:1080px;transform-origin:0 0;transform:rotate(-70.6deg) translateY(-50%)}
+.mq{display:flex;align-items:center;width:max-content;white-space:nowrap;font:700 260px/1 'Barlow Condensed',sans-serif;letter-spacing:14px;text-transform:uppercase;color:rgba(255,255,255,.1);-webkit-text-stroke:6px rgba(255,255,255,.6);paint-order:stroke fill;animation:mqrun var(--dur,24s) linear infinite}
+.mq .nm{display:block}
+.mq .sp{display:block;flex:none;width:46px;height:46px;margin:0 90px;background:var(--sY);transform:rotate(45deg);opacity:.85}
+@keyframes mqrun{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+#sheet.still .mq{animation:mqrun var(--dur,24s) linear infinite!important}
 
 /* ---------- table side ---------- */
-#sheet .sh-left{left:108px;top:34px;width:1070px}
+#sheet .sh-left{left:108px;top:40px;width:calc(100% - 848px)}
 #sheet .sh-title{font:400 74px/1.06 'Rubik',sans-serif;letter-spacing:4px;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.3)}
 #sheet .sh-title b{font-weight:700}
 #sheet .sh-sub{margin:2px 0 14px;font:500 30px 'Rubik',sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .sh-tbl{border-radius:10px;overflow:hidden;box-shadow:0 16px 34px rgba(0,0,0,.38)}
-#sheet .sh-row{height:52px;padding-left:20px;background:linear-gradient(180deg,#ffffff 0%,#f1f1f5 38%,#d3d3dc 100%);color:#2a2142;font:500 30px 'Rubik',sans-serif;letter-spacing:1.5px;border-bottom:1px solid rgba(40,30,80,.22);box-shadow:inset 0 2px 0 rgba(255,255,255,.9)}
+#sheet .sh-row{height:50px;padding-left:20px;background:linear-gradient(180deg,#ffffff 0%,#f1f1f5 38%,#d3d3dc 100%);color:#2a2142;font:500 30px 'Rubik',sans-serif;letter-spacing:1.5px;border-bottom:1px solid rgba(40,30,80,.22);box-shadow:inset 0 2px 0 rgba(255,255,255,.9)}
 #sheet .sh-row b{font-weight:700}
 #sheet .sh-row .c{border-left:3px solid var(--sDiv);color:#2a2142;font-size:29px}
 #sheet .sh-row.gold{background:linear-gradient(180deg,#ffeaa3 0%,var(--sY) 55%,var(--sY2) 100%);color:#1a1100;font-style:italic}
@@ -48,14 +54,14 @@
 #sheet .sh-foot{margin-top:14px;text-align:center;font:500 28px 'Rubik',sans-serif;letter-spacing:2px;text-shadow:0 3px 0 rgba(0,0,0,.45)}
 
 /* two column squads */
-#sheet .sq{left:108px;right:108px;top:34px}
+#sheet .sq{left:108px;right:108px;top:40px}
 #sheet .sq-t{font:500 30px 'Rubik',sans-serif;letter-spacing:5px;color:#fff}
 #sheet .sq-g{gap:60px}
 #sheet .sq-h{font:400 52px/1.1 'Rubik',sans-serif;margin-bottom:8px}
 #sheet .sq .sh-row{height:48px;font-size:29px}
 
 /* ---------- team shield ---------- */
-#sheet .sh-right{position:absolute;left:1297px;top:300px;right:auto;width:420px;text-align:center}
+#sheet .sh-right{position:absolute;right:215px;left:auto;top:290px;width:420px;text-align:center}
 .shd{position:relative;width:400px;height:500px;margin:0 auto;animation:emin 1s .15s cubic-bezier(.2,.9,.3,1.15) both;filter:drop-shadow(0 18px 26px rgba(0,0,0,.5))}
 .shs{position:absolute;inset:0;width:100%;height:100%}
 .shl{position:absolute;left:84px;top:84px;width:232px;height:170px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
