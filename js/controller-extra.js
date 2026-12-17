@@ -4,14 +4,33 @@ if (typeof m !== 'undefined' && m) initExtra();
 function initExtra() {
   const OV_KEY = 'crickbd_overlay';
 
+  /* ----- overlay link always carries the safe-area value (for PRISM) ----- */
+  const storedSafe = () => {
+    const v = Number(localStorage.getItem('crickbd_safe'));
+    return v >= 50 && v <= 100 ? v : 85;
+  };
+  const SY = window.CRICKBD_SYNC;
+  if (SY && SY.overlayUrl && !SY._safe) {
+    const base = SY.overlayUrl;
+    SY._safe = 1;
+    SY.overlayUrl = function () {
+      const u = base.call(SY);
+      const v = storedSafe();
+      return v < 100 ? u + '&safe=' + v : u;
+    };
+  }
+
   let ov = null;
   try { ov = JSON.parse(localStorage.getItem(OV_KEY)); } catch (e) {}
   ov = Object.assign(
-    { screen: 'none', hide: false, theme: 1, speed: false, speedVal: '',
+    { screen: 'none', hide: false, hideInfo: false, theme: 1, speed: false, speedVal: '',
       wagon: false, custom: '', player: '', name: '', weather: '',
       c1: '', c2: '', acc: '', acc2: '', t: 0 },
     ov || {}
   );
+
+  let infoBtn = null;
+  const infoText = () => 'Info Line: ' + (ov.hideInfo ? 'OFF' : 'ON');
 
   function pushOv() {
     ov.t = Date.now();
@@ -32,6 +51,7 @@ function initExtra() {
       const key = b.dataset.ov || b.dataset.key;
       b.classList.toggle('on', ov.screen === key);
     });
+    if (infoBtn) infoBtn.textContent = infoText();
     $('bHide').textContent = ov.hide ? 'Show Score Card' : 'Hide Score Card';
     $('swSpeed').checked = ov.speed;
     $('swWagon').checked = ov.wagon;
@@ -44,6 +64,7 @@ function initExtra() {
 
   /* ----- Overlay Graphics panel ----- */
   const items = [
+    ['info', 'Info Line'],
     ['lastWicket', 'Last Wicket'], ['needRun', 'Need Run'], ['partnership', 'Partnership'],
     ['partnership2', 'Partnership 2'], ['strike', 'Strike Batter'], ['playerPos', 'Player Position'],
     ['thisStage', 'This Stage'], ['line', 'Line'], ['bar', 'Bar'], ['wagon', 'Wagon'],
@@ -58,8 +79,15 @@ function initExtra() {
   const grid = $('ovGrid');
   items.forEach(([key, label]) => {
     const b = document.createElement('button');
-    b.textContent = label;
     b.dataset.key = key;
+    if (key === 'info') {
+      infoBtn = b;
+      b.textContent = infoText();
+      b.addEventListener('click', () => { ov.hideInfo = !ov.hideInfo; pushOv(); });
+      grid.appendChild(b);
+      return;
+    }
+    b.textContent = label;
     b.addEventListener('click', () => {
       if (key === 'weather') {
         const w = prompt('Weather text (e.g. Sunny 32°C)', ov.weather || '');
@@ -81,7 +109,7 @@ function initExtra() {
     show('custom', { custom: t });
   });
 
-  /* ----- Customize: theme + colours (gradient) ----- */
+  /* ----- Customize: theme + colours + safe area ----- */
   const DEFS = {
     1: ['#33098a', '#0f0426', '#b8ff2e', '#ffc928'],
     2: ['#0f4aa8', '#031026', '#f4c64f', '#4fd8ff'],
@@ -104,13 +132,17 @@ function initExtra() {
     const w = document.createElement('div');
     w.id = 'cuModal';
     w.style.cssText = 'position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:flex-end;justify-content:center';
-    const lab = 'display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px';
-    const colorBox = (id, text) => '<label style="' + lab + '">' + text + '<input type="color" id="' + id + '" style="width:100%;height:46px;border:0;border-radius:10px;padding:0"></label>';
+    const lab = 'display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;margin-top:12px';
+    const sel = 'font:inherit;padding:12px;border-radius:10px;border:1.5px solid #9aa8d8';
+    const colorBox = (id, text) => '<label style="' + lab.replace('margin-top:12px', 'margin-top:0') + '">' + text + '<input type="color" id="' + id + '" style="width:100%;height:46px;border:0;border-radius:10px;padding:0"></label>';
     w.innerHTML =
       '<div style="background:#fff;color:#0a1a4a;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto;font-family:Rubik,sans-serif">' +
-      '<div style="font-size:20px;font-weight:700;margin-bottom:12px">Customize Overlay</div>' +
-      '<label style="' + lab + '">Theme<select id="cuTheme" style="font:inherit;padding:12px;border-radius:10px;border:1.5px solid #9aa8d8">' +
+      '<div style="font-size:20px;font-weight:700;margin-bottom:4px">Customize Overlay</div>' +
+      '<label style="' + lab + '">Theme<select id="cuTheme" style="' + sel + '">' +
       '<option value="1">Theme 1 · PSL 2026</option><option value="2">Theme 2 · Champions Trophy</option><option value="3">Theme 3 · BBL style</option><option value="4">Theme 4 · Retro Pulse</option></select></label>' +
+      '<label style="' + lab + '">Safe area (fixes cut-off in PRISM)<select id="cuSafe" style="' + sel + '">' +
+      '<option value="100">100% · OBS / full screen</option><option value="90">90%</option><option value="85">85% · most phones</option><option value="80">80% · very wide phones</option></select></label>' +
+      '<div style="font-size:12px;opacity:.7;margin-top:4px">After changing this, copy the overlay link again.</div>' +
       '<div style="font-weight:600;font-size:14px;margin:14px 0 6px">Quick colours</div>' +
       '<div id="cuPre" style="display:flex;gap:8px;flex-wrap:wrap"></div>' +
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">' +
@@ -124,6 +156,7 @@ function initExtra() {
     const g = (id) => document.getElementById(id);
     function refresh() {
       g('cuTheme').value = String(ov.theme || 1);
+      g('cuSafe').value = String(storedSafe());
       const d = DEFS[ov.theme] || DEFS[1];
       KEYS.forEach((k, i) => { g(IDS[i]).value = ov[k] || d[i]; });
     }
@@ -138,6 +171,7 @@ function initExtra() {
       g('cuPre').appendChild(b);
     });
     g('cuTheme').addEventListener('change', (e) => { ov.theme = Number(e.target.value); refresh(); pushOv(); });
+    g('cuSafe').addEventListener('change', (e) => { try { localStorage.setItem('crickbd_safe', e.target.value); } catch (er) {} });
     IDS.forEach((id, i) => g(id).addEventListener('input', (e) => { ov[KEYS[i]] = e.target.value; pushOv(); }));
     g('cuReset').addEventListener('click', () => { KEYS.forEach((k) => { ov[k] = ''; }); refresh(); pushOv(); });
     g('cuDone').addEventListener('click', () => w.remove());
