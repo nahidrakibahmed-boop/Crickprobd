@@ -7,7 +7,7 @@
 
   var KEYS = [
     'crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament',
-    'crickbd_matches', 'crickbd_tournaments'
+    'crickbd_matches', 'crickbd_tournaments', 'crickbd_style'
   ];
   var isOverlay = /overlay(\.html)?$/.test(location.pathname);
   var params = new URLSearchParams(location.search);
