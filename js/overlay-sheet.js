@@ -1,83 +1,62 @@
-/* Team sheet markup, safe area, palette. Loaded after overlay.js */
+/* Team sheet (graphics card). Every part has a data-e key so the Studio can edit it. Loaded after overlay.js */
 (function () {
-  /* ---------- fit: always centred, width stretches on wide screens ---------- */
-  var SAFE = Math.min(100, Math.max(50, Number(params.get('safe')) || 100)) / 100;
-  function fit2() {
-    var vw = innerWidth, vh = innerHeight;
-    var s = Math.min(vw / 1920, vh * SAFE / 1080);
-    var W = Math.max(1920, vw / s);
-    stage.style.width = W + 'px';
-    stage.style.transform = 'scale(' + s + ')';
-    stage.style.left = '0px';
-    stage.style.top = ((vh - 1080 * s) / 2) + 'px';
-  }
-  addEventListener('resize', fit2);
-  fit2();
+  function cur() { return window.CBCUR || { el: {}, ex: [], opt: {} }; }
 
-  /* ---------- Customize colours (controller) -> sheet palette ---------- */
-  function hex2(h) { var n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-  function mix(a, b, t) {
-    var x = hex2(a), y = hex2(b);
-    return '#' + [0, 1, 2].map(function (i) { return ('0' + Math.round(x[i] * (1 - t) + y[i] * t).toString(16)).slice(-2); }).join('');
+  function exHtml(z) {
+    return (cur().ex || []).filter(function (e) { return (e.z || 'f') === z; }).map(function (e) {
+      var inner = '';
+      if (e.t === 'img' && e.src) {
+        inner = '<img alt="" src="' + esc(e.src) + '" style="object-position:' + (e.ix == null ? 50 : e.ix) + '% ' + (e.iy == null ? 50 : e.iy) + '%;transform:scale(' + ((e.iz || 100) / 100) + ')">';
+      }
+      return '<div class="xs xs-' + e.t + '" data-e="ex_' + esc(e.id) + '">' + inner + '</div>';
+    }).join('');
   }
-  var VARS = ['--sA', '--sB', '--sC', '--sG', '--sY', '--sY2', '--sD1', '--sD2', '--sDiv'];
-  function sheetColors() {
-    var ov = read('crickbd_overlay') || {};
-    var any = ['c1', 'c2', 'acc', 'acc2'].some(function (k) { return okHex(ov[k]); });
-    if (!any) { VARS.forEach(function (n) { stage.style.removeProperty(n); }); return; }
-    var cs = getComputedStyle(stage);
-    var g = function (k) { return cs.getPropertyValue('--' + k).trim(); };
-    var c1 = g('c1'), c2 = g('c2'), a2 = g('acc2');
-    if (!okHex(c1) || !okHex(c2) || !okHex(a2)) return;
-    var set = function (n, v) { stage.style.setProperty(n, v); };
-    set('--sA', mix(c1, c2, .4)); set('--sB', c1); set('--sC', mix(c1, '#ffffff', .24));
-    set('--sG', a2); set('--sY', a2); set('--sY2', mix(a2, '#000000', .2));
-    set('--sD1', mix(c1, '#ffffff', .16)); set('--sD2', mix(c1, c2, .5)); set('--sDiv', mix(c1, c2, .25));
-  }
-  sheetColors();
-  setInterval(sheetColors, 500);
 
   /* ---------- running team name ---------- */
   function marquee(name) {
-    var t = String(name || '').trim().toUpperCase() || 'TEAM';
+    var o = (cur().el || {}).srun || {};
+    var t = String(o.rtxt || name || '').trim().toUpperCase() || 'TEAM';
     var est = t.length * (0.4 * 260 + 14) + 2 * 90 + 46;
-    var n = Math.min(14, Math.max(1, Math.ceil(1500 / (est * 0.4))));
+    var n = Math.max(1, Math.ceil(1300 / est));
     var item = '<span class="nm">' + esc(t) + '</span><b class="sp"></b>';
     var copy = new Array(n + 1).join(item);
-    return '<div class="rbc"><div class="mqw" data-k="run"><div class="mq">' + copy + copy + '</div></div></div>';
+    var sp = Math.max(20, Math.min(400, o.rsp || 90));
+    var dur = Math.max(6, Math.round(n * est / sp));
+    return '<div class="rbc"><div class="srw" data-e="srun"><div class="mqw"><div class="mq" style="--dur:' + dur + 's;animation-direction:' + (o.rdir === 'r' ? 'reverse' : 'normal') + '">' + copy + copy + '</div></div></div></div>';
   }
 
-  /* ---------- decoration ---------- */
-  function decorLeft() {
-    return '<div class="decl">' +
-      '<div class="dc tex3" data-k="tex3"><svg viewBox="0 0 1230 480" aria-hidden="true"><polygon points="150,0 1230,0 1080,480 0,480" stroke-width="3"/><polygon points="192,26 1198,26 1060,454 42,454" stroke-width="2"/></svg></div>' +
-      '<div class="dc tex1" data-k="tex1"><i class="t1a"></i><i class="t1b"></i></div>' +
-      '<div class="dc tex2" data-k="tex2"><i></i><i></i><i></i><i></i></div></div>';
-  }
-  function decorRight(full, name) {
-    if (!full) return '<div class="decr"><div class="dc yel sm" data-k="yel"></div></div>';
-    return '<div class="decr"><div class="dc yel" data-k="yel"></div>' +
-      '<div class="dc band" data-k="band"><div class="bsh"></div><svg class="bedge" viewBox="0 0 623 1080" aria-hidden="true"><line x1="420" y1="0" x2="0" y2="1080"/></svg>' + marquee(name) + '</div>' +
-      '<div class="dc ring" data-k="ring"></div></div>';
+  /* ---------- background decoration ---------- */
+  function decor(full, name) {
+    var left =
+      '<svg class="xs2" data-e="sline" style="left:0;top:0" width="1400" height="560" viewBox="0 0 1400 560" aria-hidden="true">' +
+      '<g fill="none" stroke="var(--xc,rgba(255,255,255,.17))" stroke-width="3"><polygon points="250,60 1330,60 1180,540 100,540"/><polygon points="292,86 1298,86 1160,514 142,514" stroke-width="2"/></g></svg>' +
+      '<i class="shp sstripe" data-e="sstripe"></i>' +
+      '<svg class="xs2" data-e="sbars" style="left:0;top:340px" width="130" height="140" viewBox="0 0 130 140" aria-hidden="true"><defs><linearGradient id="dgL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--xc,#fff)" stop-opacity=".6"/><stop offset="1" stop-color="var(--xc,#fff)" stop-opacity="0"/></linearGradient></defs>' +
+      '<g fill="url(#dgL)"><polygon points="4,0 118,0 104,16 4,16"/><polygon points="4,36 92,36 78,52 4,52"/><polygon points="4,72 64,72 50,88 4,88"/><polygon points="4,108 40,108 26,124 4,124" opacity=".7"/></g></svg>';
+    var right = '<i class="shp sy" data-e="sy"></i>';
+    if (full) {
+      right += '<i class="shp sband" data-e="sband"><svg class="bl" viewBox="0 0 623 1080" width="623" height="1080"><line x1="420" y1="0" x2="0" y2="1080" stroke="rgba(255,255,255,.42)" stroke-width="6"/></svg></i>' +
+        marquee(name) +
+        '<svg class="xs2" data-e="sring" style="right:0;top:0" width="623" height="260" viewBox="0 0 623 260" aria-hidden="true"><circle cx="563" cy="84" r="108" fill="none" stroke="var(--xc,rgba(255,255,255,.3))" stroke-width="4"/></svg>';
+    }
+    return left + right;
   }
 
   /* ---------- team shield ---------- */
   function bat(rot) {
     return '<g transform="rotate(' + rot + ' 200 135)"><rect x="188" y="60" width="24" height="134" rx="10" fill="url(#sgA)" stroke="#6b4c08" stroke-width="2"/><rect x="194" y="188" width="12" height="34" rx="5" fill="#7a4a1a"/></g>';
   }
-  function shieldSvg(code, hasLogo) {
+  function shieldSvg(hasLogo) {
     var P = 'M200 6 L388 56 L388 262 C388 380 296 452 200 494 C104 452 12 380 12 262 L12 56 Z';
     return '<svg class="shs" viewBox="0 0 400 500" aria-hidden="true"><defs>' +
-      '<linearGradient id="sgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--kb1,#fff3b8)"/><stop offset=".5" style="stop-color:var(--kb3,#e2b232)"/><stop offset="1" style="stop-color:var(--kb2,#8e6810)"/></linearGradient>' +
-      '<linearGradient id="sgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--k1,var(--sD1))"/><stop offset="1" style="stop-color:var(--k2,var(--sD2))"/></linearGradient>' +
-      '<path id="sgR" d="M58 428 Q200 480 342 428"/></defs>' +
+      '<linearGradient id="sgA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--sGa,#fff3b8)"/><stop offset=".5" stop-color="#e2b232"/><stop offset="1" style="stop-color:var(--sGb,#8e6810)"/></linearGradient>' +
+      '<linearGradient id="sgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sD1)"/><stop offset="1" style="stop-color:var(--sD2)"/></linearGradient></defs>' +
       '<path d="' + P + '" fill="url(#sgA)" stroke="#5a3f06" stroke-width="3"/>' +
       '<path d="' + P + '" transform="translate(200 250) scale(.92) translate(-200 -250)" fill="url(#sgB)" stroke="#f7dd86" stroke-width="3"/>' +
       (hasLogo ? '' : bat(-32) + bat(32) + '<circle cx="200" cy="150" r="25" fill="#d3202f" stroke="#fff" stroke-width="2"/>') +
-      '<path d="M36 398 Q200 436 364 398 L364 448 Q200 486 36 448 Z" fill="url(#sgA)" stroke="#5a3f06" stroke-width="3"/>' +
-      '<text font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="40" letter-spacing="6" style="fill:var(--krb,#2a1a00)" text-anchor="middle"><textPath href="#sgR" startOffset="50%">' + esc(code) + '</textPath></text></svg>';
+      '<path d="M36 398 Q200 436 364 398 L364 448 Q200 486 36 448 Z" fill="url(#sgA)" stroke="#5a3f06" stroke-width="3"/></svg>';
   }
-  window.emblem = function (tm) {
+  function shield(tm) {
     var words = String(tm.name || '').trim().toUpperCase().split(/\s+/).filter(Boolean);
     if (!words.length) words = ['TEAM'];
     while (words.length > 3) {
@@ -93,49 +72,51 @@
     var fs = Math.max(30, Math.min(92, Math.floor(520 / longest), Math.floor(205 / words.length)));
     if (tm.logo) fs = Math.min(fs, 44, Math.floor(120 / words.length));
     var lines = words.map(function (w, i) { return '<span style="--i:' + i + '">' + esc(w) + '</span>'; }).join('');
-    return '<div class="shd" data-k="shield">' + shieldSvg(tm.short || '', !!tm.logo) +
+    var frame = cur().shImg ? '<img class="shs shfr" alt="" src="' + esc(cur().shImg) + '">' : shieldSvg(!!tm.logo);
+    return '<div class="shw" data-e="shield"><div class="shd">' + frame +
       (tm.logo ? '<img class="shl" alt="" src="' + esc(tm.logo) + '">' : '') +
-      '<div class="shn' + (tm.logo ? ' lg' : '') + '" style="font-size:' + fs + 'px">' + lines + '</div></div>';
-  };
+      '<div class="shn' + (tm.logo ? ' lg' : '') + '" data-e="shieldT" style="font-size:' + fs + 'px">' + lines + '</div>' +
+      '<div class="shc" data-e="shieldC">' + esc(tm.short || '') + '</div></div></div>';
+  }
 
-  /* ---------- table rows ---------- */
-  window.rowsHtml = function (c) {
+  /* ---------- table ---------- */
+  function rowsHtml(c) {
     var tpl = '1fr ' + (c.cols || []).map(function (w) { return w + 'px'; }).join(' ');
     var h = '';
     if (c.head) {
       h += '<div class="sh-row head" style="grid-template-columns:' + tpl + '">' +
-        c.head.map(function (x, i) { return '<span class="' + (i ? 'c' : '') + '">' + esc(x) + '</span>'; }).join('') + '</div>';
+        c.head.map(function (x, i) { return '<span class="' + (i ? 'c' : 'nmx') + '">' + esc(x) + '</span>'; }).join('') + '</div>';
     }
-    var rows = c.rows.map(function (r, i) {
-      return '<div class="sh-row' + (r.gold ? ' gold' : '') + (r.dim ? ' dim' : '') + '" style="--i:' + i + ';grid-template-columns:' + tpl + '"><span class="nmx" data-k="name">' + r.n + '</span>' +
-        r.c.map(function (x) { return '<span class="c">' + x + '</span>'; }).join('') + '</div>';
+    h += c.rows.map(function (r, i) {
+      return '<div class="sh-row' + (r.gold ? ' gold' : '') + (r.dim ? ' dim' : '') + '" style="--i:' + i + ';grid-template-columns:' + tpl + '">' +
+        '<i class="rbg' + (r.gold ? ' gold' : '') + '" data-e="srow"></i>' +
+        '<span class="nmx"><span data-e="srowT">' + r.n + '</span></span>' +
+        r.c.map(function (x) { return '<span class="c"><span data-e="srowN">' + x + '</span></span>'; }).join('') + '</div>';
     }).join('');
-    return '<div class="sh-tbl" data-k="row">' + h + rows + '</div>';
-  };
+    return '<div class="sh-tbl" data-e="stbl">' + h + '</div>';
+  }
 
   window.sheet = function (c) {
     var plain = String(c.title).replace(/<[^>]*>/g, '');
     var tfs = plain.length > 20 ? 52 : plain.length > 15 ? 62 : 74;
-    var parts = String(c.sub).split(' · ');
-    var sub = '<span class="sb" data-k="tour">' + (parts[0] || '') + '</span>' +
-      (parts[1] ? '<i class="dt">·</i><span class="sb" data-k="match">' + parts[1] + '</span>' : '') +
-      (parts.length > 2 ? '<i class="dt">·</i><span class="sb" data-k="xi">' + parts.slice(2).join(' · ') + '</span>' : '');
-    return decorLeft() + decorRight(true, c.team && c.team.name) +
-      '<div class="sh-left"><div class="sh-title" data-k="title" style="--fs0:' + tfs + 'px">' + c.title + '</div><div class="sh-sub">' + sub + '</div>' +
-      window.rowsHtml(c) + (c.foot ? '<div class="sh-foot" data-k="foot">' + c.foot + '</div>' : '') + '</div>' +
-      '<div class="sh-right">' + window.emblem(c.team) + '</div>';
+    return exHtml('b') + decor(true, c.team && c.team.name) +
+      '<div class="sh-left"><div class="sh-title" style="font-size:' + tfs + 'px"><span data-e="sTitle">' + c.title + '</span></div>' +
+      '<div class="sh-sub"><span data-e="sTour">' + esc(c.tour) + '</span><span class="sep"> · </span><span data-e="sMatch">' + esc(c.mtc) + '</span><span class="sep"> · </span><span data-e="sXI">' + esc(c.kind || '') + '</span></div>' +
+      rowsHtml(c) + (c.foot ? '<div class="sh-foot"><span data-e="sFoot">' + c.foot + '</span></div>' : '') + '</div>' +
+      shield(c.team || {}) + exHtml('f');
   };
 
-  window.squadHtml = function (m, tsub) {
+  window.squadHtml = function (m, tour, mtc) {
     var col = function (tm) {
       var pl = tm.players || [];
-      return '<div><div class="sq-h" data-k="title">' + (tm.logo ? '<img alt="" src="' + esc(tm.logo) + '">' : '') + '<span>' + nameHtml(tm.name) + '</span></div><div class="sh-tbl" data-k="row">' +
-        (pl.length
-          ? pl.map(function (p, i) { return '<div class="sh-row" style="--i:' + i + ';grid-template-columns:1fr 96px"><span class="nmx" data-k="name">' + nameHtml(p) + '</span><span class="c">#' + (i + 1) + '</span></div>'; }).join('')
-          : '<div class="sh-row" style="grid-template-columns:1fr"><span class="nmx" data-k="name">No players added</span></div>') +
-        '</div></div>';
+      var rows = pl.length
+        ? pl.map(function (p, i) { return { n: nameHtml(p), c: ['#' + (i + 1)] }; })
+        : [{ n: 'No players added', c: [''] }];
+      return '<div><div class="sq-h">' + (tm.logo ? '<img alt="" src="' + esc(tm.logo) + '">' : '') + '<span data-e="sTitle">' + nameHtml(tm.name) + '</span></div>' + rowsHtml({ cols: [96], rows: rows }) + '</div>';
     };
-    return decorLeft() + decorRight(false) + '<div class="sq"><div class="sq-t" data-k="tour">Squads · ' + tsub + '</div><div class="sq-g">' + col(m.team1) + col(m.team2) + '</div></div>';
+    return exHtml('b') + decor(false, '') +
+      '<div class="sq"><div class="sq-t"><span data-e="sTour">' + esc(tour) + '</span> · <span data-e="sMatch">' + esc(mtc) + '</span> · <span data-e="sXI">Squads</span></div>' +
+      '<div class="sq-g">' + col(m.team1) + col(m.team2) + '</div></div>' + exHtml('f');
   };
 
   lastRaw = '';
