@@ -19,7 +19,7 @@
 .hero>*{position:relative}
 .hero h1{margin:0;font-size:29px;line-height:1.12}.hero h1 span{background:linear-gradient(90deg,#19e68c,#b8ff2e);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{margin:8px 0 0;color:#cdd6ff;font-size:15px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
 .stats div{padding:11px 4px;border-radius:16px;background:#00000033;border:1px solid #ffffff1f;text-align:center}
 .stats b{display:block;font-size:23px}.stats small{color:#cdd6ff;font-size:11px;letter-spacing:1px}
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin:26px 16px 12px}
@@ -32,9 +32,12 @@
 @keyframes pl{50%{opacity:.25}}
 .lv .tn{margin-top:4px;color:var(--mute);font-size:13px}
 .lv .row{display:flex;align-items:center;gap:10px;margin-top:12px}
-.lv .row b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv .row span{font-size:21px;font-weight:700}
+.lv .row b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv .row span{font-size:21px;font-weight:700}
 .lv .go{margin-top:14px;text-align:center;padding:11px;border-radius:14px;background:var(--g2);color:#04130c;font-weight:700}
 .nolv{flex:1;padding:22px;border-radius:22px;background:var(--card);border:1px dashed var(--line);text-align:center;color:var(--mute)}
+.studio{display:flex;align-items:center;gap:14px;margin:18px 16px 0;padding:16px;border-radius:22px;background:linear-gradient(135deg,rgba(107,76,255,.35),rgba(162,77,255,.18));border:1px solid #a58bff;color:#fff}
+.studio .si{flex:none;width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#6b4cff,#a24dff);display:flex;align-items:center;justify-content:center;font-size:26px}
+.studio b{display:block;font-size:18px}.studio small{display:block;margin-top:2px;color:#cdd6ff;font-size:13px}
 .car{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 14px;scrollbar-width:none}
 .car::-webkit-scrollbar{display:none}
 .th{position:relative;flex:0 0 78%;scroll-snap-align:center;border-radius:22px;padding:12px;background:var(--card);border:2px solid var(--line)}
@@ -50,15 +53,11 @@
 .p4 .bar{background:linear-gradient(90deg,#0b0b10 0,#0b0b10 28%,#8a6a00 62%,#1546c9 100%);border-radius:3px}.p4 .b1{background:#f2c200;color:#14100a;border-radius:3px}.p4 .sc{color:#fff;font-style:italic}
 .th h3{margin:12px 4px 2px;font-size:18px}.th p{margin:0 4px;color:var(--mute);font-size:13px}
 .th .row{display:flex;gap:8px;margin:12px 4px 2px}
-.th .row a,.th .row button{flex:1;text-align:center;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:#fff;font:600 13px 'Rubik',sans-serif}
+.th .row a,.th .row button{flex:1;min-width:0;text-align:center;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;color:#fff;font:600 13px 'Rubik',sans-serif}
 .th .row .use{background:linear-gradient(90deg,#7c5cff,#a24dff);border:0}
-.th .row .cz{background:linear-gradient(90deg,#10b981,#0d9468);border:0}
+.th .row .cu{background:rgba(25,230,140,.14);border-color:#19e68c66;color:#19e68c}
 .th.sel .row .use{background:var(--g2);color:#04130c}
 .hint{margin:0 16px;color:var(--mute);font-size:13px;text-align:center}
-.studio{display:flex;align-items:center;gap:14px;margin:16px 16px 0;padding:16px;border-radius:22px;background:linear-gradient(135deg,rgba(124,92,255,.3),rgba(25,230,140,.15));border:1px solid var(--line);color:var(--ink)}
-.studio .sti{flex:none;width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#7c5cff,#19e68c);display:flex;align-items:center;justify-content:center;font-size:26px}
-.studio .stx{flex:1;min-width:0}.studio b{display:block;font-size:18px}.studio small{color:var(--mute);font-size:13px}
-.studio .sta{font-size:26px;color:var(--g2)}
 </style>
 </head>
 <body data-nav="">
@@ -76,6 +75,8 @@
 <div class="sec"><h2>Live Matches</h2></div>
 <div class="lcar" id="live"></div>
 
+<a class="studio" href="studio.html"><span class="si">🎨</span><span><b>Overlay Studio</b><small>Customise every shape, colour and text of all themes</small></span></a>
+
 <div class="sec"><h2>Tournaments</h2><a href="tournament.html">See all ›</a></div>
 <div class="pg" id="tours"></div>
 
@@ -84,27 +85,21 @@
   <div class="th p1" data-t="1"><span class="tick">✓</span>
     <div class="pv"><div class="bar"><span class="b1">TET</span><span class="sc">59-7</span><span class="tl">OVERS 3.0</span></div></div>
     <h3>Theme 1 · PSL 2026</h3><p>Purple, neon green, sharp angles</p>
-    <div class="row"><a href="overlay.html?theme=1&bg=1">Preview</a><button class="use" data-use="1">Use theme</button><a class="cz" href="customize.html?theme=1">Customize</a></div></div>
+    <div class="row"><a href="overlay.html?theme=1&bg=1&local=1">Preview</a><a class="cu" href="studio.html?theme=1">Customize</a><button class="use" data-use="1">Use</button></div></div>
   <div class="th p2" data-t="2"><span class="tick">✓</span>
     <div class="pv"><div class="bar"><span class="b1">TET</span><span class="sc">59-7</span><span class="tl">OVERS 3.0</span></div></div>
     <h3>Theme 2 · Champions Trophy</h3><p>Deep blue with gold</p>
-    <div class="row"><a href="overlay.html?theme=2&bg=1">Preview</a><button class="use" data-use="2">Use theme</button><a class="cz" href="customize.html?theme=2">Customize</a></div></div>
+    <div class="row"><a href="overlay.html?theme=2&bg=1&local=1">Preview</a><a class="cu" href="studio.html?theme=2">Customize</a><button class="use" data-use="2">Use</button></div></div>
   <div class="th p3" data-t="3"><span class="tick">✓</span>
     <div class="pv"><div class="bar"><span class="b1">TET</span><span class="sc">59-7</span><span class="tl">1-12 ○○○</span></div></div>
     <h3>Theme 3 · BBL Style</h3><p>Full-width bar, red and white</p>
-    <div class="row"><a href="overlay.html?theme=3&bg=1">Preview</a><button class="use" data-use="3">Use theme</button><a class="cz" href="customize.html?theme=3">Customize</a></div></div>
+    <div class="row"><a href="overlay.html?theme=3&bg=1&local=1">Preview</a><a class="cu" href="studio.html?theme=3">Customize</a><button class="use" data-use="3">Use</button></div></div>
   <div class="th p4" data-t="4"><span class="tick">✓</span>
     <div class="pv"><div class="bar"><span class="b1">TET</span><span class="sc">59-7</span><span class="tl">1-12 ●●●</span></div></div>
     <h3>Theme 4 · Retro Pulse</h3><p>Black, gold and blue with facet texture</p>
-    <div class="row"><a href="overlay.html?theme=4&bg=1">Preview</a><button class="use" data-use="4">Use theme</button><a class="cz" href="customize.html?theme=4">Customize</a></div></div>
+    <div class="row"><a href="overlay.html?theme=4&bg=1&local=1">Preview</a><a class="cu" href="studio.html?theme=4">Customize</a><button class="use" data-use="4">Use</button></div></div>
 </div>
 <p class="hint">Tap a theme to make it your default overlay.</p>
-
-<a class="studio" href="customize.html">
-  <span class="sti">🎛</span>
-  <span class="stx"><b>Overlay Studio</b><small>Customize every colour, shape, text and position</small></span>
-  <span class="sta">›</span>
-</a>
 
 <script src="js/ui.js"></script>
 <script>
@@ -120,4 +115,30 @@
   $('live').innerHTML = live.length ? live.map(function (m) {
     var L = m.live, bt = L.bat === 1 ? m.team1 : m.team2, ot = L.bat === 1 ? m.team2 : m.team1;
     var t = ts.filter(function (x) { return x.id === m.tournamentId; })[0];
-    return '<div class="lv" data-id="'
+    return '<div class="lv" data-id="' + esc(m.id) + '"><div class="tag">LIVE</div><div class="tn">' + esc(t ? t.name : 'Friendly match') + ' · Match ' + esc(m.no) + '</div>' +
+      '<div class="row">' + C.lg(bt) + '<b>' + esc(bt.name) + '</b><span>' + L.runs + '-' + L.wkts + ' <small style="font-size:12px;color:var(--mute);font-weight:400">(' + C.ovs(L.balls) + ')</small></span></div>' +
+      '<div class="row">' + C.lg(ot) + '<b>' + esc(ot.name) + '</b></div><div class="go">Continue scoring</div></div>';
+  }).join('') : '<div class="nolv">No live matches right now.<br>Tap the <b style="color:#fff">+</b> button to create one.</div>';
+  $('live').addEventListener('click', function (e) { var c = e.target.closest('.lv'); if (c) C.openMatch(c.dataset.id); });
+
+  /* latest tournaments */
+  $('tours').innerHTML = ts.length
+    ? ts.slice().reverse().slice(0, 3).map(function (t) { return C.tcard(t, ms); }).join('')
+    : '<div class="nolv">No tournaments yet.<br><a href="tournament-new.html" style="color:var(--g2);font-weight:600">Create your first tournament ›</a></div>';
+
+  /* themes */
+  function mark() {
+    var t = C.getTheme();
+    document.querySelectorAll('.th').forEach(function (c) { c.classList.toggle('sel', Number(c.dataset.t) === t); });
+    document.querySelectorAll('[data-use]').forEach(function (b) { b.textContent = Number(b.dataset.use) === t ? 'Selected ✓' : 'Use'; });
+  }
+  document.querySelectorAll('[data-use]').forEach(function (b) { b.addEventListener('click', function () { C.setTheme(Number(b.dataset.use)); }); });
+  document.querySelectorAll('.th').forEach(function (c) {
+    c.addEventListener('click', function (e) { if (e.target.closest('a,button')) return; C.setTheme(Number(c.dataset.t)); });
+  });
+  document.addEventListener('cbtheme', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
