@@ -16,6 +16,17 @@ const bw = () => L.bowlers[L.bowler];
 const wagonOn = () => {
   try { return !!JSON.parse(localStorage.getItem('crickbd_overlay')).wagon; } catch (e) { return false; }
 };
+const blurKb = () => { const a = document.activeElement; if (a && a.blur && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur(); };
+
+/* keyboard closes by itself: after Enter, and after tapping any button */
+document.addEventListener('keydown', (e) => {
+  const t = e.target;
+  if (e.key === 'Enter' && t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && t.type !== 'checkbox') t.blur();
+});
+document.addEventListener('click', (e) => {
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && e.target !== a && !e.target.closest('input,textarea,select,label')) a.blur();
+}, true);
 
 function setBowler(name) {
   if (!L.bowlers[name]) L.bowlers[name] = { name, b: 0, r: 0, w: 0 };
@@ -52,11 +63,11 @@ function pick(o) {
     w.innerHTML = '<div class="pkb"><div class="pkh">' + esc(o.title) + '</div>' +
       (o.sub ? '<div class="pks">' + esc(o.sub) + '</div>' : '') +
       '<div class="pkl">' + (items || '<div class="pke">No players in this squad.<br>Type a name below.</div>') + '</div>' +
-      '<div class="pkw"><input id="pkIn" type="text" placeholder="Not in the list? Type a name" autocomplete="off"><button type="button" class="pka" id="pkAdd">Add</button></div>' +
+      '<div class="pkw"><input id="pkIn" type="text" placeholder="Not in the list? Type a name" autocomplete="off" enterkeyhint="done"><button type="button" class="pka" id="pkAdd">Add</button></div>' +
       '<div class="pkf">' + (o.skip ? '<button type="button" class="pkx" data-x="skip">' + esc(o.skip) + '</button>' : '') +
       (o.cancel ? '<button type="button" class="pkx" data-x="cancel">Cancel</button>' : '') + '</div></div>';
     document.body.appendChild(w);
-    const fin = (v) => { w.remove(); resolve(v); };
+    const fin = (v) => { blurKb(); w.remove(); resolve(v); };
     const typed = () => { const v = $('pkIn').value.trim(); if (v) fin(v); };
     w.addEventListener('click', (e) => {
       const it = e.target.closest('.pki');
@@ -86,6 +97,38 @@ function choose(title, opts, cancel) {
       if (b) { fin(b.dataset.k); return; }
       if (cancel && (e.target === w || (e.target.dataset && e.target.dataset.x === 'cancel'))) fin(null);
     });
+  });
+}
+
+/* wagon wheel: tap where the ball went. 1 = straight, then clockwise */
+function wagonPick(runs) {
+  return new Promise((resolve) => {
+    const old = $('pkModal'); if (old) old.remove();
+    const w = document.createElement('div');
+    w.id = 'pkModal'; w.className = 'pk';
+    let lines = '', labels = '';
+    for (let i = 0; i < 8; i++) {
+      const a = (i * 45 - 22.5) * Math.PI / 180, b = (i * 45) * Math.PI / 180;
+      lines += '<line x1="200" y1="200" x2="' + (200 + 190 * Math.sin(a)).toFixed(1) + '" y2="' + (200 - 190 * Math.cos(a)).toFixed(1) + '"/>';
+      labels += '<text x="' + (200 + 148 * Math.sin(b)).toFixed(1) + '" y="' + (200 - 148 * Math.cos(b) + 7).toFixed(1) + '" text-anchor="middle">' + (i + 1) + '</text>';
+    }
+    w.innerHTML = '<div class="pkb"><div class="pkh">Where did the ' + (runs === 4 ? 'FOUR' : runs === 6 ? 'SIX' : runs + (runs === 1 ? ' run' : ' runs')) + ' go?</div>' +
+      '<div class="pks">Tap the field. The batter is in the middle, straight is up.</div>' +
+      '<svg class="wgs" id="wgSvg" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="#14633a" stroke="rgba(255,255,255,.5)" stroke-width="3"/>' +
+      '<circle cx="200" cy="200" r="95" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="8 8"/>' +
+      '<g stroke="rgba(255,255,255,.25)" stroke-width="2">' + lines + '</g><rect x="190" y="160" width="20" height="80" fill="#c9b27a"/>' + labels + '</svg>' +
+      '<div class="pkf"><button type="button" class="pkx" data-x="skip">Skip</button></div></div>';
+    document.body.appendChild(w);
+    const fin = (v) => { w.remove(); resolve(v); };
+    $('wgSvg').addEventListener('click', (e) => {
+      const r = $('wgSvg').getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width * 400 - 200, y = (e.clientY - r.top) / r.height * 400 - 200;
+      if (Math.sqrt(x * x + y * y) < 12) return;
+      let ang = Math.atan2(x, -y) * 180 / Math.PI;
+      if (ang < 0) ang += 360;
+      fin({ z: (Math.round(ang / 45) % 8) + 1, a: Math.round(ang) });
+    });
+    w.addEventListener('click', (e) => { if (e.target.dataset && e.target.dataset.x === 'skip') fin(null); });
   });
 }
 
@@ -236,10 +279,10 @@ async function ball2(runs, extra, wicket) {
     [L.striker, L.non] = [L.non, L.striker];
   }
 
-  // wagon wheel: ask shot direction (only when Wagon switch is ON)
+  /* wagon wheel: straight after a four, six or any run, tap the field (only when Wagon is ON) */
   if (!wicket && runs > 0 && (!extra || extra === 'nb') && wagonOn()) {
-    const z = parseInt(prompt('Shot direction (1-8)\n1 Straight  2 Cover  3 Point  4 Third man\n5 Fine leg  6 Square leg  7 Mid-wicket  8 Mid-on', ''), 10);
-    if (z >= 1 && z <= 8) L.wag.push({ z, r: runs, inn: L.inn });
+    const wg = await wagonPick(runs);
+    if (wg) L.wag.push({ z: wg.z, a: wg.a, r: runs, inn: L.inn });
   }
 
   L.over.push(label);
