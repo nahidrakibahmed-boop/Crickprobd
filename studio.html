@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Overlay Studio – CrickBD</title>
+<meta name="theme-color" content="#060a14">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+<header class="sh">
+  <a class="bk" href="index.html" aria-label="Back">←</a>
+  <div class="tt"><b>Overlay Studio</b><small>Customise every part of your graphics</small></div>
+  <button class="ib" id="bUndo" type="button" title="Undo">↶</button>
+  <button class="ib" id="bRedo" type="button" title="Redo">↷</button>
+</header>
+
+<div class="pvw">
+  <div class="frame"><iframe id="pv" src="overlay.html?local=1&bg=1" title="Preview"></iframe></div>
+  <div class="pvc">
+    <select id="pvSel"></select>
+    <button class="live" id="bLive" type="button">Use this theme live</button>
+  </div>
+</div>
+
+<main id="app"></main>
+
+<input type="file" id="fImg" accept="image/*" hidden>
+<input type="file" id="fImp" accept="application/json,.json" hidden>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/overlay-studio.js"></script>
+<script src="js/studio.js"></script>
+</body>
+</html>
