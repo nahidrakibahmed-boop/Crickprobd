@@ -1,14 +1,19 @@
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const params = new URLSearchParams(location.search);
+const LOCAL = params.get('local') === '1';
 if (params.get('bg') === '1') document.body.classList.add('preview');
+const SAFE = Math.min(100, Math.max(50, Number(params.get('safe')) || 100)) / 100;
 
-/* ---------- fit to any window size (vector scaling, stays sharp at 1080p / 4K) ---------- */
+/* ---------- fit: always centred, width stretches on wide screens ---------- */
 function fit() {
-  const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+  const vw = innerWidth, vh = innerHeight;
+  const s = Math.min(vw / 1920, vh * SAFE / 1080);
+  const W = Math.max(1920, vw / s);
+  stage.style.width = W + 'px';
   stage.style.transform = 'scale(' + s + ')';
-  stage.style.left = (innerWidth - 1920 * s) / 2 + 'px';
-  stage.style.top = (innerHeight - 1080 * s) / 2 + 'px';
+  stage.style.left = '0px';
+  stage.style.top = ((vh - 1080 * s) / 2) + 'px';
 }
 addEventListener('resize', fit);
 fit();
@@ -20,21 +25,6 @@ const ovs = (b) => Math.floor(b / 6) + '.' + (b % 6);
 const team = (m, n) => (n === 1 ? m.team1 : m.team2);
 const rate = (r, b) => (b > 0 ? (r / (b / 6)).toFixed(2) : '0.00');
 const sr = (r, b) => (b > 0 ? ((r * 100) / b).toFixed(1) : '0.0');
-
-const CHECK_IC = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6"/></svg>';
-const BALL_IC = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M6 6c4 3 4 9 0 12M18 6c-4 3-4 9 0 12" stroke-width="1.8"/></svg>';
-
-/* ---------- custom colours ---------- */
-const okHex = (h) => /^#[0-9a-f]{6}$/i.test(h || '');
-const lum = (h) => { const n = parseInt(h.slice(1), 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; };
-const inkFor = (h) => (lum(h) > 0.6 ? '#10031f' : '#ffffff');
-function applyColors(ov) {
-  ['c1', 'c2', 'acc', 'acc2'].forEach((k) => {
-    if (okHex(ov[k])) stage.style.setProperty('--' + k, ov[k]); else stage.style.removeProperty('--' + k);
-  });
-  if (okHex(ov.acc)) stage.style.setProperty('--ink', inkFor(ov.acc)); else stage.style.removeProperty('--ink');
-  if (okHex(ov.acc2)) stage.style.setProperty('--ink2', inkFor(ov.acc2)); else stage.style.removeProperty('--ink2');
-}
 
 /* ---------- full-screen effects ---------- */
 let fxTimer = null;
@@ -95,37 +85,9 @@ function detectEvents(m) {
   prev = { mid: m.id, inn: L.inn, runs: L.runs, wkts: L.wkts, balls: L.balls, sn: L.striker ? L.striker.name : '', bats };
 }
 
-/* ---------- team sheet pieces (PSL style) ---------- */
 function nameHtml(n) {
   const w = String(n).trim().split(/\s+/);
   return w.length > 1 ? esc(w.slice(0, -1).join(' ')) + ' <b>' + esc(w[w.length - 1]) + '</b>' : '<b>' + esc(w[0]) + '</b>';
-}
-function emblem(tm) {
-  return '<div class="em">' + (tm.logo
-    ? '<img alt="" src="' + esc(tm.logo) + '">'
-    : '<div class="o"></div><div class="i"></div><div class="code">' + esc(tm.short) + '</div>') + '</div>' +
-    '<div class="tn">' + String(tm.name).trim().split(/\s+/).map((w, i) => '<span style="--i:' + i + '">' + esc(w) + '</span>').join('') + '</div>';
-}
-function rowsHtml(c) {
-  const tpl = '1fr ' + (c.cols || []).map((w) => w + 'px').join(' ');
-  let h = '';
-  if (c.head) h += '<div class="sh-row head" style="grid-template-columns:' + tpl + '">' + c.head.map((x, i) => '<span class="' + (i ? 'c' : '') + '">' + esc(x) + '</span>').join('') + '</div>';
-  c.rows.forEach((r, i) => {
-    h += '<div class="sh-row' + (r.gold ? ' gold' : '') + (r.dim ? ' dim' : '') + '" style="--i:' + i + ';grid-template-columns:' + tpl + '"><span class="nmx">' + r.n + '</span>' +
-      r.c.map((x) => '<span class="c">' + x + '</span>').join('') + '</div>';
-  });
-  return h;
-}
-function sheet(c) {
-  return '<div class="sh-left"><div class="sh-title">' + c.title + '</div><div class="sh-sub">' + c.sub + '</div>' + rowsHtml(c) +
-    (c.foot ? '<div class="sh-foot">' + c.foot + '</div>' : '') + '</div><div class="sh-right">' + emblem(c.team) + '</div>';
-}
-function squadHtml(m, tsub) {
-  const col = (tm) => '<div><div class="sq-h">' + (tm.logo ? '<img alt="" src="' + esc(tm.logo) + '">' : '') + '<span>' + nameHtml(tm.name) + '</span></div>' +
-    ((tm.players || []).length
-      ? tm.players.map((p, i) => '<div class="sh-row" style="--i:' + i + ';grid-template-columns:1fr 90px"><span class="nmx">' + nameHtml(p) + '</span><span class="c">#' + (i + 1) + '</span></div>').join('')
-      : '<div class="sh-row" style="grid-template-columns:1fr"><span class="nmx">No players added</span></div>') + '</div>';
-  return '<div class="sq"><div class="sq-t">Squads · ' + tsub + '</div><div class="sq-g">' + col(m.team1) + col(m.team2) + '</div></div>';
 }
 
 /* ---------- which graphic to show ---------- */
@@ -135,8 +97,9 @@ function build(k, m, ov, t) {
   const need = L.target ? L.target - L.runs : 0;
   const S = (x) => ['strip', x];
   const P = (title, body) => ['panel', title, body];
-  const SH = (c) => ['sheet', sheet(c)];
-  const tsub = esc((t && t.name ? t.name : 'CrickBD') + ' · Match ' + m.no);
+  const tour = (t && t.name) ? t.name : 'CrickBD';
+  const mtc = 'Match ' + m.no + (m.type ? ' · ' + m.type : '');
+  const SH = (c) => ['sheet', window.sheet(Object.assign({ tour: tour, mtc: mtc }, c))];
   const toss = esc(team(m, m.toss.winner).name + ' won the toss & elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl'));
 
   const BAT_HEAD = ['Batter', 'Runs', 'Balls', '4s / 6s'], BAT_COLS = [150, 150, 210];
@@ -177,22 +140,22 @@ function build(k, m, ov, t) {
       const tm = k === 'team2' ? m.team2 : m.team1;
       const pl = tm.players || [];
       return SH({
-        team: tm, title: nameHtml(tm.name), sub: tsub + ' · Playing XI', cols: [120], foot: toss,
+        team: tm, title: nameHtml(tm.name), kind: 'Playing XI', cols: [120], foot: toss,
         rows: pl.length ? pl.map((p, i) => ({ n: nameHtml(p), c: ['#' + (i + 1)] })) : [{ n: 'No players added', c: [''] }]
       });
     }
-    case 'squad': return ['sheet', squadHtml(m, tsub)];
+    case 'squad': return ['sheet', window.squadHtml(m, tour, mtc)];
 
     case 'batt': {
       const list = battersNow(L);
       const rows = battingRows(list);
       const seen = new Set(list.map((p) => p.name));
       (bt.players || []).filter((n) => !seen.has(n)).forEach((n) => rows.push({ n: nameHtml(n), c: ['—', '—', '—'], dim: true }));
-      return SH({ team: bt, title: nameHtml(bt.name), sub: tsub + ' · Batting', head: BAT_HEAD, cols: BAT_COLS, rows: rows.slice(0, 11) });
+      return SH({ team: bt, title: nameHtml(bt.name), kind: 'Batting', head: BAT_HEAD, cols: BAT_COLS, rows: rows.slice(0, 11) });
     }
     case 'bowl': {
       const rows = bowlingRows(Object.values(L.bowlers || {}));
-      return SH({ team: bo, title: nameHtml(bo.name), sub: tsub + ' · Bowling', head: BOWL_HEAD, cols: BOWL_COLS, rows: rows.length ? rows : noBowler });
+      return SH({ team: bo, title: nameHtml(bo.name), kind: 'Bowling', head: BOWL_HEAD, cols: BOWL_COLS, rows: rows.length ? rows : noBowler });
     }
     case 'match': {
       const row = (n) => {
@@ -200,15 +163,15 @@ function build(k, m, ov, t) {
         return { n: nameHtml(team(m, n).name), c: [sc ? '<b>' + sc.runs + '-' + sc.wickets + '</b>' : '-', sc ? ovs(sc.balls) : ''], gold: n === L.bat };
       };
       const sub = L.done ? m.result : (L.inn === 2 ? 'Target ' + L.target : '1st innings in progress');
-      return SH({ team: bt, title: '<b>Match</b> Summary', sub: tsub, head: ['Team', 'Score', 'Overs'], cols: [230, 190], rows: [row(1), row(2)], foot: esc(sub) });
+      return SH({ team: bt, title: '<b>Match</b> Summary', kind: 'Summary', head: ['Team', 'Score', 'Overs'], cols: [230, 190], rows: [row(1), row(2)], foot: esc(sub) });
     }
     case 'topRun': {
       const rows = battingRows(battersNow(L).slice().sort((a, b) => b.r - a.r).slice(0, 3));
-      return SH({ team: bt, title: '<b>Top</b> Run Scorers', sub: tsub, head: BAT_HEAD, cols: BAT_COLS, rows });
+      return SH({ team: bt, title: '<b>Top</b> Run Scorers', kind: 'Batting', head: BAT_HEAD, cols: BAT_COLS, rows });
     }
     case 'topWicket': {
       const rows = bowlingRows(Object.values(L.bowlers || {}).sort((a, b) => b.w - a.w).slice(0, 3));
-      return SH({ team: bo, title: '<b>Top</b> Wicket Takers', sub: tsub, head: BOWL_HEAD, cols: BOWL_COLS, rows: rows.length ? rows : noBowler });
+      return SH({ team: bo, title: '<b>Top</b> Wicket Takers', kind: 'Bowling', head: BOWL_HEAD, cols: BOWL_COLS, rows: rows.length ? rows : noBowler });
     }
 
     case 'toss': {
@@ -236,139 +199,44 @@ function build(k, m, ov, t) {
 }
 
 /* ---------- main draw ---------- */
-const logoIn = (tm) => (tm.logo ? '<img alt="" src="' + esc(tm.logo) + '">' : esc(tm.short));
-let lastRaw = '', lastStrip = '', lastPanel = '', lastSheet = '', lastSheetKey = '';
+let lastRaw = '', lastStrip = '', lastPanel = '', lastSheet = '', lastSheetKey = '', lastSec = 10;
 
-function tick() {
-  const raw = localStorage.getItem('crickbd_current_match') + '|' + localStorage.getItem('crickbd_overlay') + '|' + localStorage.getItem('crickbd_current_tournament');
-  if (raw === lastRaw) return;
+function tick(force) {
+  if (!window.CBS) return;
+  const loc = LOCAL ? ['crickbd_studio_th', 'crickbd_studio_show', 'crickbd_studio_sel'].map((k) => localStorage.getItem(k)).join('~') : '';
+  const ph = Math.floor(Date.now() / (lastSec * 1000)) % 2;
+  const raw = ['crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament', 'crickbd_studio'].map((k) => localStorage.getItem(k)).join('|') + loc + '#' + ph;
+  if (raw === lastRaw && !force) return;
   lastRaw = raw;
 
-  const m = read('crickbd_current_match');
+  let m = read('crickbd_current_match');
+  if ((!m || !m.live) && LOCAL) m = CBS.demo();
   const ov = read('crickbd_overlay') || {};
   const t = read('crickbd_current_tournament');
   if (!m || !m.live) return;
-  const L = m.live;
 
   const forced = params.get('theme');
-  const want = forced ? Number(forced) : (ov.theme || 1);
+  let want = forced ? Number(forced) : (ov.theme || 1);
+  if (LOCAL) want = Number(localStorage.getItem('crickbd_studio_th')) || want;
   const th = [1, 2, 3, 4].indexOf(want) > -1 ? want : 1;
+
+  const st = CBS.load();
+  const td = CBS.td(st, th);
+  lastSec = Math.max(3, Math.min(60, Number(td.opt.autoSec) || 10));
+  window.CBCUR = td;
+
   [1, 2, 3, 4].forEach((n) => stage.classList.toggle('t' + n, th === n));
   stage.classList.toggle('hide', !!ov.hide);
-  applyColors(ov);
+  CBS.apply(stage, td, th, LOCAL ? (localStorage.getItem('crickbd_studio_sel') || '') : '');
 
-  detectEvents(m);
-
-  const bat = team(m, L.bat), bowl = team(m, L.bowl);
-  const s = L.striker, n = L.non;
-  const b = L.bowler ? L.bowlers[L.bowler] : null;
-  $('bug').style.display = (th === 1 || th === 2) ? '' : 'none';
-  $('bug3').style.display = th === 3 ? '' : 'none';
-  $('bug4').style.display = th === 4 ? '' : 'none';
-
-  if (th === 3) {
-    /* theme 3 (BBL style bar) */
-    $('bug3').classList.remove('off');
-    $('xLogoL').innerHTML = logoIn(bat);
-    $('xLogoR').innerHTML = logoIn(bowl);
-    $('xRuns').textContent = L.runs;
-    $('xWkts').textContent = L.wkts;
-    $('xOvers').textContent = ovs(L.balls);
-    const cell = (p) => (p ? '<span class="xn">' + esc(p.name) + '</span><b>' + p.r + '</b><em>' + p.b + '</em>' : '<span class="xn">-</span>');
-    $('xB1').innerHTML = cell(s);
-    $('xB2').innerHTML = cell(n);
-
-    const rem = m.overs * 6 - L.balls;
-    const crr = L.balls ? L.runs / (L.balls / 6) : 0;
-    const proj = (rt) => L.runs + Math.round(rt * rem / 6);
-    let pj;
-    if (L.done) pj = esc(m.result);
-    else if (L.inn === 2) {
-      const need = Math.max(L.target - L.runs, 0);
-      pj = 'Need <b>' + need + '</b> from <b>' + rem + '</b> balls · RRR <b>' + (rem > 0 ? rate(need, rem) : '0.00') + '</b>';
-    } else {
-      pj = 'Projected: current <b>' + proj(crr) + '</b> 6 RPO <b>' + proj(6) + '</b> 8 RPO <b>' + proj(8) + '</b> 10 RPO <b>' + proj(10) + '</b>';
-    }
-    if (ov.speed && ov.speedVal) pj += ' · ' + esc(ov.speedVal) + ' km/h';
-    $('xProj').innerHTML = pj;
-
-    $('xBn').innerHTML = b
-      ? '<span class="bnm">' + esc(b.name) + '</span><span class="bst"><b>' + b.w + ' - ' + b.r + '</b><em>' + ovs(b.b) + '</em></span>'
-      : '<span class="bnm">-</span>';
-    const balls = (L.over || []).map((x) => {
-      const c = x === '4' ? 'f' : x === '6' ? 's' : /W/.test(x) ? 'w' : 'n';
-      return '<i class="' + c + '">' + esc(x) + '</i>';
-    });
-    while (balls.length < 6) balls.push('<i></i>');
-    $('xBalls').innerHTML = balls.join('');
-  } else if (th === 4) {
-    /* theme 4 (Retro Pulse) */
-    $('bug4').classList.remove('off');
-    const pp = m.overs >= 40 ? 10 : Math.max(1, Math.round(m.overs * 0.3));
-    $('rTeam').textContent = bat.short;
-    $('rTeam2').textContent = bowl.short;
-    $('rScore').textContent = L.runs + '-' + L.wkts;
-    $('rPP').hidden = !(L.balls < pp * 6 && !L.done);
-    $('rToss').textContent = L.done ? (m.result || '') : 'TOSS : ' + team(m, m.toss.winner).short + (ov.speed && ov.speedVal ? ' · ' + ov.speedVal + ' KM/H' : '');
-    $('rOvr').textContent = ovs(L.balls) + '(' + m.overs + ')';
-    const line = (p, mark) => p
-      ? '<span class="ic">' + (mark ? CHECK_IC : '') + '</span><span class="nm">' + esc(p.name) + '</span><b>' + p.r + '(' + p.b + ')</b>'
-      : '<span class="ic"></span><span class="nm">-</span>';
-    $('rB1').innerHTML = line(s, true);
-    $('rB2').innerHTML = line(n, false);
-    if (L.inn === 2 && L.target) { $('rTL').textContent = 'TARGET'; $('rTV').textContent = L.target; }
-    else { $('rTL').textContent = 'CRR'; $('rTV').textContent = rate(L.runs, L.balls); }
-    $('rBw').innerHTML = b
-      ? '<span class="ic">' + BALL_IC + '</span><span class="nm">' + esc(b.name) + '</span><b>' + b.w + '-' + b.r + ' (' + ovs(b.b) + ')</b>'
-      : '<span class="ic"></span><span class="nm">-</span>';
-    const dots = (L.over || []).slice(-8).map((x) => {
-      let c = '', txt = x;
-      if (/^Wd/i.test(x)) { c = 'x'; txt = 'wd'; }
-      else if (/^Nb/i.test(x)) { c = 'x'; txt = 'nb'; }
-      else if (/W/.test(x)) { c = 'w'; txt = 'W'; }
-      else if (x === '4') c = 'f';
-      else if (x === '6') c = 's';
-      else if (/^(B|Lb)/.test(x)) { c = 'x'; txt = x.toLowerCase(); }
-      return '<i class="' + c + '">' + esc(txt) + '</i>';
-    });
-    while (dots.length < 6) dots.push('<i class="e"></i>');
-    $('rBalls').innerHTML = dots.join('');
-  } else {
-    /* theme 1 and 2 score bug */
-    $('bug').classList.remove('off');
-    $('bTour').textContent = t && t.name ? t.name : 'CRICKBD';
-    $('bInn').textContent = L.inn === 2 ? '2ND INNINGS · TARGET ' + L.target : '1ST INNINGS';
-    $('bTeam').textContent = bat.short;
-    $('bTeam2').textContent = bowl.short;
-    $('bRuns').textContent = L.runs;
-    $('bWkts').textContent = L.wkts;
-    $('bOvers').textContent = ovs(L.balls);
-    $('bCrr').textContent = rate(L.runs, L.balls);
-    $('bS1n').textContent = s ? s.name + ' *' : '-';
-    $('bS1r').textContent = s ? s.r : '';
-    $('bS1b').textContent = s ? '(' + s.b + ')' : '';
-    $('bS2n').textContent = n ? n.name : '-';
-    $('bS2r').textContent = n ? n.r : '';
-    $('bS2b').textContent = n ? '(' + n.b + ')' : '';
-    $('bBn').textContent = b ? b.name : '-';
-    $('bBf').textContent = b ? b.w + '-' + b.r + ' (' + ovs(b.b) + ')' : '';
-    $('bBalls').innerHTML = (L.over || []).map((x) => {
-      const c = x === '4' ? 'f' : x === '6' ? 's' : /W/.test(x) ? 'w' : '';
-      return '<i class="' + c + '">' + esc(x) + '</i>';
-    }).join('');
-    let sub;
-    if (L.done) sub = m.result;
-    else if (L.inn === 2) {
-      const left = m.overs * 6 - L.balls, need = Math.max(L.target - L.runs, 0);
-      sub = bat.short + ' need ' + need + ' from ' + left + ' balls · RRR ' + (left > 0 ? rate(need, left) : '0.00');
-    } else sub = team(m, m.toss.winner).short + ' won the toss · elected to ' + (m.toss.choice === 'bat' ? 'bat' : 'bowl');
-    if (ov.speed && ov.speedVal) sub += ' · ' + ov.speedVal + ' km/h';
-    $('bSub').textContent = sub;
-  }
+  if (!LOCAL) detectEvents(m);
+  if (window.CBBars) CBBars.draw({ m: m, ov: ov, t: t, th: th, td: td, ph: Math.floor(Date.now() / (lastSec * 1000)) % 2 });
 
   /* strip / sheet / panel (redraw only when the content changes, so animations do not restart) */
   const strip = $('strip'), screen = $('screen'), shEl = $('sheet');
-  const r = ov.screen && ov.screen !== 'none' ? build(ov.screen, m, ov, t) : null;
+  const ls = LOCAL ? localStorage.getItem('crickbd_studio_show') : '';
+  const scr = ls || ov.screen;
+  const r = scr && scr !== 'none' ? build(scr, m, ov, t) : null;
 
   if (r && r[0] === 'strip') {
     if (r[1] !== lastStrip) { strip.textContent = r[1]; lastStrip = r[1]; }
@@ -383,15 +251,15 @@ function tick() {
 
   if (r && r[0] === 'sheet') {
     if (r[1] !== lastSheet) {
-      shEl.classList.toggle('still', lastSheetKey === ov.screen && shEl.classList.contains('show'));
+      shEl.classList.toggle('still', lastSheetKey === scr && shEl.classList.contains('show'));
       shEl.querySelector('.sh-in').innerHTML = r[1];
       lastSheet = r[1];
-      lastSheetKey = ov.screen;
+      lastSheetKey = scr;
     }
     shEl.classList.add('show');
   } else { shEl.classList.remove('show'); lastSheet = ''; lastSheetKey = ''; }
 }
 
-addEventListener('storage', tick);
+addEventListener('storage', () => tick());
 setInterval(tick, 400);
-tick();
+addEventListener('load', () => tick(true));
