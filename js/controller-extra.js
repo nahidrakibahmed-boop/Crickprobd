@@ -24,8 +24,7 @@ function initExtra() {
   try { ov = JSON.parse(localStorage.getItem(OV_KEY)); } catch (e) {}
   ov = Object.assign(
     { screen: 'none', hide: false, hideInfo: false, theme: 1, speed: false, speedVal: '',
-      wagon: false, custom: '', player: '', name: '', weather: '',
-      c1: '', c2: '', acc: '', acc2: '', t: 0 },
+      wagon: false, custom: '', player: '', name: '', weather: '', t: 0 },
     ov || {}
   );
 
@@ -112,23 +111,7 @@ function initExtra() {
     show('custom', { custom: t });
   });
 
-  /* ----- Customize: theme + colours + safe area ----- */
-  const DEFS = {
-    1: ['#33098a', '#0f0426', '#b8ff2e', '#ffc928'],
-    2: ['#0f4aa8', '#031026', '#f4c64f', '#4fd8ff'],
-    3: ['#1c1c26', '#2a0a12', '#ff3b4e', '#ffb400'],
-    4: ['#0b0b10', '#1546c9', '#f2c200', '#ffd84a']
-  };
-  const PRESETS = [
-    ['Purple', '#33098a', '#0f0426', '#b8ff2e', '#ffc928'],
-    ['Blue', '#0f4aa8', '#031026', '#f4c64f', '#4fd8ff'],
-    ['Red', '#b3122b', '#2a0309', '#ffffff', '#ffb400'],
-    ['Green', '#0b7a3b', '#04210f', '#b8ff2e', '#ffffff'],
-    ['Black', '#232323', '#050505', '#ffc928', '#ffffff']
-  ];
-  const KEYS = ['c1', 'c2', 'acc', 'acc2'];
-  const IDS = ['cuC1', 'cuC2', 'cuAcc', 'cuAcc2'];
-
+  /* ----- Customize: theme + safe area (colours and design live in Overlay Studio) ----- */
   function customize() {
     const old = document.getElementById('cuModal');
     if (old) old.remove();
@@ -137,48 +120,29 @@ function initExtra() {
     w.style.cssText = 'position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:flex-end;justify-content:center';
     const lab = 'display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;margin-top:12px';
     const sel = 'font:inherit;padding:12px;border-radius:10px;border:1.5px solid #9aa8d8';
-    const colorBox = (id, text) => '<label style="' + lab.replace('margin-top:12px', 'margin-top:0') + '">' + text + '<input type="color" id="' + id + '" style="width:100%;height:46px;border:0;border-radius:10px;padding:0"></label>';
     w.innerHTML =
       '<div style="background:#fff;color:#0a1a4a;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto;font-family:Rubik,sans-serif">' +
       '<div style="font-size:20px;font-weight:700;margin-bottom:4px">Customize Overlay</div>' +
-      '<label style="' + lab + '">Theme<select id="cuTheme" style="' + sel + '">' +
+      '<label style="' + lab + '">Theme (live)<select id="cuTheme" style="' + sel + '">' +
       '<option value="1">Theme 1 · PSL 2026</option><option value="2">Theme 2 · Champions Trophy</option><option value="3">Theme 3 · BBL style</option><option value="4">Theme 4 · Retro Pulse</option></select></label>' +
       '<label style="' + lab + '">Safe area (fixes cut-off in PRISM)<select id="cuSafe" style="' + sel + '">' +
       '<option value="100">100% · OBS / full screen</option><option value="90">90%</option><option value="85">85% · most phones</option><option value="80">80% · very wide phones</option></select></label>' +
-      '<div style="font-size:12px;opacity:.7;margin-top:4px">After changing this, copy the overlay link again.</div>' +
-      '<div style="font-weight:600;font-size:14px;margin:14px 0 6px">Quick colours</div>' +
-      '<div id="cuPre" style="display:flex;gap:8px;flex-wrap:wrap"></div>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">' +
-      colorBox('cuC1', 'Gradient colour 1') + colorBox('cuC2', 'Gradient colour 2') +
-      colorBox('cuAcc', 'Highlight colour') + colorBox('cuAcc2', 'Gold / second highlight') + '</div>' +
-      '<div style="display:flex;gap:10px;margin-top:18px">' +
-      '<button id="cuReset" style="flex:1;padding:13px;border:0;border-radius:12px;background:#e11d48;color:#fff;font:inherit;font-weight:700">Reset colours</button>' +
-      '<button id="cuDone" style="flex:1;padding:13px;border:0;border-radius:12px;background:#0fa958;color:#fff;font:inherit;font-weight:700">Done</button></div></div>';
+      '<div style="font-size:12px;opacity:.7;margin-top:4px">After changing the safe area, copy the overlay link again.</div>' +
+      '<a id="cuStudio" href="studio.html" style="display:block;margin-top:16px;padding:14px;border-radius:12px;background:linear-gradient(135deg,#6b4cff,#a24dff);color:#fff;text-align:center;font-weight:700;text-decoration:none">🎨 Open Overlay Studio (colours, shapes, text)</a>' +
+      '<button id="cuDone" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:#0fa958;color:#fff;font:inherit;font-weight:700">Done</button></div>';
     document.body.appendChild(w);
 
     const g = (id) => document.getElementById(id);
-    function refresh() {
-      g('cuTheme').value = String(ov.theme || 1);
-      g('cuSafe').value = String(storedSafe());
-      const d = DEFS[ov.theme] || DEFS[1];
-      KEYS.forEach((k, i) => { g(IDS[i]).value = ov[k] || d[i]; });
-    }
-    PRESETS.forEach((p) => {
-      const b = document.createElement('button');
-      b.textContent = p[0];
-      b.style.cssText = 'border:0;border-radius:99px;padding:9px 14px;color:#fff;font:inherit;font-weight:600;background:linear-gradient(90deg,' + p[1] + ',' + p[2] + ');outline:2px solid ' + p[3];
-      b.addEventListener('click', () => {
-        ov.c1 = p[1]; ov.c2 = p[2]; ov.acc = p[3]; ov.acc2 = p[4];
-        refresh(); pushOv();
-      });
-      g('cuPre').appendChild(b);
+    g('cuTheme').value = String(ov.theme || 1);
+    g('cuSafe').value = String(storedSafe());
+    g('cuStudio').href = 'studio.html?theme=' + (ov.theme || 1);
+    g('cuTheme').addEventListener('change', (e) => {
+      ov.theme = Number(e.target.value);
+      g('cuStudio').href = 'studio.html?theme=' + ov.theme;
+      pushOv();
     });
-    g('cuTheme').addEventListener('change', (e) => { ov.theme = Number(e.target.value); refresh(); pushOv(); });
     g('cuSafe').addEventListener('change', (e) => { try { localStorage.setItem('crickbd_safe', e.target.value); } catch (er) {} });
-    IDS.forEach((id, i) => g(id).addEventListener('input', (e) => { ov[KEYS[i]] = e.target.value; pushOv(); }));
-    g('cuReset').addEventListener('click', () => { KEYS.forEach((k) => { ov[k] = ''; }); refresh(); pushOv(); });
     g('cuDone').addEventListener('click', () => w.remove());
-    refresh();
   }
   $('bCustomize').addEventListener('click', customize);
 
