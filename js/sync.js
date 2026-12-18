@@ -7,13 +7,16 @@
 
   var KEYS = [
     'crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament',
-    'crickbd_matches', 'crickbd_tournaments', 'crickbd_style'
+    'crickbd_matches', 'crickbd_tournaments', 'crickbd_studio'
   ];
   var isOverlay = /overlay(\.html)?$/.test(location.pathname);
   var params = new URLSearchParams(location.search);
   var ls = window.localStorage;
   var realGet = Storage.prototype.getItem;
   var realSet = Storage.prototype.setItem;
+
+  /* the Studio preview reads this phone's own data, no cloud needed */
+  if (isOverlay && params.get('local') === '1') return;
 
   /* ---------- room code ---------- */
   function clean(r) { return String(r || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20); }
@@ -121,7 +124,7 @@
   }
   function schedule(k) {
     clearTimeout(timers[k]);
-    timers[k] = setTimeout(function () { push(k); }, 120);
+    timers[k] = setTimeout(function () { push(k); }, k === 'crickbd_studio' ? 500 : 120);
   }
 
   Storage.prototype.setItem = function (k) {
