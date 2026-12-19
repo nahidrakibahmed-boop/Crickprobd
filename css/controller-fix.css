@@ -1,0 +1,10 @@
+/* Keeps the controller exactly like the master layout on any phone width / browser zoom */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.sbm{flex-wrap:nowrap!important}
+.sl b{font-size:38px!important}
+.sc{font-size:44px!important}
+.sr span{font-size:19px!important;padding:9px 12px!important}
+.bp{font-size:17px}
+.bp span{font-size:17px}
+.bo b{max-width:40%}
+.tr{font-size:20px}
