@@ -1,0 +1,9 @@
+/* Theme 1 and 2: default stripe texture on the main score bar (remove it with Studio -> Texture -> None) */
+.th1 .bmain .cbs::after,.th2 .bmain .cbs::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;border-radius:inherit;background-image:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 14px,transparent 14px 28px)}
+
+/* Yellow shape on the right: full height along the band (like the master copy) */
+#sheet .sy{right:0;top:172px;width:287px;height:908px;clip-path:polygon(287px 0,287px 908px,0 908px)}
+
+/* Theme 3: softer diagonal light and warm glow, so no extra shape shows on the background */
+.t3 #sheet .sshade{opacity:.35}
+.t3 #sheet .sglow{opacity:.7}
