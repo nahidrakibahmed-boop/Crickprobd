@@ -14,12 +14,14 @@
   var step = 5, szs = 5, rts = 5;
   var undo = [], redo = [], drag = false, imgCb = null, imgMax = 640;
 
-  var DEF = { dx: 0, dy: 0, sx: 100, sy: 100, fs: 100, r: 0, op: 100, texo: 40, tx: 0, ty: 0, dir: 135, tdir: 90, gt: 'l', ix: 50, iy: 50, iz: 100, rsp: 90, rsw: 6 };
+  var DEF = { dx: 0, dy: 0, sx: 100, sy: 100, fs: 100, r: 0, op: 100, texo: 60, tx: 0, ty: 0, dir: 135, tdir: 90, gt: 'l', ix: 50, iy: 50, iz: 100, rsp: 90, rsw: 6 };
   var RG = {
     pos: ['dx', 'dy'], size: ['sx', 'sy', 'fs'], rot: ['r'], bg: ['c1', 'c2', 'dir', 'gt', 'hlc'],
-    tc: ['tc1', 'tc2', 'tdir'], ts: ['b', 'i', 'caps'], tex: ['tex', 'texo', 'tx', 'ty'], oth: ['op', 'rad', 'flat', 'hide'],
+    tc: ['tc1', 'tc2', 'tdir'], ts: ['b', 'i', 'caps'], tex: ['tex', 'texo', 'tx', 'ty'], oth: ['op', 'rad', 'flat', 'hide', 'show'],
     crop: ['ix', 'iy', 'iz'], run: ['rtxt', 'rdir', 'rsp', 'rsw']
   };
+  /* parts that a theme hides by default (can be switched on with "Show this part") */
+  var HID = { 1: ['pp'], 2: ['pp'], 3: ['pp', 'batL', 'bwtL'], 4: ['batL', 'bwtL', 'ovrL', 'b1b', 'b2b'] };
   var EXD = { rect: [300, 160], round: [300, 160], circle: [200, 200], tri: [220, 200], para: [320, 120], diamond: [220, 220], hex: [240, 210], star: [220, 210], line: [420, 10], img: [300, 300] };
   var SCREENS = [['none', 'Score card only'], ['team1', 'Team 1 graphics card'], ['team2', 'Team 2 graphics card'], ['squad', 'Squad (both teams)'], ['batt', 'Batting summary'], ['bowl', 'Bowling summary'], ['match', 'Match summary'], ['topRun', 'Top run'], ['topWicket', 'Top wicket']];
   var PRESETS = [
@@ -118,7 +120,7 @@
   function stp(label, p, k) {
     return '<div class="stp"><span>' + label + '</span><button type="button" data-a="adj" data-p="' + p + '" data-s="-1">−</button><b>' + fmt(p, val(k, p)) + '</b><button type="button" data-a="adj" data-p="' + p + '" data-s="1">+</button></div>';
   }
-  function both(label, ex) {
+  function both(label) {
     return '<div class="stp"><span>' + label + '</span><button type="button" data-a="both" data-s="-1">−</button><b>' + szs + '%</b><button type="button" data-a="both" data-s="1">+</button></div>';
   }
   function rng(label, p, min, max, stp2, k, def) {
@@ -157,7 +159,7 @@
   }
   function sizeBlock(k, type) {
     var ex = isEx(k), h;
-    if (ex) h = stp('Width', 'w', k) + stp('Height', 'h', k) + both('Both together (%)') + '<div class="note">Width and height use the same step as position (' + step + ' px). “Both” scales by the % below.</div>' + chipRow('szu', [1, 2, 5, 10, 25], szs);
+    if (ex) h = stp('Width', 'w', k) + stp('Height', 'h', k) + both('Both together') + '<div class="note">Width and height use the same step as position (' + step + ' px). “Both together” scales by the % below.</div>' + chipRow('szu', [1, 2, 5, 10, 25], szs);
     else if (type === 't') h = stp('Text size', 'fs', k) + chipRow('szu', [1, 2, 5, 10, 25], szs);
     else h = stp('Width', 'sx', k) + stp('Height', 'sy', k) + both('Both together') + chipRow('szu', [1, 2, 5, 10, 25], szs);
     return blk('Size', h, 'size');
@@ -175,9 +177,11 @@
   }
   function texBlock(k) {
     var o = O(k) || {};
-    var h = '<div class="chs"><button type="button" class="chip' + (!o.tex ? ' on' : '') + '" data-a="tex" data-v="">None</button>' +
+    var none = !o.tex || o.tex === 'none';
+    var h = '<div class="chs"><button type="button" class="chip' + (none ? ' on' : '') + '" data-a="tex" data-v="none">None</button>' +
       Object.keys(CB.TEXL).map(function (t) { return '<button type="button" class="chip' + (o.tex === t ? ' on' : '') + '" data-a="tex" data-v="' + t + '">' + CB.TEXL[t].l + '</button>'; }).join('') + '</div>';
-    if (o.tex) h += rng('Texture strength', 'texo', 0, 100, 1, k, 40) + stp('Texture X', 'tx', k) + stp('Texture Y', 'ty', k) + '<div class="note">Texture position uses the step above (' + step + ' px).</div>';
+    if (!none) h += rng('Texture strength', 'texo', 0, 100, 1, k, 60) + stp('Texture X', 'tx', k) + stp('Texture Y', 'ty', k) + '<div class="note">Texture position uses the step above (' + step + ' px).</div>';
+    else h += '<div class="note">“None” also removes the default stripes of the main score card. ↺ Reset brings them back.</div>';
     return blk('Texture', h, 'tex');
   }
   function cropBlock(k) {
@@ -221,6 +225,7 @@
       h += rng('Corner roundness', 'rad', 0, 200, 2, k, 0);
       if (!ex) h += chk('Straight edges (remove slanted cut)', 'flat', k);
     }
+    if (!ex && HID[th] && HID[th].indexOf(k) > -1) h += chk('Show this part (this theme hides it by default)', 'show', k);
     if (!ex) h += chk('Hide this part', 'hide', k);
     return blk('More', h, 'oth');
   }
@@ -455,7 +460,7 @@
     else if (i === 'trdur') { TD().tr.dur = Number(v); }
     else if (i === 'autoSec') { TD().opt.autoSec = Number(v); }
     else if (i === 'range') { v = Number(v); setP(k, p, v, isEx(k) && (p === 'x' || p === 'y' || p === 'w' || p === 'h')); }
-    else if (i === 'color') { setP(k, p, v); if (p === 'c1' && !(O(k) || {}).c2 && info(k) && info(k)[2] === 's') { /* gradient uses colour 1 until colour 2 is set */ } }
+    else if (i === 'color') { setP(k, p, v); }
     else if (i === 'rtxt') { setP(k, 'rtxt', v); }
     var rv = t.closest('.row') && t.closest('.row').querySelector('.rv');
     if (rv) rv.textContent = i === 'trdur' ? v + 'ms' : i === 'autoSec' ? v + 's' : fmt(p, v);
@@ -474,6 +479,7 @@
     if (i === 'chk') { snap(); setP(sel, t.dataset.p, t.checked); put(); render(); }
     else if (i === 'crrAuto') { snap(); if (t.checked) delete TD().opt.crrAuto; else TD().opt.crrAuto = false; put(); }
     else if (i === 'rtxt') { t.blur(); }
+    else if (i === 'range') { render(); }
   });
   $('app').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); }
