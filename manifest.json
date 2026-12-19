@@ -1,13 +1,13 @@
 {
-  "name": "CrickBD – Live Cricket Scorecard Overlay",
-  "short_name": "CrickBD",
+  "name": "Alpha Sports – CrickBD",
+  "short_name": "Alpha Sports",
   "description": "Live cricket scoring and broadcast overlay",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a1a4a",
-  "theme_color": "#0a1a4a",
+  "background_color": "#012040",
+  "theme_color": "#012040",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
