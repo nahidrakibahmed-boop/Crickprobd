@@ -78,12 +78,12 @@
   var SHAPES = [['rect', 'Rectangle'], ['round', 'Rounded'], ['circle', 'Circle'], ['tri', 'Triangle'], ['para', 'Slanted'], ['diamond', 'Diamond'], ['hex', 'Hexagon'], ['star', 'Star'], ['line', 'Line'], ['img', 'Image']];
 
   var TEXL = {
-    stripes: { l: 'Stripes', w: 24, h: 24, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M-6 6l12-12M0 24L24 0M18 30l12-12' stroke='#fff' stroke-opacity='.3' stroke-width='6'/></svg>" },
-    dots: { l: 'Dots', w: 16, h: 16, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><circle cx='8' cy='8' r='2.2' fill='#fff' fill-opacity='.35'/></svg>" },
-    carbon: { l: 'Carbon', w: 8, h: 8, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><rect width='4' height='4' fill='#000' fill-opacity='.28'/><rect x='4' y='4' width='4' height='4' fill='#000' fill-opacity='.28'/><rect x='4' width='4' height='4' fill='#fff' fill-opacity='.07'/><rect y='4' width='4' height='4' fill='#fff' fill-opacity='.07'/></svg>" },
-    grid: { l: 'Grid', w: 28, h: 28, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M0 0H28M0 0V28' stroke='#fff' stroke-opacity='.18' stroke-width='2' fill='none'/></svg>" },
-    facets: { l: 'Facets (retro)', w: 360, h: 112, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='112' viewBox='0 0 360 112'><polygon points='0,0 120,0 60,70' fill='white' fill-opacity='.07'/><polygon points='120,0 240,0 180,56' fill='black' fill-opacity='.22'/><polygon points='240,0 360,0 300,80' fill='white' fill-opacity='.09'/><polygon points='0,112 90,40 180,112' fill='black' fill-opacity='.24'/><polygon points='180,112 270,30 360,112' fill='white' fill-opacity='.07'/><polygon points='300,80 360,0 360,112' fill='black' fill-opacity='.18'/></svg>" },
-    shine: { l: 'Shine', grad: 'linear-gradient(110deg,transparent 35%,rgba(255,255,255,.34) 50%,transparent 65%)' }
+    stripes: { l: 'Stripes', w: 24, h: 24, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M-6 6l12-12M0 24L24 0M18 30l12-12' stroke='#fff' stroke-opacity='.4' stroke-width='6'/></svg>" },
+    dots: { l: 'Dots', w: 16, h: 16, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><circle cx='8' cy='8' r='2.4' fill='#fff' fill-opacity='.5'/></svg>" },
+    carbon: { l: 'Carbon', w: 8, h: 8, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><rect width='4' height='4' fill='#000' fill-opacity='.38'/><rect x='4' y='4' width='4' height='4' fill='#000' fill-opacity='.38'/><rect x='4' width='4' height='4' fill='#fff' fill-opacity='.12'/><rect y='4' width='4' height='4' fill='#fff' fill-opacity='.12'/></svg>" },
+    grid: { l: 'Grid', w: 28, h: 28, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M0 0H28M0 0V28' stroke='#fff' stroke-opacity='.28' stroke-width='2' fill='none'/></svg>" },
+    facets: { l: 'Facets (retro)', w: 360, h: 112, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='112' viewBox='0 0 360 112'><polygon points='0,0 120,0 60,70' fill='white' fill-opacity='.16'/><polygon points='120,0 240,0 180,56' fill='black' fill-opacity='.4'/><polygon points='240,0 360,0 300,80' fill='white' fill-opacity='.2'/><polygon points='0,112 90,40 180,112' fill='black' fill-opacity='.42'/><polygon points='180,112 270,30 360,112' fill='white' fill-opacity='.16'/><polygon points='300,80 360,0 360,112' fill='black' fill-opacity='.34'/></svg>" },
+    shine: { l: 'Shine', grad: 'linear-gradient(110deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%)' }
   };
 
   function lum(h) { var n = parseInt(h.slice(1), 16); return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
@@ -129,6 +129,7 @@
       : 'linear-gradient(' + (s.dir == null ? 135 : s.dir) + 'deg,' + s.c1 + ',' + c2 + ')';
   }
   function texRule(sel, s) {
+    if (s.tex === 'none') return sel + '::after{content:none!important}';
     var t = TEXL[s.tex];
     if (!t) return '';
     var img, size;
@@ -136,7 +137,7 @@
     else { img = 'url("data:image/svg+xml,' + encodeURIComponent(t.svg) + '")'; size = t.w + 'px ' + t.h + 'px'; }
     return sel + '::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;border-radius:inherit;' +
       'background-image:' + img + ';background-size:' + size + ';background-repeat:' + (t.grad ? 'no-repeat' : 'repeat') +
-      ';background-position:' + (s.tx || 0) + 'px ' + (s.ty || 0) + 'px;opacity:' + ((s.texo == null ? 40 : s.texo) / 100) + '}';
+      ';background-position:' + (s.tx || 0) + 'px ' + (s.ty || 0) + 'px;opacity:' + ((s.texo == null ? 60 : s.texo) / 100) + '}';
   }
 
   function elCss(k, s, mp) {
@@ -149,6 +150,7 @@
     else if ((s.sx && s.sx !== 100) || (s.sy && s.sy !== 100)) T.push('scale(' + ((s.sx || 100) / 100) + ',' + ((s.sy || 100) / 100) + ')');
     if (T.length) { p.push('transform:' + T.join(' ') + '!important'); p.push('transform-origin:' + ORG[org || 'c'] + '!important'); }
     if (s.op != null && s.op !== 100) p.push('opacity:' + (s.op / 100) + '!important');
+    if (s.show) p.push('display:inline-block!important');
     if (s.hide) p.push('display:none!important');
     if (type === 's') {
       if (s.c1) p.push('background:' + grad(s) + '!important');
@@ -212,9 +214,8 @@
       Object.keys(v).forEach(function (k) { stage.style.setProperty(k, v[k]); });
       stage._cbk = Object.keys(v); stage._cbj = j;
     }
-    stage.dataset.chg = tr_chg(t);
+    stage.dataset.chg = (t.tr && t.tr.chg) || 'fade';
   }
-  function tr_chg(t) { return (t.tr && t.tr.chg) || 'fade'; }
 
   function demo() {
     var p1 = ['Rakib', 'Tamim', 'Sakib', 'Musfiq', 'Tawhid', 'Hridoy', 'Taskin', 'Soriful', 'Nayeem', 'Tanjied', 'Tanber'];
