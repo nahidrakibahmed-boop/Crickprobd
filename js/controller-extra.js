@@ -69,8 +69,8 @@ function initExtra() {
     ['thisStage', 'This Stage'], ['line', 'Line'], ['bar', 'Bar'], ['wagon', 'Wagon'],
     ['freeHit', 'Free Hit'], ['pending', 'Pending'], ['out', 'Out'], ['notOut', 'Not Out'],
     ['hatTrick', 'Hat-trick Ball'], ['p1', 'P1'], ['p2', 'P2'], ['p3', 'P3'],
-    ['tourSix', 'Tournament Six'], ['tourFour', 'Tournament Four'],
-    ['innSix', 'Innings Six'], ['innFour', 'Innings Four'],
+    ['tourSix', 'Tournament Six'], ['tourFour', 'Tournament Four'], ['tourWkt', 'Tournament Wickets'],
+    ['innSix', 'Innings Six'], ['innFour', 'Innings Four'], ['innWkt', 'Innings Wickets'],
     ['crr', 'CRR'], ['rr', 'RR'], ['extra', 'Extra'], ['target', 'Target'],
     ['target2', 'Target 2'], ['toss', 'Toss'], ['tourName', 'Tour Name'],
     ['winfire', 'Winfire'], ['weather', 'Weather'], ['pointTable', 'Point Table']
