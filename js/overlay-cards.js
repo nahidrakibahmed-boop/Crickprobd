@@ -17,10 +17,10 @@
     }).join('');
   }
 
-  /* ---------- one side of the summary ---------- */
+  /* ---------- one team: its batting and the bowlers it bowled with ---------- */
   function side(m, n) {
     var L = m.live, A = m.archive || [], o = n === 1 ? 2 : 1, S = m.score || {};
-    var sc = null, bats = [], bowls = [], bb = 0, a;
+    var sc = null, bats = [], bowls = [], a;
     if (L.bat === n) {
       sc = { r: L.runs, w: L.wkts, b: L.balls };
       bats = battersNow(L).map(function (p) { return { name: p.name, r: p.r, b: p.b, no: (p === L.striker || p === L.non) && !L.done }; });
@@ -31,29 +31,28 @@
     }
     if (L.bowl === n) {
       bowls = Object.keys(L.bowlers || {}).map(function (k) { return L.bowlers[k]; });
-      bb = L.balls;
     } else if (L.inn === 2 && S[o]) {
       a = A.filter(function (x) { return x.bat === o; }).pop();
       if (a) bowls = a.bowls.slice();
-      bb = S[o].balls;
     }
-    return { sc: sc, bats: bats, bowls: bowls, bb: bb };
+    return { sc: sc, bats: bats, bowls: bowls };
   }
 
   function row3(i, a, b, c) {
     return '<div class="mrow" style="--i:' + i + '"><i class="mbg" data-e="mRow"></i><span class="mn" data-e="mName">' + a + '</span>' +
       '<span class="mv" data-e="mNum">' + b + '</span><span class="mv s" data-e="mNum">' + c + '</span></div>';
   }
-  function colHtml(d, right) {
-    var bats = d.bats.slice().sort(function (x, y) { return y.r - x.r; }).slice(0, 4);
-    var bowls = d.bowls.slice().sort(function (x, y) { return y.w - x.w || x.r - y.r; }).slice(0, 3);
+  /* own = the batting team of this column, opp = the other team (its bowlers bowled to own) */
+  function colHtml(own, opp, right) {
+    var bats = own.bats.slice().sort(function (x, y) { return y.r - x.r; }).slice(0, 4);
+    var bowls = opp.bowls.slice().sort(function (x, y) { return y.w - x.w || x.r - y.r; }).slice(0, 3);
     var h = '<div class="mcol' + (right ? ' r' : '') + '">';
-    h += '<div class="mch"><i class="mbg" data-e="mCol"></i><span class="mic">' + BAT + '</span><span data-e="mColT">' + (d.sc ? d.sc.r + ' - ' + d.sc.w : '—') + '</span></div>';
+    h += '<div class="mch"><i class="mbg" data-e="mCol"></i><span class="mic">' + BAT + '</span><span data-e="mColT">' + (own.sc ? own.sc.r + ' - ' + own.sc.w : '—') + '</span></div>';
     for (var i = 0; i < 4; i++) {
       var p = bats[i];
       h += p ? row3(i, esc(p.name) + (p.no ? '*' : ''), p.r, p.b) : row3(i, '', '', '');
     }
-    h += '<div class="mch"><i class="mbg" data-e="mCol"></i><span class="mic">' + BALL + '</span><span data-e="mColT">' + (d.bb ? ovs(d.bb) + ' OVERS' : '—') + '</span></div>';
+    h += '<div class="mch"><i class="mbg" data-e="mCol"></i><span class="mic">' + BALL + '</span><span data-e="mColT">' + (own.sc && own.sc.b ? ovs(own.sc.b) + ' OVERS' : '—') + '</span></div>';
     for (var j = 0; j < 3; j++) {
       var q = bowls[j];
       h += q ? row3(j, esc(q.name), q.w + ' - ' + q.r, ovs(q.b)) : row3(j, '', '', '');
@@ -72,7 +71,7 @@
           '<div class="mpl"><i class="mbg" data-e="mPill"></i><span data-e="mPillT">' + esc(tourName(t)) + '</span></div>' +
           '<span class="mtt" data-e="mHeadT">' + esc(m.team2.name) + '</span></div>' +
         '<div class="mstg"><i class="mbg" data-e="mStage"></i><span data-e="mStageT">' + esc(stage) + '</span></div>' +
-        '<div class="mcols">' + colHtml(a, false) + colHtml(b, true) + '</div>' +
+        '<div class="mcols">' + colHtml(a, b, false) + colHtml(b, a, true) + '</div>' +
         '<div class="mban"><i class="mbg" data-e="mBan"></i><span data-e="mBanT">' + esc(res) + '</span></div>' +
       '</div>' + exHtml('f')];
   }
