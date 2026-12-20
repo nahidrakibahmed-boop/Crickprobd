@@ -9,7 +9,7 @@
   };
   var THEMES = { 1: 'PSL 2026', 2: 'Champions Trophy', 3: 'BBL Style', 4: 'Retro Pulse' };
 
-  /* [key, label, type (s=shape t=text x=other), group, origin (l c r)] */
+  /* [key, label, type (s=shape t=text b=shape+text x=other), group, origin (l c r)] */
   var BAR = [
     ['main', 'Whole score card', 'x', 'Main', 'c'],
     ['tour', 'Tournament tag · shape', 's', 'Info line', 'c'],
@@ -69,7 +69,23 @@
     ['srowN', 'Numbers column', 't', 'Names', 'c'],
     ['shield', 'Team shield', 'x', 'Shield', 'c'],
     ['shieldT', 'Shield · team name', 't', 'Shield', 'c'],
-    ['shieldC', 'Shield · ribbon text', 't', 'Shield', 'c']
+    ['shieldC', 'Shield · ribbon text', 't', 'Shield', 'c'],
+    ['mHead', 'Summary · header bar', 's', 'Summary card', 'c'],
+    ['mHeadT', 'Summary · team names', 't', 'Summary card', 'c'],
+    ['mPill', 'Summary · tournament pill', 's', 'Summary card', 'c'],
+    ['mPillT', 'Summary · tournament name', 't', 'Summary card', 'c'],
+    ['mStage', 'Summary · stage bar', 's', 'Summary card', 'c'],
+    ['mStageT', 'Summary · stage text', 't', 'Summary card', 'c'],
+    ['mCol', 'Summary · score / overs header', 's', 'Summary card', 'c'],
+    ['mColT', 'Summary · score / overs text', 't', 'Summary card', 'c'],
+    ['mRow', 'Summary · player row', 's', 'Summary card', 'c'],
+    ['mName', 'Summary · player names', 't', 'Summary card', 'l'],
+    ['mNum', 'Summary · numbers', 't', 'Summary card', 'c'],
+    ['mBan', 'Summary · result banner', 's', 'Summary card', 'c'],
+    ['mBanT', 'Summary · result text', 't', 'Summary card', 'c'],
+    ['strip', 'Info strip (need run, target, custom ...)', 'b', 'Strip & panels', 'l'],
+    ['phead', 'Panel heading', 'b', 'Strip & panels', 'l'],
+    ['pbody', 'Panel body', 'b', 'Strip & panels', 'l']
   ];
   var MAP = {};
   BAR.concat(SHEET).forEach(function (e) { MAP[e[0]] = e; });
@@ -108,7 +124,6 @@
     return t;
   }
 
-  /* palette -> css variables for the stage */
   function vars(t, th) {
     var p = t.pal || {};
     var any = ['c1', 'c2', 'acc', 'acc2'].some(function (k) { return isHex(p[k]); });
@@ -142,6 +157,7 @@
 
   function elCss(k, s, mp) {
     var type = mp[2], org = mp[4];
+    var isS = type === 's' || type === 'b', isT = type === 't' || type === 'b';
     var sel = SEL[k] || '#stage [data-e="' + k + '"]';
     var p = [], T = [];
     if (s.dx || s.dy) T.push('translate(' + (s.dx || 0) + 'px,' + (s.dy || 0) + 'px)');
@@ -152,12 +168,13 @@
     if (s.op != null && s.op !== 100) p.push('opacity:' + (s.op / 100) + '!important');
     if (s.show) p.push('display:inline-block!important');
     if (s.hide) p.push('display:none!important');
-    if (type === 's') {
+    if (isS) {
       if (s.c1) p.push('background:' + grad(s) + '!important');
       if (s.rad !== undefined && s.rad !== '') p.push('border-radius:' + s.rad + 'px!important');
       if (s.flat) p.push('clip-path:none!important');
       if (s.hlc) p.push('--hlc:' + s.hlc + '!important');
-    } else if (type === 't') {
+    }
+    if (isT) {
       if (s.tc1) {
         if (s.tc2) {
           p.push('background:linear-gradient(' + (s.tdir == null ? 90 : s.tdir) + 'deg,' + s.tc1 + ',' + s.tc2 + ')!important', '-webkit-background-clip:text!important', 'background-clip:text!important', '-webkit-text-fill-color:transparent!important', 'color:transparent!important', 'text-shadow:none!important');
@@ -166,7 +183,8 @@
       if (s.b === '1') p.push('font-weight:700!important'); else if (s.b === '0') p.push('font-weight:400!important');
       if (s.i === '1') p.push('font-style:italic!important'); else if (s.i === '0') p.push('font-style:normal!important');
       if (s.caps === '1') p.push('text-transform:uppercase!important'); else if (s.caps === '0') p.push('text-transform:none!important');
-    } else {
+    }
+    if (type === 'x') {
       if (s.tc1 && (k === 'sline' || k === 'sbars' || k === 'sring')) p.push('--xc:' + s.tc1 + '!important');
       if (k === 'shield') {
         if (s.c1) { p.push('--sD1:' + s.c1 + '!important', '--sD2:' + (s.c2 || s.c1) + '!important'); }
@@ -176,6 +194,11 @@
         if (s.tc1) p.push('--rcol:' + s.tc1 + '!important');
         if (s.rsw) p.push('--rsw:' + s.rsw + 'px!important');
       }
+    }
+    if (s.olw > 0) {
+      var oc = s.ol || '#ffffff';
+      if (type === 't') p.push('-webkit-text-stroke:' + (s.olw * 2) + 'px ' + oc + '!important', 'paint-order:stroke fill!important');
+      else if (isS) p.push('box-shadow:inset 0 0 0 ' + s.olw + 'px ' + oc + '!important');
     }
     var out = p.length ? sel + '{' + p.join(';') + '}' : '';
     if (type === 's' && s.tex) out += '\n' + texRule(sel, s);
@@ -189,6 +212,7 @@
     if (e.t !== 'img' && e.c1) p.push('background:' + grad(e));
     if (e.rad !== undefined && e.rad !== '') p.push('border-radius:' + e.rad + 'px');
     if (e.op != null && e.op !== 100) p.push('opacity:' + (e.op / 100));
+    if (e.olw > 0) p.push('box-shadow:inset 0 0 0 ' + e.olw + 'px ' + (e.ol || '#ffffff'));
     var out = sel + '{' + p.join(';') + '}';
     if (e.tex) out += '\n' + texRule(sel, e);
     return out;
