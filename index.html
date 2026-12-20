@@ -33,7 +33,9 @@
 .lv .tn{margin-top:4px;color:var(--mute);font-size:13px}
 .lv .row{display:flex;align-items:center;gap:10px;margin-top:12px}
 .lv .row b{flex:1;min-width:0;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lv .row span{font-size:21px;font-weight:700}
-.lv .go{margin-top:14px;text-align:center;padding:11px;border-radius:14px;background:var(--g2);color:#04130c;font-weight:700}
+.lv .btns{display:flex;gap:10px;margin-top:14px}
+.lv .go{flex:1;text-align:center;padding:11px;border-radius:14px;background:var(--g2);color:#04130c;font-weight:700}
+.lv .ed{flex:none;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;font:700 15px 'Rubik',sans-serif}
 .nolv{flex:1;padding:22px;border-radius:22px;background:var(--card);border:1px dashed var(--line);text-align:center;color:var(--mute)}
 .studio{display:flex;align-items:center;gap:14px;margin:18px 16px 0;padding:16px;border-radius:22px;background:linear-gradient(135deg,rgba(107,76,255,.35),rgba(162,77,255,.18));border:1px solid #a58bff;color:#fff}
 .studio .si{flex:none;width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#6b4cff,#a24dff);display:flex;align-items:center;justify-content:center;font-size:26px}
@@ -102,6 +104,7 @@
 <p class="hint">Tap a theme to make it your default overlay.</p>
 
 <script src="js/ui.js"></script>
+<script src="js/editmatch.js"></script>
 <script>
 (function () {
   var C = window.CB, $ = C.$, esc = C.esc;
@@ -117,9 +120,15 @@
     var t = ts.filter(function (x) { return x.id === m.tournamentId; })[0];
     return '<div class="lv" data-id="' + esc(m.id) + '"><div class="tag">LIVE</div><div class="tn">' + esc(t ? t.name : 'Friendly match') + ' · Match ' + esc(m.no) + '</div>' +
       '<div class="row">' + C.lg(bt) + '<b>' + esc(bt.name) + '</b><span>' + L.runs + '-' + L.wkts + ' <small style="font-size:12px;color:var(--mute);font-weight:400">(' + C.ovs(L.balls) + ')</small></span></div>' +
-      '<div class="row">' + C.lg(ot) + '<b>' + esc(ot.name) + '</b></div><div class="go">Continue scoring</div></div>';
+      '<div class="row">' + C.lg(ot) + '<b>' + esc(ot.name) + '</b></div>' +
+      '<div class="btns"><div class="go">Continue scoring</div><button type="button" class="ed" data-edit="1">✎ Edit</button></div></div>';
   }).join('') : '<div class="nolv">No live matches right now.<br>Tap the <b style="color:#fff">+</b> button to create one.</div>';
-  $('live').addEventListener('click', function (e) { var c = e.target.closest('.lv'); if (c) C.openMatch(c.dataset.id); });
+  $('live').addEventListener('click', function (e) {
+    var c = e.target.closest('.lv');
+    if (!c) return;
+    if (e.target.closest('[data-edit]')) { C.editMatch(c.dataset.id, function () { location.reload(); }); return; }
+    C.openMatch(c.dataset.id);
+  });
 
   /* latest tournaments */
   $('tours').innerHTML = ts.length
