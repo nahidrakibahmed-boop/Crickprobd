@@ -93,12 +93,24 @@
   var ORG = { l: '0% 50%', c: '50% 50%', r: '100% 50%' };
   var SHAPES = [['rect', 'Rectangle'], ['round', 'Rounded'], ['circle', 'Circle'], ['tri', 'Triangle'], ['para', 'Slanted'], ['diamond', 'Diamond'], ['hex', 'Hexagon'], ['star', 'Star'], ['line', 'Line'], ['img', 'Image']];
 
+  /* tint:true = single colour pattern (colour can be changed). Drawn with #000, replaced by the chosen colour */
+  var SV = "<svg xmlns='http://www.w3.org/2000/svg' ";
   var TEXL = {
-    stripes: { l: 'Stripes', w: 24, h: 24, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path d='M-6 6l12-12M0 24L24 0M18 30l12-12' stroke='#fff' stroke-opacity='.4' stroke-width='6'/></svg>" },
-    dots: { l: 'Dots', w: 16, h: 16, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><circle cx='8' cy='8' r='2.4' fill='#fff' fill-opacity='.5'/></svg>" },
-    carbon: { l: 'Carbon', w: 8, h: 8, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8'><rect width='4' height='4' fill='#000' fill-opacity='.38'/><rect x='4' y='4' width='4' height='4' fill='#000' fill-opacity='.38'/><rect x='4' width='4' height='4' fill='#fff' fill-opacity='.12'/><rect y='4' width='4' height='4' fill='#fff' fill-opacity='.12'/></svg>" },
-    grid: { l: 'Grid', w: 28, h: 28, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28'><path d='M0 0H28M0 0V28' stroke='#fff' stroke-opacity='.28' stroke-width='2' fill='none'/></svg>" },
-    facets: { l: 'Facets (retro)', w: 360, h: 112, svg: "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='112' viewBox='0 0 360 112'><polygon points='0,0 120,0 60,70' fill='white' fill-opacity='.16'/><polygon points='120,0 240,0 180,56' fill='black' fill-opacity='.4'/><polygon points='240,0 360,0 300,80' fill='white' fill-opacity='.2'/><polygon points='0,112 90,40 180,112' fill='black' fill-opacity='.42'/><polygon points='180,112 270,30 360,112' fill='white' fill-opacity='.16'/><polygon points='300,80 360,0 360,112' fill='black' fill-opacity='.34'/></svg>" },
+    stripes: { l: 'Stripes', tint: 1, w: 24, h: 24, svg: SV + "width='24' height='24'><path d='M-6 6l12-12M0 24L24 0M18 30l12-12' stroke='#000' stroke-width='6' fill='none'/></svg>" },
+    dots: { l: 'Dots', tint: 1, w: 16, h: 16, svg: SV + "width='16' height='16'><circle cx='8' cy='8' r='2.4' fill='#000'/></svg>" },
+    grid: { l: 'Grid', tint: 1, w: 28, h: 28, svg: SV + "width='28' height='28'><path d='M0 0H28M0 0V28' stroke='#000' stroke-width='2' fill='none'/></svg>" },
+    tiger: { l: 'Tiger stripes', tint: 1, w: 120, h: 120, svg: SV + "width='120' height='120'><g fill='#000'><path d='M-5 12C20 2 38 24 62 14C46 34 22 26 -5 30Z'/><path d='M70 8C92 -4 112 18 130 6C118 30 92 22 70 26Z'/><path d='M10 58C34 46 52 70 78 58C62 80 36 72 10 76Z'/><path d='M84 54C104 44 122 66 140 52C130 76 104 68 84 72Z'/><path d='M-8 98C16 88 36 110 58 100C44 120 18 114 -8 118Z'/><path d='M64 96C86 84 108 108 128 96C116 120 88 112 64 116Z'/></g></svg>" },
+    leopard: { l: 'Leopard', tint: 1, w: 100, h: 100, svg: SV + "width='100' height='100'><g fill='none' stroke='#000' stroke-width='6' stroke-linecap='round'><path d='M16 30a12 10 0 1 1 22 4'/><path d='M62 18a11 9 0 1 1 20 3'/><path d='M40 74a12 10 0 1 1 22 4'/><path d='M84 64a9 8 0 1 1 14 4'/><path d='M6 80a9 8 0 1 1 14 4'/></g><g fill='#000'><circle cx='30' cy='38' r='3'/><circle cx='76' cy='26' r='3'/><circle cx='52' cy='82' r='3'/></g></svg>" },
+    camo: { l: 'Camo', tint: 1, w: 140, h: 140, svg: SV + "width='140' height='140'><g fill='#000'><ellipse cx='30' cy='28' rx='26' ry='14' transform='rotate(-20 30 28)'/><ellipse cx='96' cy='22' rx='22' ry='12' transform='rotate(25 96 22)'/><ellipse cx='62' cy='70' rx='28' ry='15' transform='rotate(10 62 70)'/><ellipse cx='118' cy='84' rx='18' ry='24' transform='rotate(-15 118 84)'/><ellipse cx='20' cy='104' rx='20' ry='24' transform='rotate(30 20 104)'/><ellipse cx='84' cy='122' rx='26' ry='12' transform='rotate(-10 84 122)'/></g></svg>" },
+    honey: { l: 'Honeycomb', tint: 1, w: 52, h: 90, svg: SV + "width='52' height='90'><g fill='none' stroke='#000' stroke-width='3'><polygon points='26,0 52,15 52,45 26,60 0,45 0,15'/><polygon points='0,45 26,60 26,90 0,105 -26,90 -26,60'/><polygon points='52,45 78,60 78,90 52,105 26,90 26,60'/></g></svg>" },
+    chevron: { l: 'Chevron', tint: 1, w: 40, h: 40, svg: SV + "width='40' height='40'><path d='M0 24L20 6L40 24V34L20 16L0 34Z' fill='#000'/></svg>" },
+    waves: { l: 'Waves', tint: 1, w: 60, h: 20, svg: SV + "width='60' height='20'><path d='M0 10Q15 0 30 10T60 10' fill='none' stroke='#000' stroke-width='3'/></svg>" },
+    scales: { l: 'Scales', tint: 1, w: 40, h: 40, svg: SV + "width='40' height='40'><g fill='none' stroke='#000' stroke-width='2'><circle cx='0' cy='0' r='20'/><circle cx='40' cy='0' r='20'/><circle cx='0' cy='40' r='20'/><circle cx='40' cy='40' r='20'/><circle cx='20' cy='20' r='20'/></g></svg>" },
+    argyle: { l: 'Argyle', tint: 1, w: 40, h: 40, svg: SV + "width='40' height='40'><path d='M20 1L39 20L20 39L1 20Z' fill='none' stroke='#000' stroke-width='2.4'/><path d='M20 11L29 20L20 29L11 20Z' fill='#000'/></svg>" },
+    racing: { l: 'Racing stripes', tint: 1, w: 60, h: 60, svg: SV + "width='60' height='60'><g fill='#000'><polygon points='0,45 45,0 60,0 0,60'/><polygon points='0,14 14,0 22,0 0,22'/></g></svg>" },
+    zigzag: { l: 'Zigzag', tint: 1, w: 40, h: 20, svg: SV + "width='40' height='20'><path d='M0 15L10 5L20 15L30 5L40 15' fill='none' stroke='#000' stroke-width='3' stroke-linejoin='round'/></svg>" },
+    carbon: { l: 'Carbon', w: 8, h: 8, svg: SV + "width='8' height='8'><rect width='4' height='4' fill='#000' fill-opacity='.38'/><rect x='4' y='4' width='4' height='4' fill='#000' fill-opacity='.38'/><rect x='4' width='4' height='4' fill='#fff' fill-opacity='.12'/><rect y='4' width='4' height='4' fill='#fff' fill-opacity='.12'/></svg>" },
+    facets: { l: 'Facets (retro)', w: 360, h: 112, svg: SV + "width='360' height='112' viewBox='0 0 360 112'><polygon points='0,0 120,0 60,70' fill='white' fill-opacity='.16'/><polygon points='120,0 240,0 180,56' fill='black' fill-opacity='.4'/><polygon points='240,0 360,0 300,80' fill='white' fill-opacity='.2'/><polygon points='0,112 90,40 180,112' fill='black' fill-opacity='.42'/><polygon points='180,112 270,30 360,112' fill='white' fill-opacity='.16'/><polygon points='300,80 360,0 360,112' fill='black' fill-opacity='.34'/></svg>" },
     shine: { l: 'Shine', grad: 'linear-gradient(110deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%)' }
   };
 
@@ -143,16 +155,27 @@
     return s.gt === 'r' ? 'radial-gradient(circle,' + s.c1 + ',' + c2 + ')'
       : 'linear-gradient(' + (s.dir == null ? 135 : s.dir) + 'deg,' + s.c1 + ',' + c2 + ')';
   }
-  function texRule(sel, s) {
-    if (s.tex === 'none') return sel + '::after{content:none!important}';
+
+  /* texture layer (pseudo element). Colour, size, position, strength and its own neon glow */
+  function texRule(sel, s, pseudo, z) {
+    pseudo = pseudo || '::after';
+    z = z == null ? 0 : z;
+    if (s.tex === 'none') return sel + pseudo + '{content:none!important}';
     var t = TEXL[s.tex];
     if (!t) return '';
+    var k = (s.tsz || 100) / 100;
+    var base = 'content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:' + z + ';pointer-events:none;border-radius:inherit;opacity:' + ((s.texo == null ? 60 : s.texo) / 100) + ';';
+    var gcol = s.tgc || '#19e6ff';
+    var gl = s.tgw > 0 ? 'filter:drop-shadow(0 0 ' + s.tgw + 'px ' + gcol + ') drop-shadow(0 0 ' + (s.tgw * 2) + 'px ' + gcol + ');' : '';
+    var pos = (s.tx || 0) + 'px ' + (s.ty || 0) + 'px';
     var img, size;
     if (t.grad) { img = t.grad; size = '100% 100%'; }
-    else { img = 'url("data:image/svg+xml,' + encodeURIComponent(t.svg) + '")'; size = t.w + 'px ' + t.h + 'px'; }
-    return sel + '::after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none;border-radius:inherit;' +
-      'background-image:' + img + ';background-size:' + size + ';background-repeat:' + (t.grad ? 'no-repeat' : 'repeat') +
-      ';background-position:' + (s.tx || 0) + 'px ' + (s.ty || 0) + 'px;opacity:' + ((s.texo == null ? 60 : s.texo) / 100) + '}';
+    else {
+      var svg = t.tint ? t.svg.split('#000').join(s.tcol || '#ffffff') : t.svg;
+      img = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+      size = Math.round(t.w * k) + 'px ' + Math.round(t.h * k) + 'px';
+    }
+    return sel + pseudo + '{' + base + gl + 'background-image:' + img + ';background-size:' + size + ';background-repeat:' + (t.grad ? 'no-repeat' : 'repeat') + ';background-position:' + pos + '}';
   }
 
   function elCss(k, s, mp) {
@@ -195,13 +218,25 @@
         if (s.rsw) p.push('--rsw:' + s.rsw + 'px!important');
       }
     }
-    if (s.olw > 0) {
-      var oc = s.ol || '#ffffff';
-      if (type === 't') p.push('-webkit-text-stroke:' + (s.olw * 2) + 'px ' + oc + '!important', 'paint-order:stroke fill!important');
-      else if (isS) p.push('box-shadow:inset 0 0 0 ' + s.olw + 'px ' + oc + '!important');
+    /* outline + neon glow */
+    var gcol = s.gc || '#19e6ff';
+    if (s.olw > 0 && type === 't') p.push('-webkit-text-stroke:' + (s.olw * 2) + 'px ' + (s.ol || '#ffffff') + '!important', 'paint-order:stroke fill!important');
+    if (s.gw > 0 && isT) p.push('text-shadow:' + [1, 2, 3].map(function (i) { return '0 0 ' + (s.gw * i) + 'px ' + gcol; }).join(',') + '!important');
+    if (isS) {
+      var sh = [];
+      if (s.olw > 0) sh.push('inset 0 0 0 ' + s.olw + 'px ' + (s.ol || '#ffffff'));
+      if (s.gw > 0) sh.push('0 0 ' + s.gw + 'px ' + gcol, '0 0 ' + (s.gw * 2) + 'px ' + gcol, '0 0 ' + (s.gw * 3) + 'px ' + gcol, 'inset 0 0 ' + s.gw + 'px ' + gcol);
+      if (sh.length) p.push('box-shadow:' + sh.join(',') + '!important');
+    }
+    if (type === 'x' && s.gw > 0) p.push('filter:drop-shadow(0 0 ' + s.gw + 'px ' + gcol + ') drop-shadow(0 0 ' + (s.gw * 2) + 'px ' + gcol + ')!important');
+    /* texture on strip / panels needs its own stacking context */
+    if (type === 'b' && s.tex && s.tex !== 'none') {
+      p.push('isolation:isolate!important');
+      if (k !== 'strip') p.push('position:relative!important');
     }
     var out = p.length ? sel + '{' + p.join(';') + '}' : '';
-    if (type === 's' && s.tex) out += '\n' + texRule(sel, s);
+    if (type === 's' && s.tex) out += '\n' + texRule(sel, s, '::after', 0);
+    if (type === 'b' && s.tex) out += '\n' + texRule(sel, s, '::before', -1);
     return out;
   }
 
@@ -212,9 +247,12 @@
     if (e.t !== 'img' && e.c1) p.push('background:' + grad(e));
     if (e.rad !== undefined && e.rad !== '') p.push('border-radius:' + e.rad + 'px');
     if (e.op != null && e.op !== 100) p.push('opacity:' + (e.op / 100));
-    if (e.olw > 0) p.push('box-shadow:inset 0 0 0 ' + e.olw + 'px ' + (e.ol || '#ffffff'));
+    var gcol = e.gc || '#19e6ff', sh = [];
+    if (e.olw > 0) sh.push('inset 0 0 0 ' + e.olw + 'px ' + (e.ol || '#ffffff'));
+    if (e.gw > 0) sh.push('0 0 ' + e.gw + 'px ' + gcol, '0 0 ' + (e.gw * 2) + 'px ' + gcol, '0 0 ' + (e.gw * 3) + 'px ' + gcol, 'inset 0 0 ' + e.gw + 'px ' + gcol);
+    if (sh.length) p.push('box-shadow:' + sh.join(','));
     var out = sel + '{' + p.join(';') + '}';
-    if (e.tex) out += '\n' + texRule(sel, e);
+    if (e.tex) out += '\n' + texRule(sel, e, '::after', 0);
     return out;
   }
 
