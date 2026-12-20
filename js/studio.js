@@ -14,11 +14,12 @@
   var step = 5, szs = 5, rts = 5;
   var undo = [], redo = [], drag = false, imgCb = null, imgMax = 640;
 
-  var DEF = { dx: 0, dy: 0, sx: 100, sy: 100, fs: 100, r: 0, op: 100, texo: 60, tx: 0, ty: 0, dir: 135, tdir: 90, gt: 'l', ix: 50, iy: 50, iz: 100, rsp: 90, rsw: 6, olw: 0 };
+  var DEF = { dx: 0, dy: 0, sx: 100, sy: 100, fs: 100, r: 0, op: 100, texo: 60, tx: 0, ty: 0, tsz: 100, dir: 135, tdir: 90, gt: 'l', ix: 50, iy: 50, iz: 100, rsp: 90, rsw: 6, olw: 0, gw: 0, tgw: 0 };
   var RG = {
     pos: ['dx', 'dy'], size: ['sx', 'sy', 'fs'], rot: ['r'], bg: ['c1', 'c2', 'dir', 'gt', 'hlc'],
-    tc: ['tc1', 'tc2', 'tdir'], ts: ['b', 'i', 'caps'], tex: ['tex', 'texo', 'tx', 'ty'], oth: ['op', 'rad', 'flat', 'hide', 'show'],
-    crop: ['ix', 'iy', 'iz'], run: ['rtxt', 'rdir', 'rsp', 'rsw'], ol: ['ol', 'olw']
+    tc: ['tc1', 'tc2', 'tdir'], ts: ['b', 'i', 'caps'], tex: ['tex', 'texo', 'tx', 'ty', 'tcol', 'tsz', 'tgc', 'tgw'],
+    oth: ['op', 'rad', 'flat', 'hide', 'show'], crop: ['ix', 'iy', 'iz'], run: ['rtxt', 'rdir', 'rsp', 'rsw'],
+    ol: ['ol', 'olw'], gl: ['gc', 'gw']
   };
   var HID = { 1: ['pp'], 2: ['pp'], 3: ['pp', 'batL', 'bwtL'], 4: ['batL', 'bwtL', 'ovrL', 'b1b', 'b2b'] };
   var EXD = { rect: [300, 160], round: [300, 160], circle: [200, 200], tri: [220, 200], para: [320, 120], diamond: [220, 220], hex: [240, 210], star: [220, 210], line: [420, 10], img: [300, 300] };
@@ -75,10 +76,11 @@
     if (p === 'w' || p === 'h') v = Math.max(4, v);
     if (p === 'iz') v = Math.max(100, v);
     if (p === 'olw') v = Math.max(0, Math.min(40, v));
+    if (p === 'gw' || p === 'tgw') v = Math.max(0, Math.min(80, v));
     setP(k, p, v, keep);
   }
   function unitFor(p) {
-    if (p === 'olw') return 1;
+    if (p === 'olw' || p === 'gw' || p === 'tgw') return 1;
     if (p === 'sx' || p === 'sy' || p === 'fs' || p === 'iz') return szs;
     if (p === 'r') return rts;
     return step;
@@ -109,7 +111,6 @@
     var L = listFor();
     if (!L.some(function (e) { return e[0] === sel; })) sel = L.length ? L[0][0] : '';
   }
-  /* choose a preview screen that actually shows the selected part */
   function autoShow(k) {
     if (k === 'strip') show = 'needRun';
     else if (k === 'phead' || k === 'pbody') show = 'toss';
@@ -130,7 +131,7 @@
 
   /* ---------- small html builders ---------- */
   function fmt(p, v) {
-    if (['sx', 'sy', 'fs', 'op', 'texo', 'iz', 'ix', 'iy'].indexOf(p) > -1) return v + '%';
+    if (['sx', 'sy', 'fs', 'op', 'texo', 'tsz', 'iz', 'ix', 'iy'].indexOf(p) > -1) return v + '%';
     if (['r', 'dir', 'tdir'].indexOf(p) > -1) return v + '°';
     if (p === 'rsp') return v + ' px/s';
     return v + 'px';
@@ -200,12 +201,17 @@
     return blk('Colour & gradient', h, 'bg');
   }
   function texBlock(k) {
-    var o = O(k) || {};
+    var o = O(k) || {}, t = CB.TEXL[o.tex];
     var none = !o.tex || o.tex === 'none';
     var h = '<div class="chs"><button type="button" class="chip' + (none ? ' on' : '') + '" data-a="tex" data-v="none">None</button>' +
-      Object.keys(CB.TEXL).map(function (t) { return '<button type="button" class="chip' + (o.tex === t ? ' on' : '') + '" data-a="tex" data-v="' + t + '">' + CB.TEXL[t].l + '</button>'; }).join('') + '</div>';
-    if (!none) h += rng('Texture strength', 'texo', 0, 100, 1, k, 60) + stp('Texture X', 'tx', k) + stp('Texture Y', 'ty', k) + '<div class="note">Texture position uses the step above (' + step + ' px).</div>';
-    else h += '<div class="note">“None” also removes the default stripes of the main score card. ↺ Reset brings them back.</div>';
+      Object.keys(CB.TEXL).map(function (n) { return '<button type="button" class="chip' + (o.tex === n ? ' on' : '') + '" data-a="tex" data-v="' + n + '">' + CB.TEXL[n].l + '</button>'; }).join('') + '</div>';
+    if (!none) {
+      h += rng('Texture strength', 'texo', 0, 100, 1, k, 60) + rng('Texture size', 'tsz', 20, 400, 5, k, 100);
+      if (t && t.tint) h += col('Texture colour', 'tcol', k, '#ffffff');
+      h += stp('Texture X', 'tx', k) + stp('Texture Y', 'ty', k) +
+        '<div class="note">Texture position uses the step above (' + step + ' px). Neon glow of the texture:</div>' +
+        col('Texture glow colour', 'tgc', k, '#19e6ff') + stp('Texture glow size', 'tgw', k);
+    } else h += '<div class="note">“None” also removes the default stripes of the main score card. ↺ Reset brings them back.</div>';
     return blk('Texture', h, 'tex');
   }
   function olBlock(k) {
@@ -213,6 +219,12 @@
       col('Outline colour', 'ol', k, '#ffffff') + stp('Thickness', 'olw', k) +
       '<div class="note">Quick thickness (px):</div>' + chipRow('olset', [0, 1, 2, 3, 4, 6, 8, 12], val(k, 'olw')) +
       '<div class="note">0 = no outline. On a slanted shape the slanted edges stay without a line; switch on “Straight edges” under More to outline every side.</div>', 'ol');
+  }
+  function glBlock(k) {
+    return blk('Neon glow',
+      col('Glow colour', 'gc', k, '#19e6ff') + stp('Glow size', 'gw', k) +
+      '<div class="note">Quick glow size (px):</div>' + chipRow('glset', [0, 4, 8, 12, 16, 24, 32], val(k, 'gw')) +
+      '<div class="note">0 = no glow. On a slanted shape the glow shows inside and on the straight edges; switch on “Straight edges” under More for a full glow.</div>', 'gl');
   }
   function cropBlock(k) {
     var h = '<div class="note">Crop: the picture fills the shape. Use width and height above for the crop box, then move or zoom the picture inside it.</div>' +
@@ -272,12 +284,12 @@
     var type = m[2], ex = isEx(k), isImg = ex && (O(k) || {}).t === 'img';
     var h = '<div class="card ed"><div class="edh"><b>' + esc(m[1]) + '</b><button type="button" class="rst" data-a="rst" data-p="all">↺ Reset all</button></div>';
     h += posBlock(k) + sizeBlock(k, type) + rotBlock(k);
-    if ((type === 's' || type === 'b') && !isImg) h += bgBlock(k);
-    if (type === 's' && !isImg) h += texBlock(k);
+    if ((type === 's' || type === 'b') && !isImg) h += bgBlock(k) + texBlock(k);
     if (isImg) h += cropBlock(k);
     if (type === 't' || type === 'b') h += textColorBlock(k) + textStyleBlock(k);
     if (type === 'x') h += xBlock(k);
     if (type !== 'x' && !isImg) h += olBlock(k);
+    h += glBlock(k);
     h += othBlock(k, type);
     if (ex) h += exTools(k);
     return h + '</div>';
@@ -423,7 +435,7 @@
       case 'rst':
         snap();
         if (d.p === 'all') {
-          if (ex) ['pos', 'size', 'rot', 'bg', 'tex', 'oth', 'crop', 'ol'].forEach(function (g) { resetGroup(k, g); });
+          if (ex) ['pos', 'size', 'rot', 'bg', 'tex', 'oth', 'crop', 'ol', 'gl'].forEach(function (g) { resetGroup(k, g); });
           else delete TD().el[k];
         } else resetGroup(k, d.p);
         put(); break;
@@ -431,6 +443,7 @@
       case 'gt': snap(); setP(k, 'gt', d.v); put(); break;
       case 'tex': snap(); setP(k, 'tex', d.v); put(); break;
       case 'olset': snap(); setP(k, 'olw', Number(d.v)); put(); break;
+      case 'glset': snap(); setP(k, 'gw', Number(d.v)); put(); break;
       case 'tri': snap(); setP(k, d.p, d.v); put(); break;
       case 'tc2off': snap(); setP(k, 'tc2', ''); put(); break;
       case 'rdir': snap(); setP(k, 'rdir', d.v); put(); break;
