@@ -14,16 +14,29 @@
   var step = 5, szs = 5, rts = 5;
   var undo = [], redo = [], drag = false, imgCb = null, imgMax = 640;
 
-  var DEF = { dx: 0, dy: 0, sx: 100, sy: 100, fs: 100, r: 0, op: 100, texo: 60, tx: 0, ty: 0, dir: 135, tdir: 90, gt: 'l', ix: 50, iy: 50, iz: 100, rsp: 90, rsw: 6 };
+  var DEF = { dx: 0, dy: 0, sx: 100, sy: 100, fs: 100, r: 0, op: 100, texo: 60, tx: 0, ty: 0, dir: 135, tdir: 90, gt: 'l', ix: 50, iy: 50, iz: 100, rsp: 90, rsw: 6, olw: 0 };
   var RG = {
     pos: ['dx', 'dy'], size: ['sx', 'sy', 'fs'], rot: ['r'], bg: ['c1', 'c2', 'dir', 'gt', 'hlc'],
     tc: ['tc1', 'tc2', 'tdir'], ts: ['b', 'i', 'caps'], tex: ['tex', 'texo', 'tx', 'ty'], oth: ['op', 'rad', 'flat', 'hide', 'show'],
-    crop: ['ix', 'iy', 'iz'], run: ['rtxt', 'rdir', 'rsp', 'rsw']
+    crop: ['ix', 'iy', 'iz'], run: ['rtxt', 'rdir', 'rsp', 'rsw'], ol: ['ol', 'olw']
   };
-  /* parts that a theme hides by default (can be switched on with "Show this part") */
   var HID = { 1: ['pp'], 2: ['pp'], 3: ['pp', 'batL', 'bwtL'], 4: ['batL', 'bwtL', 'ovrL', 'b1b', 'b2b'] };
   var EXD = { rect: [300, 160], round: [300, 160], circle: [200, 200], tri: [220, 200], para: [320, 120], diamond: [220, 220], hex: [240, 210], star: [220, 210], line: [420, 10], img: [300, 300] };
-  var SCREENS = [['none', 'Score card only'], ['team1', 'Team 1 graphics card'], ['team2', 'Team 2 graphics card'], ['squad', 'Squad (both teams)'], ['batt', 'Batting summary'], ['bowl', 'Bowling summary'], ['match', 'Match summary'], ['topRun', 'Top run'], ['topWicket', 'Top wicket']];
+  var SCREENS = [
+    ['none', 'Score card only'], ['opening', 'Opening'], ['squad', 'Squad (both teams)'], ['team1', 'Team 1'], ['team2', 'Team 2'],
+    ['match', 'Match summary'], ['batt', 'Batt summary'], ['bowl', 'Bowl summary'], ['topRun', 'Top run'], ['topWicket', 'Top wicket'],
+    ['tourSix', 'Tournament six'], ['tourFour', 'Tournament four'], ['tourWkt', 'Tournament wickets'],
+    ['innSix', 'Innings six'], ['innFour', 'Innings four'], ['innWkt', 'Innings wickets'],
+    ['playerPos', 'Player position'], ['partnership', 'Partnership'], ['partnership2', 'Partnership 2'],
+    ['lastWicket', 'Last wicket'], ['needRun', 'Need run'], ['strike', 'Strike batter'], ['thisStage', 'This stage'],
+    ['line', 'Line (run progression)'], ['bar', 'Bar (runs per over)'], ['wagon', 'Wagon'],
+    ['freeHit', 'Free hit'], ['pending', 'Pending'], ['out', 'Out'], ['notOut', 'Not out'], ['hatTrick', 'Hat-trick ball'],
+    ['p1', 'P1 (batter)'], ['p2', 'P2 (batter)'], ['p3', 'P3 (bowler)'],
+    ['crr', 'CRR'], ['rr', 'RR'], ['extra', 'Extra'], ['target', 'Target'], ['target2', 'Target 2'],
+    ['toss', 'Toss'], ['tourName', 'Tour name'], ['winfire', 'Winfire'], ['weather', 'Weather'], ['pointTable', 'Point table'],
+    ['custom', 'Custom text (if set)']
+  ];
+  var SHEETSCR = ['team1', 'team2', 'squad', 'batt', 'bowl', 'match', 'topRun', 'topWicket', 'innSix', 'innFour', 'tourSix', 'tourFour', 'innWkt', 'tourWkt', 'playerPos'];
   var PRESETS = [
     ['Purple', '#33098a', '#0f0426', '#b8ff2e', '#ffc928'], ['Blue', '#0f4aa8', '#031026', '#f4c64f', '#4fd8ff'],
     ['Red', '#b3122b', '#2a0309', '#ffffff', '#ffb400'], ['Green', '#0b7a3b', '#04210f', '#b8ff2e', '#ffffff'],
@@ -61,9 +74,11 @@
     if (p === 'sx' || p === 'sy' || p === 'fs') v = Math.max(5, v);
     if (p === 'w' || p === 'h') v = Math.max(4, v);
     if (p === 'iz') v = Math.max(100, v);
+    if (p === 'olw') v = Math.max(0, Math.min(40, v));
     setP(k, p, v, keep);
   }
   function unitFor(p) {
+    if (p === 'olw') return 1;
     if (p === 'sx' || p === 'sy' || p === 'fs' || p === 'iz') return szs;
     if (p === 'r') return rts;
     return step;
@@ -94,8 +109,17 @@
     var L = listFor();
     if (!L.some(function (e) { return e[0] === sel; })) sel = L.length ? L[0][0] : '';
   }
+  /* choose a preview screen that actually shows the selected part */
+  function autoShow(k) {
+    if (k === 'strip') show = 'needRun';
+    else if (k === 'phead' || k === 'pbody') show = 'toss';
+    else {
+      var m = info(k);
+      if (m && m[3] === 'Summary card') show = 'match';
+      else if (mode === 'sheet' && SHEETSCR.indexOf(show) < 0) show = 'team1';
+    }
+  }
 
-  /* ---------- preview ---------- */
   function pv() {
     try {
       localStorage.setItem('crickbd_studio_th', String(th));
@@ -184,6 +208,12 @@
     else h += '<div class="note">“None” also removes the default stripes of the main score card. ↺ Reset brings them back.</div>';
     return blk('Texture', h, 'tex');
   }
+  function olBlock(k) {
+    return blk('Outline',
+      col('Outline colour', 'ol', k, '#ffffff') + stp('Thickness', 'olw', k) +
+      '<div class="note">Quick thickness (px):</div>' + chipRow('olset', [0, 1, 2, 3, 4, 6, 8, 12], val(k, 'olw')) +
+      '<div class="note">0 = no outline. On a slanted shape the slanted edges stay without a line; switch on “Straight edges” under More to outline every side.</div>', 'ol');
+  }
   function cropBlock(k) {
     var h = '<div class="note">Crop: the picture fills the shape. Use width and height above for the crop box, then move or zoom the picture inside it.</div>' +
       stp('Picture X', 'ix', k) + stp('Picture Y', 'iy', k) + stp('Zoom', 'iz', k) +
@@ -221,7 +251,7 @@
   }
   function othBlock(k, type) {
     var ex = isEx(k), h = rng('Opacity', 'op', 0, 100, 1, k, 100);
-    if (type === 's') {
+    if (type === 's' || type === 'b') {
       h += rng('Corner roundness', 'rad', 0, 200, 2, k, 0);
       if (!ex) h += chk('Straight edges (remove slanted cut)', 'flat', k);
     }
@@ -242,10 +272,12 @@
     var type = m[2], ex = isEx(k), isImg = ex && (O(k) || {}).t === 'img';
     var h = '<div class="card ed"><div class="edh"><b>' + esc(m[1]) + '</b><button type="button" class="rst" data-a="rst" data-p="all">↺ Reset all</button></div>';
     h += posBlock(k) + sizeBlock(k, type) + rotBlock(k);
-    if (type === 's' && !isImg) h += bgBlock(k) + texBlock(k);
+    if ((type === 's' || type === 'b') && !isImg) h += bgBlock(k);
+    if (type === 's' && !isImg) h += texBlock(k);
     if (isImg) h += cropBlock(k);
-    if (type === 't') h += textColorBlock(k) + textStyleBlock(k);
+    if (type === 't' || type === 'b') h += textColorBlock(k) + textStyleBlock(k);
     if (type === 'x') h += xBlock(k);
+    if (type !== 'x' && !isImg) h += olBlock(k);
     h += othBlock(k, type);
     if (ex) h += exTools(k);
     return h + '</div>';
@@ -343,7 +375,7 @@
     if (src) o.src = src;
     TD().ex.push(o);
     mode = 'sheet'; grp = 'My shapes'; sel = 'ex_' + o.id;
-    if (show === 'none') show = 'team1';
+    if (SHEETSCR.indexOf(show) < 0) show = 'team1';
   }
 
   /* ---------- actions ---------- */
@@ -369,10 +401,10 @@
       case 'mode':
         mode = d.v;
         if (mode === 'bar') { grp = BAR_G[0]; sel = ''; show = 'none'; }
-        else if (mode === 'sheet') { grp = SHEET_G[0]; sel = ''; if (show === 'none') show = 'team1'; }
+        else if (mode === 'sheet') { grp = SHEET_G[0]; sel = ''; if (SHEETSCR.indexOf(show) < 0) show = 'team1'; }
         fixSel(); pv(); break;
-      case 'grp': grp = d.v; sel = ''; fixSel(); pv(); break;
-      case 'sel': sel = d.v; pv(); break;
+      case 'grp': grp = d.v; sel = ''; fixSel(); autoShow(sel); pv(); break;
+      case 'sel': sel = d.v; autoShow(sel); pv(); break;
       case 'step': step = Number(d.v); break;
       case 'szu': szs = Number(d.v); break;
       case 'rtu': rts = Number(d.v); break;
@@ -391,13 +423,14 @@
       case 'rst':
         snap();
         if (d.p === 'all') {
-          if (ex) ['pos', 'size', 'rot', 'bg', 'tex', 'oth', 'crop'].forEach(function (g) { resetGroup(k, g); });
+          if (ex) ['pos', 'size', 'rot', 'bg', 'tex', 'oth', 'crop', 'ol'].forEach(function (g) { resetGroup(k, g); });
           else delete TD().el[k];
         } else resetGroup(k, d.p);
         put(); break;
       case 'dir': snap(); setP(k, 'dir', Number(d.v)); put(); break;
       case 'gt': snap(); setP(k, 'gt', d.v); put(); break;
       case 'tex': snap(); setP(k, 'tex', d.v); put(); break;
+      case 'olset': snap(); setP(k, 'olw', Number(d.v)); put(); break;
       case 'tri': snap(); setP(k, d.p, d.v); put(); break;
       case 'tc2off': snap(); setP(k, 'tc2', ''); put(); break;
       case 'rdir': snap(); setP(k, 'rdir', d.v); put(); break;
