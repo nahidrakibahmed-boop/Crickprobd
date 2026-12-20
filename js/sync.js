@@ -1,6 +1,7 @@
 /* CrickBD live sync (Firebase Realtime Database)
    - Scoring page: pushes data to the cloud
    - Overlay page: reads data from the cloud
+   - Studio preview (overlay.html?local=1): shows the LIVE match from the cloud, design from this phone
    If Firebase is not configured, everything still works locally. */
 (function () {
   'use strict';
@@ -9,14 +10,13 @@
     'crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament',
     'crickbd_matches', 'crickbd_tournaments', 'crickbd_studio'
   ];
+  var LIVE = ['crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament', 'crickbd_matches', 'crickbd_tournaments'];
   var isOverlay = /overlay(\.html)?$/.test(location.pathname);
   var params = new URLSearchParams(location.search);
+  var pvLocal = isOverlay && params.get('local') === '1';
   var ls = window.localStorage;
   var realGet = Storage.prototype.getItem;
   var realSet = Storage.prototype.setItem;
-
-  /* the Studio preview reads this phone's own data, no cloud needed */
-  if (isOverlay && params.get('local') === '1') return;
 
   /* ---------- room code ---------- */
   function clean(r) { return String(r || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 20); }
@@ -42,6 +42,25 @@
   var cfg = window.CRICKBD_FIREBASE;
   var ok = !!(window.firebase && cfg && cfg.apiKey && cfg.databaseURL &&
               cfg.apiKey.indexOf('PASTE') < 0 && cfg.databaseURL.indexOf('PASTE') < 0);
+
+  /* ================= STUDIO PREVIEW: live match from the cloud, design from this phone ================= */
+  if (pvLocal) {
+    if (!ok || !room) return;
+    firebase.initializeApp(cfg);
+    var pdb = firebase.database();
+    var pc = {};
+    LIVE.forEach(function (k) {
+      pdb.ref('rooms/' + room + '/' + k).on('value', function (s) {
+        var v = s.val();
+        if (v == null) delete pc[k]; else pc[k] = v;
+      });
+    });
+    Storage.prototype.getItem = function (k) {
+      if (this === ls && LIVE.indexOf(k) > -1 && Object.prototype.hasOwnProperty.call(pc, k)) return pc[k];
+      return realGet.apply(this, arguments);
+    };
+    return;
+  }
 
   /* ---------- status badge ---------- */
   var ready = false, connected = false, errText = '';
@@ -90,7 +109,6 @@
         if (v == null) delete cache[k]; else cache[k] = v;
       }, function (e) { errText = 'Read error'; console.error(e); drawBadge(); });
     });
-    // overlay.js reads localStorage; serve cloud data instead (local data is never touched)
     Storage.prototype.getItem = function (k) {
       if (this === ls && KEYS.indexOf(k) > -1) {
         return Object.prototype.hasOwnProperty.call(cache, k) ? cache[k] : null;
@@ -135,7 +153,7 @@
   firebase.auth().signInAnonymously().then(function () {
     ready = true;
     drawBadge();
-    KEYS.forEach(push);       // send everything that already exists on this phone
+    KEYS.forEach(push);
   }).catch(function (e) {
     errText = 'Sign-in failed'; console.error(e); drawBadge();
   });
