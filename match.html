@@ -18,6 +18,11 @@
 .padd input{flex:1;min-width:0}
 .hist{margin-top:26px}
 .hrow{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px}
+/* inputs never push the page sideways; Match No small, Match Type wide */
+.form .row>label{min-width:0}
+.form input,.form select{min-width:0;width:100%}
+.form .row>label.w110{flex:0 0 112px}
+.form .row>label.wide{flex:1 1 0}
 </style>
 </head>
 <body data-nav="match">
@@ -28,10 +33,10 @@
 
   <form id="matchForm" class="form">
     <div class="row">
-      <label>Match No
+      <label class="w110">Match No
         <input type="number" id="mNo" min="1" value="1" required>
       </label>
-      <label>Match Type / Stage
+      <label class="wide">Match Type / Stage
         <input type="text" id="mType" placeholder="e.g. Group A">
       </label>
     </div>
@@ -107,6 +112,6 @@
 </main>
 
 <script src="js/ui.js"></script>
-<script src="js/match.js?v=6"></script>
+<script src="js/match.js?v=7"></script>
 </body>
 </html>
