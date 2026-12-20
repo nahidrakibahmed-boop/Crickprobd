@@ -2,22 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Scoring – CrickBD</title>
 <meta name="theme-color" content="#060a14">
-<script>
-/* On a narrow screen or a zoomed browser the whole page scales down, so it always looks like the master layout */
-(function () {
-  function fz() {
-    var w = window.innerWidth || 380;
-    var z = Math.min(1, w / 380);
-    document.documentElement.style.zoom = z < 0.999 ? z : '';
-  }
-  fz();
-  window.addEventListener('resize', fz);
-  window.addEventListener('orientationchange', fz);
-})();
-</script>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/controller.css">
 <link rel="stylesheet" href="css/controller-fix.css">
