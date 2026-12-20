@@ -1,10 +1,42 @@
-/* Keeps the controller exactly like the master layout on any phone width / browser zoom */
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.sbm{flex-wrap:nowrap!important}
-.sl b{font-size:38px!important}
-.sc{font-size:44px!important}
-.sr span{font-size:19px!important;padding:9px 12px!important}
-.bp{font-size:17px}
-.bp span{font-size:17px}
-.bo b{max-width:40%}
-.tr{font-size:20px}
+/* Keeps the controller exactly like the master layout (photo 4) on every phone */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:hidden}
+body.ctl2{padding-left:5px!important;padding-right:5px!important;touch-action:manipulation}
+.shell{border-radius:26px!important}
+.hd{padding:12px!important}
+.bd{padding:10px 8px 18px!important;gap:12px!important}
+.card{padding:10px!important;border-radius:20px!important}
+.tm{padding:0!important}
+
+/* score box: always 3 columns in one row (BATTING | score | OVERS) */
+.sbm{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:center!important;gap:8px!important}
+.sl{min-width:0}
+.sl b{font-size:clamp(26px,9.2vw,40px)!important}
+.sc{font-size:clamp(30px,9.6vw,46px)!important;padding:5px 14px!important;white-space:nowrap}
+.sr{text-align:right!important;min-width:0}
+.sr span{font-size:clamp(15px,4.7vw,19px)!important;padding:8px 9px!important;white-space:nowrap!important}
+.sl small,.sr small{font-size:clamp(11px,3.4vw,13px)!important;letter-spacing:2px!important}
+.sbf{font-size:clamp(14px,4.2vw,16px)!important}
+
+/* batters and bowler */
+.bt2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important}
+.bp{padding:11px 9px!important;gap:6px!important;font-size:clamp(13px,4.2vw,17px)!important}
+.bp span{font-size:clamp(13px,4.2vw,17px)!important}
+.bp small{font-size:clamp(11px,3.4vw,13px)!important}
+.bo{padding:10px!important}
+.bo b{font-size:clamp(16px,5vw,20px)!important}
+.bo em{font-size:clamp(13px,4vw,16px)!important}
+.od{width:30px!important;height:30px!important;font-size:13px!important}
+
+/* extras row and run buttons */
+.extras{gap:5px!important}
+.xb span{font-size:clamp(11px,3.3vw,13px)!important;white-space:nowrap!important;padding:2px!important}
+.runs{gap:7px!important}
+.runs button{height:clamp(70px,22vw,84px)!important}
+.runs button b{font-size:clamp(24px,7.6vw,30px)!important}
+.runs button small{font-size:clamp(10px,3vw,12px)!important}
+
+/* team rows, header */
+.tr{font-size:clamp(16px,5.2vw,20px)!important}
+.tr em{font-size:clamp(18px,5.8vw,23px)!important}
+.lk{font-size:clamp(13px,4.2vw,16px)!important}
+.tt{font-size:clamp(16px,5.2vw,20px)!important}
