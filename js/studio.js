@@ -20,7 +20,7 @@
     pos: ['dx', 'dy'], size: ['sx', 'sy', 'fs'], rot: ['r'], bg: ['c1', 'c2', 'dir', 'gt', 'hlc'],
     tc: ['tc1', 'tc2', 'tdir'], ts: ['b', 'i', 'caps'], tex: ['tex', 'texo', 'tx', 'ty', 'tcol', 'tsz', 'tgc', 'tgw'],
     oth: ['op', 'rad', 'flat', 'hide', 'show'], crop: ['ix', 'iy', 'iz'], run: ['rtxt', 'rdir', 'rsp', 'rsw'],
-    ol: ['ol', 'olw'], gl: ['gc', 'gw']
+    ol: ['ol', 'olw'], gl: ['gc', 'gw'], ly: ['zi']
   };
   var HID = { 1: ['pp'], 2: ['pp'], 3: ['pp', 'batL', 'bwtL'], 4: ['batL', 'bwtL', 'ovrL', 'b1b', 'b2b'], 5: ['batL', 'bwtL'], 6: ['batL', 'bwtL', 'ovrL'] };
   var EXD = { rect: [300, 160], round: [300, 160], circle: [200, 200], tri: [220, 200], para: [320, 120], diamond: [220, 220], hex: [240, 210], star: [220, 210], line: [420, 10], img: [300, 300] };
@@ -191,6 +191,13 @@
     return blk('Size', h, 'size');
   }
   function rotBlock(k) { return blk('Rotation', stp('Angle', 'r', k) + chipRow('rtu', [1, 5, 15, 45, 90], rts), 'rot'); }
+  function lyBlock(k) {
+    var o = O(k) || {}, has = o.zi != null;
+    return blk('Layer (front / back)',
+      '<div class="stp"><span>Layer level</span><button type="button" data-a="zadj" data-s="-1">−</button><b>' + (has ? o.zi : 'auto') + '</b><button type="button" data-a="zadj" data-s="1">+</button></div>' +
+      '<div class="btns"><button type="button" class="btn g" data-a="zfront">⬆ Bring to front</button><button type="button" class="btn" data-a="zback">⬇ Send to back</button></div>' +
+      '<div class="note">Higher level = on top. “auto” keeps the normal order. A part sent to the back can hide behind the card’s own background; then use level 0 or 1.</div>', 'ly');
+  }
   function bgBlock(k) {
     var o = O(k) || {};
     var gt = o.gt || 'l';
@@ -285,6 +292,7 @@
     var type = m[2], ex = isEx(k), isImg = ex && (O(k) || {}).t === 'img';
     var h = '<div class="card ed"><div class="edh"><b>' + esc(m[1]) + '</b><button type="button" class="rst" data-a="rst" data-p="all">↺ Reset all</button></div>';
     h += posBlock(k) + sizeBlock(k, type) + rotBlock(k);
+    if (k !== 'main') h += lyBlock(k);
     if ((type === 's' || type === 'b') && !isImg) h += bgBlock(k);
     if (type === 's' && !isImg) h += texBlock(k);
     if (isImg) h += cropBlock(k);
@@ -299,7 +307,7 @@
 
   /* ---------- tabs ---------- */
   function colorTab() {
-    var t = TD(), d = CB.DEFPAL[th];
+    var t = TD(), d = CB.DEFPAL[th] || CB.DEFPAL[1];
     var h = '<div class="card ed"><div class="edh"><b>Theme colours</b><button type="button" class="rst" data-a="palrst">↺ Reset</button></div>' +
       '<div class="note">These colours feed the score card and graphics card of this theme. A colour set on one part in the other tabs overrides them.</div>' +
       '<div class="chs">' + PRESETS.map(function (p, i) { return '<button type="button" class="chip" data-a="preset" data-v="' + i + '">' + p[0] + '</button>'; }).join('') + '</div>';
@@ -352,6 +360,12 @@
     } else if (mode === 'color') h += colorTab();
     else h += toolsTab();
     $('app').innerHTML = h;
+    /* keep the chosen theme tab in view */
+    var on = $('app').querySelector('.tab.g.on');
+    if (on && on.parentNode) {
+      var pr = on.parentNode.getBoundingClientRect(), r = on.getBoundingClientRect();
+      on.parentNode.scrollLeft += r.left - pr.left - 16;
+    }
     $('bUndo').disabled = !undo.length;
     $('bRedo').disabled = !redo.length;
     $('pvSel').value = show;
@@ -437,9 +451,16 @@
       case 'rst':
         snap();
         if (d.p === 'all') {
-          if (ex) ['pos', 'size', 'rot', 'bg', 'tex', 'oth', 'crop', 'ol', 'gl'].forEach(function (g) { resetGroup(k, g); });
+          if (ex) ['pos', 'size', 'rot', 'bg', 'tex', 'oth', 'crop', 'ol', 'gl', 'ly'].forEach(function (g) { resetGroup(k, g); });
           else delete TD().el[k];
         } else resetGroup(k, d.p);
+        put(); break;
+      case 'zfront': snap(); setP(k, 'zi', 60); put(); break;
+      case 'zback': snap(); setP(k, 'zi', -1); put(); break;
+      case 'zadj':
+        snap();
+        var cur = O(k) && O(k).zi != null ? Number(O(k).zi) : 1;
+        setP(k, 'zi', cur + Number(d.s));
         put(); break;
       case 'dir': snap(); setP(k, 'dir', Number(d.v)); put(); break;
       case 'gt': snap(); setP(k, 'gt', d.v); put(); break;
