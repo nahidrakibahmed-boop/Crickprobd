@@ -1,4 +1,4 @@
-/* Score bars for all 4 themes. One skeleton, updated in place (no flicker). Loaded after overlay.js */
+/* Score bars for all 6 themes. One skeleton, updated in place (no flicker). Loaded after overlay.js */
 (function () {
   var root = document.createElement('div');
   root.id = 'cb';
@@ -7,7 +7,7 @@
 
   var built = false, shown = false, cache = {}, slotKey = '', slots = [null, null];
 
-  function S(k) { return '<i class="cbs" data-e="' + k + '"></i>'; }
+  function S(k, c) { return '<i class="cbs' + (c ? ' ' + c : '') + '" data-e="' + k + '"></i>'; }
   function T(k, c) { return '<span class="cbt' + (c ? ' ' + c : '') + '" data-e="' + k + '"></span>'; }
   function skeleton() {
     return '<div class="cbin" data-e="main">' +
@@ -17,8 +17,8 @@
         '<div class="g g-info">' + S('info') + T('infoT') + '</div>' +
       '</div>' +
       '<div class="bmain">' +
-        '<div class="g g-bat">' + S('bat') + T('batL', 'lab') + T('batT') + '</div>' +
-        '<div class="g g-run">' + S('run') + T('runT') + T('pp', 'ppb') + '</div>' +
+        '<div class="g g-bat">' + S('bat') + S('batX', 'cbx') + T('batL', 'lab') + T('batT') + '</div>' +
+        '<div class="g g-run">' + S('run') + T('runT') + T('pp', 'ppb') + T('runS') + T('runO') + '</div>' +
         '<div class="g g-ovr">' + S('ovr') + T('ovrL', 'lab') + T('ovrT') + '</div>' +
         '<div class="g g-crr">' + S('crr') + T('crrL', 'lab') + T('crrT') + '</div>' +
         '<div class="bbat">' +
@@ -26,7 +26,7 @@
           '<div class="g g-b2">' + S('b2') + T('b2n', 'nm') + T('b2r') + T('b2b') + '</div>' +
         '</div>' +
         '<div class="g g-bw">' + S('bw') + '<div class="rw">' + T('bwn', 'nm2') + T('bwf') + '</div><div class="cbt dots" data-e="bwb"></div></div>' +
-        '<div class="g g-bwt">' + S('bwt') + T('bwtL', 'lab') + T('bwtT') + '</div>' +
+        '<div class="g g-bwt">' + S('bwt') + S('bwtX', 'cbx') + T('bwtL', 'lab') + T('bwtT') + '</div>' +
       '</div></div>';
   }
 
@@ -54,7 +54,7 @@
     return slots.map(function (n) { return pres.filter(function (p) { return p.name === n; })[0] || null; });
   }
 
-  function dot(x) {
+  function dot(x, sq) {
     x = String(x);
     var c = '', t = x;
     if (/^Wd/i.test(x)) { c = 'x'; t = 'wd'; }
@@ -63,10 +63,11 @@
     else if (x === '4') c = 'f';
     else if (x === '6') c = 's';
     else if (/^(B|Lb)/.test(x)) { c = 'x'; t = x.toLowerCase(); }
+    else if (sq && x === '0') { c = 'z'; t = ''; }
     return '<i class="d ' + c + '">' + esc(t) + '</i>';
   }
-  function dots(over) {
-    var a = (over || []).slice(-8).map(dot);
+  function dots(over, sq) {
+    var a = (over || []).slice(-8).map(function (x) { return dot(x, sq); });
     while (a.length < 6) a.push('<i class="d e"></i>');
     return a.join('');
   }
@@ -82,10 +83,20 @@
     if (ov.speed && ov.speedVal) s += ' · ' + ov.speedVal + ' km/h';
     return s;
   }
+  /* theme 5: the white strip under the score box (like "FINAL, CAPE TOWN") */
+  function info5(m, L, ov, bat) {
+    var s;
+    if (L.done) s = m.result || '';
+    else if (L.inn === 2) s = bat.short + ' need ' + Math.max(L.target - L.runs, 0) + ' from ' + (m.overs * 6 - L.balls) + ' balls';
+    else s = (m.type || ('Match ' + m.no)) + (m.venue ? ', ' + m.venue : '');
+    if (ov.speed && ov.speedVal) s += ' · ' + ov.speedVal + ' km/h';
+    return s;
+  }
 
   window.CBBars = {
     draw: function (c) {
       var m = c.m, L = m.live, ov = c.ov, t = c.t, th = c.th, opt = (c.td && c.td.opt) || {};
+      var t3 = th === 3, t5 = th === 5, t6 = th === 6;
       if (!built) { root.innerHTML = skeleton(); built = true; }
       root.className = 'th' + th + (ov.hideInfo ? ' noinfo' : '') + (shown ? '' : ' off');
 
@@ -95,15 +106,18 @@
 
       set('tourT', esc(t && t.name ? t.name : 'CRICKBD'));
       set('innT', L.inn === 2 ? '2ND INNINGS · TARGET ' + L.target : '1ST INNINGS');
-      set('infoT', esc(infoText(m, L, ov, bat)));
+      set('infoT', esc(t5 ? info5(m, L, ov, bat) : infoText(m, L, ov, bat)));
 
       set('batL', 'BATTING');
-      set('batT', th === 3 ? logo(bat) : esc(bat.short));
+      set('batT', (t3 || t5) ? logo(bat) : esc(bat.short));
       set('runT', L.runs + '<i>-</i>' + L.wkts);
       var pp = m.overs >= 40 ? 10 : Math.max(1, Math.round(m.overs * 0.3));
       set('pp', (L.balls < pp * 6 && !L.done) ? 'P' : '');
+      set('runS', t5 ? esc(bat.short)
+        : t6 ? esc('TOSS : ' + team(m, m.toss.winner).short + (ov.speed && ov.speedVal ? ' · ' + ov.speedVal + ' KM/H' : '')) : '');
+      set('runO', t5 ? ovs(L.balls) : '');
       set('ovrL', 'OVERS');
-      set('ovrT', ovs(L.balls) + '<small>/' + m.overs + '</small>');
+      set('ovrT', ovs(L.balls) + '<small>' + (t6 ? '(' + m.overs + ')' : '/' + m.overs) + '</small>');
 
       var useT = L.inn === 2 && L.target && opt.crrAuto !== false && c.ph === 1;
       set('crrL', useT ? 'TARGET' : 'CRR');
@@ -113,17 +127,17 @@
         var p = sl[i], q = i + 1;
         set('b' + q + 'n', p ? esc(p.name) : '-');
         set('b' + q + 'r', p ? String(p.r) : '');
-        set('b' + q + 'b', p ? '(' + p.b + ')' : '');
+        set('b' + q + 'b', p ? (t5 ? String(p.b) : '(' + p.b + ')') : '');
         var g = root.querySelector('.g-b' + q);
         if (g) g.classList.toggle('st', !!(p && p === st));
       });
 
       set('bwn', b ? esc(b.name) : '-');
-      set('bwf', b ? b.w + '-' + b.r + ' <small>(' + ovs(b.b) + ')</small>' : '');
-      set('bwb', dots(L.over));
+      set('bwf', b ? (t5 ? b.w + '-' + b.r + '<small>' + ovs(b.b) + '</small>' : b.w + '-' + b.r + ' <small>(' + ovs(b.b) + ')</small>') : '');
+      set('bwb', dots(L.over, t5));
 
       set('bwtL', 'BOWLING');
-      set('bwtT', th === 3 ? logo(bowl) : esc(bowl.short));
+      set('bwtT', (t3 || t5) ? logo(bowl) : esc(bowl.short));
 
       if (!shown) { shown = true; setTimeout(function () { root.classList.remove('off'); }, 60); }
     }
