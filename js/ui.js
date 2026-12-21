@@ -1,3 +1,6 @@
+/* passcode lock first (loaded on every page that uses ui.js) */
+if (!/overlay(\.html)?$/.test(location.pathname) && !window.__cbLock) { document.write('<script src="js/lock.js"><\/script>'); }
+
 /* CrickBD shared UI: top bar, bottom bar, create menu, settings. Include at the end of <body>. */
 (function () {
   if (window.CB) return;
@@ -86,8 +89,9 @@
     '<section class="ushe" id="uSet"><div class="ugrab"></div><h3>Settings</h3><p class="unote">Everything you need to run the overlay.</p>' +
       '<div class="ugrp"><small>Default overlay theme</small><div class="useg" id="sTheme" style="grid-template-columns:repeat(4,1fr)"><button data-t="1">PSL</button><button data-t="2">Champ.</button><button data-t="3">BBL</button><button data-t="4">Retro</button></div></div>' +
       '<div class="ugrp"><small>Safe area for PRISM / phone</small><div class="useg" id="sSafe" style="grid-template-columns:repeat(4,1fr)"><button data-s="100">100%</button><button data-s="90">90%</button><button data-s="85">85%</button><button data-s="80">80%</button></div><p class="unote">If the top or bottom is cut off in PRISM, pick a smaller value and copy the link again.</p></div>' +
-      '<div class="ugrp"><small>Overlay link (OBS / PRISM)</small><div class="ufld"><input type="text" id="sLink" readonly><button class="ub g" id="sCopy">Copy</button></div><p class="unote">Room code: <b id="sRoom">-</b> · Browser Source size 1920 × 1080</p></div>' +
+      '<div class="ugrp"><small>Overlay link (OBS / PRISM)</small><div class="ufld"><input type="text" id="sLink" readonly><button class="ub g" id="sCopy">Copy</button></div><p class="unote">Room code: <b id="sRoom">-</b> · Browser Source size 1920 × 1080. Keep the room code private.</p></div>' +
       '<div class="ugrp"><small>Install app</small><button class="ub g" id="sInst" style="width:100%">⬇ Install App</button><p class="unote" id="sInstHint" hidden></p></div>' +
+      '<div class="ugrp"><small>Security</small><button class="ub d" id="sLock" style="width:100%">🔒 Lock app now</button><p class="unote">The passcode is asked again next time on this phone.</p></div>' +
       '<div class="ugrp"><small>Backup</small><div class="u2"><button class="ub d" id="sExp">Export backup</button><button class="ub d" id="sImp">Import backup</button></div><input type="file" id="sFile" accept="application/json,.json" hidden></div>' +
       '<div class="ugrp"><small>Maintenance</small><div class="u2"><button class="ub d" id="sUpd">Update app</button><button class="ub r" id="sClr">Delete all data</button></div><p class="unote">“Update app” clears the saved copy so you always get the newest version. Deleting data cannot be undone, so export a backup first.</p></div>' +
       '<div class="ugrp"><button class="ub d" id="sClose" style="width:100%">Close</button></div>' +
@@ -161,6 +165,7 @@
     cr.classList.remove('on'); se.classList.add('on'); scrim.classList.add('on');
   });
   $('sClose').addEventListener('click', closeAll);
+  $('sLock').addEventListener('click', function () { if (window.CBLock) window.CBLock.lock(); });
   Array.prototype.forEach.call(d.querySelectorAll('#sTheme button'), function (x) {
     x.addEventListener('click', function () { setTheme(Number(x.dataset.t)); markTheme(); });
   });
