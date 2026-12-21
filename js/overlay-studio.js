@@ -140,7 +140,7 @@
     var p = t.pal || {};
     var any = ['c1', 'c2', 'acc', 'acc2'].some(function (k) { return isHex(p[k]); });
     if (!any) return {};
-    var d = DEFPAL[th], r = {};
+    var d = DEFPAL[th] || DEFPAL[1], r = {};
     ['c1', 'c2', 'acc', 'acc2'].forEach(function (k) { r[k] = isHex(p[k]) ? p[k] : d[k]; });
     return {
       '--c1': r.c1, '--c2': r.c2, '--acc': r.acc, '--acc2': r.acc2, '--ink': ink(r.acc), '--ink2': ink(r.acc2),
@@ -189,6 +189,7 @@
     else if ((s.sx && s.sx !== 100) || (s.sy && s.sy !== 100)) T.push('scale(' + ((s.sx || 100) / 100) + ',' + ((s.sy || 100) / 100) + ')');
     if (T.length) { p.push('transform:' + T.join(' ') + '!important'); p.push('transform-origin:' + ORG[org || 'c'] + '!important'); }
     if (s.op != null && s.op !== 100) p.push('opacity:' + (s.op / 100) + '!important');
+    if (s.zi != null && s.zi !== '') p.push('z-index:' + s.zi + '!important');
     if (s.show) p.push('display:inline-block!important');
     if (s.hide) p.push('display:none!important');
     if (isS) {
@@ -247,6 +248,7 @@
     if (e.t !== 'img' && e.c1) p.push('background:' + grad(e));
     if (e.rad !== undefined && e.rad !== '') p.push('border-radius:' + e.rad + 'px');
     if (e.op != null && e.op !== 100) p.push('opacity:' + (e.op / 100));
+    if (e.zi != null && e.zi !== '') p.push('z-index:' + e.zi);
     var gcol = e.gc || '#19e6ff', sh = [];
     if (e.olw > 0) sh.push('inset 0 0 0 ' + e.olw + 'px ' + (e.ol || '#ffffff'));
     if (e.gw > 0) sh.push('0 0 ' + e.gw + 'px ' + gcol, '0 0 ' + (e.gw * 2) + 'px ' + gcol, '0 0 ' + (e.gw * 3) + 'px ' + gcol, 'inset 0 0 ' + e.gw + 'px ' + gcol);
@@ -263,6 +265,17 @@
     (t.ex || []).forEach(function (e) { out.push(exCss(e)); });
     if (selKey) out.push((SEL[selKey] || '#stage [data-e="' + selKey + '"]') + '{outline:3px dashed #19e68c!important;outline-offset:2px}');
     return out.join('\n');
+  }
+
+  /* a z-index only works on a positioned element: make plain ones "relative" */
+  function fixZ(t) {
+    Object.keys((t && t.el) || {}).forEach(function (k) {
+      if (t.el[k].zi == null) return;
+      var els = document.querySelectorAll(SEL[k] || '#stage [data-e="' + k + '"]');
+      for (var i = 0; i < els.length; i++) {
+        if (getComputedStyle(els[i]).position === 'static') els[i].style.position = 'relative';
+      }
+    });
   }
 
   function apply(stage, t, th, selKey) {
@@ -295,5 +308,5 @@
     };
   }
 
-  window.CBS = { KEY: KEY, DEFPAL: DEFPAL, THEMES: THEMES, BAR: BAR, SHEET: SHEET, MAP: MAP, TEXL: TEXL, SHAPES: SHAPES, load: load, save: save, td: td, css: css, apply: apply, vars: vars, demo: demo };
+  window.CBS = { KEY: KEY, DEFPAL: DEFPAL, THEMES: THEMES, BAR: BAR, SHEET: SHEET, MAP: MAP, TEXL: TEXL, SHAPES: SHAPES, load: load, save: save, td: td, css: css, apply: apply, fixZ: fixZ, vars: vars, demo: demo };
 })();
