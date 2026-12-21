@@ -6,10 +6,11 @@
   var rd = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
+  var TH = Object.keys(CB.THEMES).map(Number).sort(function (a, b) { return a - b; });
   var st = CB.load();
   var q = Number(new URLSearchParams(location.search).get('theme'));
-  var th = [1, 2, 3, 4].indexOf(q) > -1 ? q : (Number((rd('crickbd_overlay', {}) || {}).theme) || 1);
-  if ([1, 2, 3, 4].indexOf(th) < 0) th = 1;
+  var th = TH.indexOf(q) > -1 ? q : (Number((rd('crickbd_overlay', {}) || {}).theme) || 1);
+  if (TH.indexOf(th) < 0) th = 1;
   var mode = 'bar', grp = 'Main', sel = 'main', show = 'none';
   var step = 5, szs = 5, rts = 5;
   var undo = [], redo = [], drag = false, imgCb = null, imgMax = 640;
@@ -21,7 +22,7 @@
     oth: ['op', 'rad', 'flat', 'hide', 'show'], crop: ['ix', 'iy', 'iz'], run: ['rtxt', 'rdir', 'rsp', 'rsw'],
     ol: ['ol', 'olw'], gl: ['gc', 'gw']
   };
-  var HID = { 1: ['pp'], 2: ['pp'], 3: ['pp', 'batL', 'bwtL'], 4: ['batL', 'bwtL', 'ovrL', 'b1b', 'b2b'] };
+  var HID = { 1: ['pp'], 2: ['pp'], 3: ['pp', 'batL', 'bwtL'], 4: ['batL', 'bwtL', 'ovrL', 'b1b', 'b2b'], 5: ['batL', 'bwtL'], 6: ['batL', 'bwtL', 'ovrL'] };
   var EXD = { rect: [300, 160], round: [300, 160], circle: [200, 200], tri: [220, 200], para: [320, 120], diamond: [220, 220], hex: [240, 210], star: [220, 210], line: [420, 10], img: [300, 300] };
   var SCREENS = [
     ['none', 'Score card only'], ['opening', 'Opening'], ['squad', 'Squad (both teams)'], ['team1', 'Team 1'], ['team2', 'Team 2'],
@@ -284,7 +285,8 @@
     var type = m[2], ex = isEx(k), isImg = ex && (O(k) || {}).t === 'img';
     var h = '<div class="card ed"><div class="edh"><b>' + esc(m[1]) + '</b><button type="button" class="rst" data-a="rst" data-p="all">↺ Reset all</button></div>';
     h += posBlock(k) + sizeBlock(k, type) + rotBlock(k);
-    if ((type === 's' || type === 'b') && !isImg) h += bgBlock(k) + texBlock(k);
+    if ((type === 's' || type === 'b') && !isImg) h += bgBlock(k);
+    if (type === 's' && !isImg) h += texBlock(k);
     if (isImg) h += cropBlock(k);
     if (type === 't' || type === 'b') h += textColorBlock(k) + textStyleBlock(k);
     if (type === 'x') h += xBlock(k);
@@ -316,7 +318,7 @@
     return h;
   }
   function toolsTab() {
-    var others = [1, 2, 3, 4].filter(function (n) { return n !== th; });
+    var others = TH.filter(function (n) { return n !== th; });
     return '<div class="card ed"><div class="edh"><b>Tools</b></div>' +
       '<div class="note">Copy all settings of another theme into theme ' + th + ':</div><div class="chs">' + others.map(function (n) { return '<button type="button" class="chip" data-a="copyFrom" data-v="' + n + '">Theme ' + n + '</button>'; }).join('') + '</div>' +
       '<div class="btns"><button type="button" class="btn" data-a="exp">Export settings</button><button type="button" class="btn" data-a="imp">Import settings</button></div>' +
@@ -327,7 +329,7 @@
   function render() {
     var y = window.scrollY;
     fixSel();
-    var h = '<div class="tabs">' + [1, 2, 3, 4].map(function (n) {
+    var h = '<div class="tabs">' + TH.map(function (n) {
       return '<button type="button" class="tab g' + (n === th ? ' on' : '') + '" data-a="theme" data-v="' + n + '">' + n + ' · ' + esc(CB.THEMES[n]) + (modTheme(n) ? ' ●' : '') + '</button>';
     }).join('') + '</div>';
     h += '<div class="tabs">' + [['bar', 'Score card'], ['sheet', 'Graphics card'], ['color', 'Colours & effects'], ['tools', 'Tools']].map(function (x) {
@@ -478,7 +480,7 @@
         if (!confirm('Reset everything in theme ' + th + ' to the original look?')) return;
         snap(); delete st.themes[th]; put(); fixSel(); pv(); break;
       case 'rstAll':
-        if (!confirm('Reset ALL four themes to the original look?')) return;
+        if (!confirm('Reset ALL themes to the original look?')) return;
         if (!confirm('Last check: this removes every custom setting. Continue?')) return;
         snap(); st = { v: 1, themes: {} }; put(); fixSel(); pv(); break;
       case 'exp':
