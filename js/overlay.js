@@ -4,6 +4,7 @@ const params = new URLSearchParams(location.search);
 const LOCAL = params.get('local') === '1';
 if (params.get('bg') === '1') document.body.classList.add('preview');
 const SAFE = Math.min(100, Math.max(50, Number(params.get('safe')) || 100)) / 100;
+const THEME_IDS = [1, 2, 3, 4, 5, 6];
 
 /* ---------- fit: always centred, width stretches on wide screens ---------- */
 function fit() {
@@ -218,14 +219,14 @@ function tick(force) {
   const forced = params.get('theme');
   let want = forced ? Number(forced) : (ov.theme || 1);
   if (LOCAL) want = Number(localStorage.getItem('crickbd_studio_th')) || want;
-  const th = [1, 2, 3, 4].indexOf(want) > -1 ? want : 1;
+  const th = THEME_IDS.indexOf(want) > -1 ? want : 1;
 
   const st = CBS.load();
   const td = CBS.td(st, th);
   lastSec = Math.max(3, Math.min(60, Number(td.opt.autoSec) || 10));
   window.CBCUR = td;
 
-  [1, 2, 3, 4].forEach((n) => stage.classList.toggle('t' + n, th === n));
+  THEME_IDS.forEach((n) => stage.classList.toggle('t' + n, th === n));
   stage.classList.toggle('hide', !!ov.hide);
   CBS.apply(stage, td, th, LOCAL ? (localStorage.getItem('crickbd_studio_sel') || '') : '');
 
