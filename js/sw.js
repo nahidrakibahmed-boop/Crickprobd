@@ -1,9 +1,9 @@
-const CACHE = 'crickbd-v2';
+const CACHE = 'crickbd-v3';
 const FILES = [
   './', './index.html', './tournament.html', './tournament-new.html', './tournament-view.html',
   './match.html', './matches.html', './controller.html', './team.html', './player.html',
-  './studio.html', './overlay.html',
-  './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
+  './studio.html', './overlay.html', './setpass.html',
+  './js/lock.js', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (e) => {
