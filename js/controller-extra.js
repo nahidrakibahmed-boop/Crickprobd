@@ -124,7 +124,7 @@ function initExtra() {
       '<div style="background:#fff;color:#0a1a4a;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto;font-family:Rubik,sans-serif">' +
       '<div style="font-size:20px;font-weight:700;margin-bottom:4px">Customize Overlay</div>' +
       '<label style="' + lab + '">Theme (live)<select id="cuTheme" style="' + sel + '">' +
-      '<option value="1">Theme 1 · PSL 2026</option><option value="2">Theme 2 · Champions Trophy</option><option value="3">Theme 3 · BBL style</option><option value="4">Theme 4 · Retro Pulse</option></select></label>' +
+      '<option value="1">Theme 1 · PSL 2026</option><option value="2">Theme 2 · Champions Trophy</option><option value="3">Theme 3 · BBL style</option><option value="4">Theme 4 · Retro Pulse</option><option value="5">Theme 5 · SA20 style</option><option value="6">Theme 6 · CricHeroes ticker</option></select></label>' +
       '<label style="' + lab + '">Safe area (fixes cut-off in PRISM)<select id="cuSafe" style="' + sel + '">' +
       '<option value="100">100% · OBS / full screen</option><option value="90">90%</option><option value="85">85% · most phones</option><option value="80">80% · very wide phones</option></select></label>' +
       '<div style="font-size:12px;opacity:.7;margin-top:4px">After changing the safe area, copy the overlay link again.</div>' +
