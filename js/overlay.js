@@ -2,6 +2,8 @@ const $ = (id) => document.getElementById(id);
 const stage = $('stage');
 const params = new URLSearchParams(location.search);
 const LOCAL = params.get('local') === '1';
+/* the Studio's own preview has no ?theme= in its link; the home page previews do */
+const STUDIO_PV = LOCAL && !params.get('theme');
 if (params.get('bg') === '1') document.body.classList.add('preview');
 const SAFE = Math.min(100, Math.max(50, Number(params.get('safe')) || 100)) / 100;
 const THEME_IDS = [1, 2, 3, 4, 5, 6];
@@ -216,9 +218,10 @@ function tick(force) {
   const t = read('crickbd_current_tournament');
   if (!m || !m.live) return;
 
+  /* theme: link ?theme= wins; only the Studio's own preview follows the Studio tab; live follows the controller */
   const forced = params.get('theme');
   let want = forced ? Number(forced) : (ov.theme || 1);
-  if (LOCAL) want = Number(localStorage.getItem('crickbd_studio_th')) || want;
+  if (STUDIO_PV) want = Number(localStorage.getItem('crickbd_studio_th')) || want;
   const th = THEME_IDS.indexOf(want) > -1 ? want : 1;
 
   const st = CBS.load();
@@ -228,15 +231,17 @@ function tick(force) {
 
   THEME_IDS.forEach((n) => stage.classList.toggle('t' + n, th === n));
   stage.classList.toggle('hide', !!ov.hide);
-  CBS.apply(stage, td, th, LOCAL ? (localStorage.getItem('crickbd_studio_sel') || '') : '');
+  CBS.apply(stage, td, th, STUDIO_PV ? (localStorage.getItem('crickbd_studio_sel') || '') : '');
 
   if (!LOCAL) detectEvents(m);
   if (window.CBBars) CBBars.draw({ m: m, ov: ov, t: t, th: th, td: td, ph: Math.floor(Date.now() / (lastSec * 1000)) % 2 });
 
   /* strip / sheet / panel (redraw only when the content changes, so animations do not restart) */
   const strip = $('strip'), screen = $('screen'), shEl = $('sheet');
-  const ls = LOCAL ? localStorage.getItem('crickbd_studio_show') : '';
-  const scr = ls || ov.screen;
+  let scr;
+  if (STUDIO_PV) scr = localStorage.getItem('crickbd_studio_show') || ov.screen;
+  else if (LOCAL) scr = 'none';            /* home page preview: score card only */
+  else scr = ov.screen;
   const r = scr && scr !== 'none' ? build(scr, m, ov, t) : null;
 
   if (r && r[0] === 'strip') {
@@ -259,6 +264,8 @@ function tick(force) {
     }
     shEl.classList.add('show');
   } else { shEl.classList.remove('show'); lastSheet = ''; lastSheetKey = ''; }
+
+  if (CBS.fixZ) CBS.fixZ(td);
 }
 
 addEventListener('storage', () => tick());
