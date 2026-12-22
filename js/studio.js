@@ -27,6 +27,7 @@
   var SCREENS = [
     ['none', 'Score card only'], ['opening', 'Opening'], ['squad', 'Squad (both teams)'], ['team1', 'Team 1'], ['team2', 'Team 2'],
     ['match', 'Match summary'], ['batt', 'Batt summary'], ['bowl', 'Bowl summary'], ['topRun', 'Top run'], ['topWicket', 'Top wicket'],
+    ['fow', 'Fall of wickets'], ['overSum', 'Over summary'], ['result', 'Result card'], ['motm', 'Man of the match'],
     ['tourSix', 'Tournament six'], ['tourFour', 'Tournament four'], ['tourWkt', 'Tournament wickets'],
     ['innSix', 'Innings six'], ['innFour', 'Innings four'], ['innWkt', 'Innings wickets'],
     ['playerPos', 'Player position'], ['partnership', 'Partnership'], ['partnership2', 'Partnership 2'],
@@ -38,7 +39,7 @@
     ['toss', 'Toss'], ['tourName', 'Tour name'], ['winfire', 'Winfire'], ['weather', 'Weather'], ['pointTable', 'Point table'],
     ['custom', 'Custom text (if set)']
   ];
-  var SHEETSCR = ['team1', 'team2', 'squad', 'batt', 'bowl', 'match', 'topRun', 'topWicket', 'innSix', 'innFour', 'tourSix', 'tourFour', 'innWkt', 'tourWkt', 'playerPos'];
+  var SHEETSCR = ['team1', 'team2', 'squad', 'batt', 'bowl', 'match', 'topRun', 'topWicket', 'innSix', 'innFour', 'tourSix', 'tourFour', 'innWkt', 'tourWkt', 'playerPos', 'fow', 'result', 'motm'];
   var PRESETS = [
     ['Purple', '#33098a', '#0f0426', '#b8ff2e', '#ffc928'], ['Blue', '#0f4aa8', '#031026', '#f4c64f', '#4fd8ff'],
     ['Red', '#b3122b', '#2a0309', '#ffffff', '#ffb400'], ['Green', '#0b7a3b', '#04210f', '#b8ff2e', '#ffffff'],
@@ -114,7 +115,7 @@
   }
   function autoShow(k) {
     if (k === 'strip') show = 'needRun';
-    else if (k === 'phead' || k === 'pbody') show = 'toss';
+    else if (k === 'phead' || k === 'pbody') { if (show !== 'overSum') show = 'toss'; }
     else {
       var m = info(k);
       if (m && m[3] === 'Summary card') show = 'match';
