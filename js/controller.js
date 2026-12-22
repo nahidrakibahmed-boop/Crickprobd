@@ -18,6 +18,39 @@ const wagonOn = () => {
 };
 const blurKb = () => { const a = document.activeElement; if (a && a.blur && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur(); };
 
+/* ---------- vibration and small sounds (set in Customize) ---------- */
+const fbSet = () => {
+  try {
+    const o = JSON.parse(localStorage.getItem('crickbd_fb'));
+    return { vib: !o || o.vib !== 0, snd: !!(o && o.snd) };
+  } catch (e) { return { vib: true, snd: false }; }
+};
+let audioCtx = null;
+function beep(freq, ms, delay) {
+  setTimeout(() => {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = freq; g.gain.value = 0.09;
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(); o.stop(audioCtx.currentTime + ms / 1000);
+    } catch (e) {}
+  }, delay || 0);
+}
+function cbFeedback(kind) {
+  if (kind === 'tap') return;
+  const f = fbSet();
+  if (f.vib && navigator.vibrate) {
+    try { navigator.vibrate(kind === 'wicket' ? [260] : kind === 'six' ? [70, 50, 70] : [50]); } catch (e) {}
+  }
+  if (f.snd) {
+    if (kind === 'six') { beep(784, 110, 0); beep(1047, 180, 130); }
+    else if (kind === 'four') beep(740, 140, 0);
+    else if (kind === 'wicket') beep(220, 320, 0);
+  }
+}
+
 /* keyboard closes by itself: after Enter, and after tapping any button */
 document.addEventListener('keydown', (e) => {
   const t = e.target;
@@ -177,6 +210,7 @@ async function start() {
   L = m.live;
   L.ovr = L.ovr || {}; L.pr = L.pr || 0; L.pb = L.pb || 0; L.wag = L.wag || [];
   L.out = L.out || []; L.history = L.history || []; L.lastBowler = L.lastBowler || null;
+  L.fh = !!L.fh; L.lastOver = L.lastOver || null;
   render();
   bindEvents();
   busy = true;
@@ -199,9 +233,9 @@ function undo() {
   render();
 }
 
-/* ---------- how a batter got out ---------- */
-async function dismissal(bowlerName) {
-  const how = await choose('How was the batter out?', [
+/* ---------- how a batter got out (roOnly: free hit / no ball, only a run out is possible) ---------- */
+async function dismissal(bowlerName, roOnly) {
+  const how = roOnly ? 'runout' : await choose('How was the batter out?', [
     ['bowled', 'Bowled'], ['caught', 'Caught'], ['lbw', 'LBW'],
     ['runout', 'Run out'], ['stumped', 'Stumped'], ['other', 'Other']
   ]);
@@ -232,6 +266,7 @@ async function ball2(runs, extra, wicket) {
   await ensurePlayers();
   snap();
 
+  const wasFH = !!L.fh;
   const s = L.striker;
   const b = bw();
   let total = runs, legal = true, label = String(runs);
@@ -262,11 +297,14 @@ async function ball2(runs, extra, wicket) {
   L.pr += total;
   if (legal) { L.balls++; L.pb++; b.b++; }
 
+  const bnd = !extra || extra === 'nb';
+  cbFeedback(wicket ? 'wicket' : (bnd && runs === 6) ? 'six' : (bnd && runs === 4) ? 'four' : 'tap');
+
   if (wicket) {
     L.wkts++;
-    const dm = await dismissal(b.name);
+    const dm = await dismissal(b.name, extra === 'nb' || wasFH);
     const outP = dm.who === 'n' && L.non ? L.non : s;
-    L.out.push({ inn: L.inn, name: outP.name, r: outP.r, b: outP.b, f: outP.f, s: outP.s, how: dm.how, fielder: dm.fielder, by: b.name });
+    L.out.push({ inn: L.inn, name: outP.name, r: outP.r, b: outP.b, f: outP.f, s: outP.s, how: dm.how, fielder: dm.fielder, by: b.name, tr: L.runs, tb: L.balls });
     L.lastP = { a: outP.name, b: outP === s ? (L.non ? L.non.name : '') : s.name, runs: L.pr, balls: L.pb };
     L.pr = 0; L.pb = 0;
     label += label === '0' ? 'W' : '+W';
@@ -279,6 +317,10 @@ async function ball2(runs, extra, wicket) {
     [L.striker, L.non] = [L.non, L.striker];
   }
 
+  /* free hit: a no ball makes the next ball a free hit; a wide keeps it; any fair ball ends it */
+  if (extra === 'nb') L.fh = true;
+  else if (extra !== 'wd') L.fh = false;
+
   /* wagon wheel: straight after a four, six or any run, tap the field (only when Wagon is ON) */
   if (!wicket && runs > 0 && (!extra || extra === 'nb') && wagonOn()) {
     const wg = await wagonPick(runs);
@@ -289,6 +331,8 @@ async function ball2(runs, extra, wicket) {
 
   const overDone = legal && L.balls % 6 === 0;
   if (overDone) {
+    const oe = L.balls / 6 - 1;
+    L.lastOver = { no: oe + 1, balls: L.over.slice(), runs: L.ovr[oe] || 0, bowler: L.bowler };
     [L.striker, L.non] = [L.non, L.striker];
     L.over = [];
     L.lastBowler = L.bowler;
@@ -328,7 +372,7 @@ async function endInnings() {
     L = Object.assign({}, L, {
       inn: 2, bat: L.bowl, bowl: L.bat,
       runs: 0, wkts: 0, balls: 0, extras: 0, target,
-      ovr: {}, pr: 0, pb: 0, lastP: null, lastBowler: null,
+      ovr: {}, pr: 0, pb: 0, lastP: null, lastBowler: null, fh: false, lastOver: null,
       striker: null, non: null, bowler: null, bowlers: {}, over: []
     });
     save();
@@ -349,6 +393,7 @@ async function endInnings() {
       text = team(L.bowl).name + ' won by ' + r + ' run' + (r === 1 ? '' : 's');
     }
     L.done = true;
+    L.fh = false;
     m.winner = L.runs >= L.target ? team(L.bat).name : (L.runs === L.target - 1 ? 'tie' : team(L.bowl).name);
     m.result = text;
     save();
@@ -408,6 +453,7 @@ function render() {
   let sub = '';
   if (L.done) sub = m.result || '';
   else if (L.inn === 2) sub = 'Target ' + L.target + ' · Need ' + Math.max(L.target - L.runs, 0) + ' from ' + (m.overs * 6 - L.balls) + ' balls';
+  if (L.fh && !L.done) sub = 'FREE HIT' + (sub ? ' · ' + sub : '');
   $('sbSub').textContent = sub;
   $('sbSubW').hidden = !sub;
 
