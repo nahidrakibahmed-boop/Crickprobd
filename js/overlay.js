@@ -60,6 +60,17 @@ function battersNow(L) {
   return out.concat([L.striker, L.non].filter(Boolean));
 }
 
+/* ---------- auto cards: the overlay shows a card by itself for a few seconds ---------- */
+let auto = null;
+function autoShow(key, delay) {
+  const o = read('crickbd_overlay') || {};
+  if (!o.auto) return;
+  setTimeout(() => {
+    auto = { key: key, until: Date.now() + Math.max(3, Math.min(30, Number(o.autoSec) || 8)) * 1000 };
+    lastRaw = '';
+  }, delay || 0);
+}
+
 /* ---------- detect four / six / wicket / milestone ---------- */
 let prev = null;
 function detectEvents(m) {
@@ -84,8 +95,16 @@ function detectEvents(m) {
     }
     if (!done && db === 1 && dr === 6) { fx('s', 'Maximum', 'SIX', prev.sn || ''); done = true; }
     if (!done && db === 1 && dr === 4) { fx('f', 'Boundary', 'FOUR', prev.sn || ''); }
+
+    /* auto cards (wait until the full-screen effect is over) */
+    const dly = (dr >= 4 || dw > 0) ? 3400 : 1500;
+    if (L.done && !prev.done) autoShow('result', 3400);
+    else if (dw > 0) autoShow('fow', 3400);
+    else if (db === 1 && L.balls > 0 && L.balls % 6 === 0) autoShow('overSum', dly);
+  } else if (prev && prev.mid === m.id && prev.inn !== L.inn) {
+    autoShow('match', 2500);
   }
-  prev = { mid: m.id, inn: L.inn, runs: L.runs, wkts: L.wkts, balls: L.balls, sn: L.striker ? L.striker.name : '', bats };
+  prev = { mid: m.id, inn: L.inn, runs: L.runs, wkts: L.wkts, balls: L.balls, done: !!L.done, sn: L.striker ? L.striker.name : '', bats };
 }
 
 function nameHtml(n) {
@@ -208,15 +227,18 @@ function tick(force) {
   if (!window.CBS) return;
   const loc = LOCAL ? ['crickbd_studio_th', 'crickbd_studio_show', 'crickbd_studio_sel'].map((k) => localStorage.getItem(k)).join('~') : '';
   const ph = Math.floor(Date.now() / (lastSec * 1000)) % 2;
-  const raw = ['crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament', 'crickbd_studio'].map((k) => localStorage.getItem(k)).join('|') + loc + '#' + ph;
+  const aTag = (!LOCAL && auto && Date.now() < auto.until) ? auto.key : '';
+  const raw = ['crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament', 'crickbd_studio'].map((k) => localStorage.getItem(k)).join('|') + loc + '#' + ph + '~' + aTag;
   if (raw === lastRaw && !force) return;
   lastRaw = raw;
+  if (auto && Date.now() >= auto.until) auto = null;
 
   let m = read('crickbd_current_match');
   if ((!m || !m.live) && LOCAL) m = CBS.demo();
   const ov = read('crickbd_overlay') || {};
   const t = read('crickbd_current_tournament');
   if (!m || !m.live) return;
+  const L = m.live;
 
   /* theme: link ?theme= wins; only the Studio's own preview follows the Studio tab; live follows the controller */
   const forced = params.get('theme');
@@ -241,8 +263,9 @@ function tick(force) {
   let scr;
   if (STUDIO_PV) scr = localStorage.getItem('crickbd_studio_show') || ov.screen;
   else if (LOCAL) scr = 'none';            /* home page preview: score card only */
-  else scr = ov.screen;
-  const r = scr && scr !== 'none' ? build(scr, m, ov, t) : null;
+  else scr = aTag || ov.screen;            /* an auto card wins for a few seconds */
+  let r = scr && scr !== 'none' ? build(scr, m, ov, t) : null;
+  if (!r && !LOCAL && L.fh && !L.done && !ov.hideInfo) r = ['strip', 'FREE HIT'];
 
   if (r && r[0] === 'strip') {
     if (r[1] !== lastStrip) { strip.textContent = r[1]; lastStrip = r[1]; }
