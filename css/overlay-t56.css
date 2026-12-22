@@ -14,7 +14,9 @@
 /* extra parts exist in every theme but are hidden unless a theme uses them */
 #cb [data-e="runS"],#cb [data-e="runO"],#cb [data-e="batX"],#cb [data-e="bwtX"]{display:none}
 #cb.th5,#cb.th6{--hlc:transparent}
-#cb.th5 .g.st .nm::after,#cb.th6 .g.st .nm::after{content:""}
+
+/* player names are never cut with "...": the script shrinks the letters to fit (all themes) */
+#cb [data-e="b1n"],#cb [data-e="b2n"],#cb [data-e="bwn"]{display:block;min-width:0;flex-shrink:1;white-space:nowrap;text-overflow:clip!important}
 
 /* ================= THEME 5 · SA20 style ================= */
 #cb.th5{left:0;right:0;bottom:45px;filter:none}
@@ -46,7 +48,7 @@
 /* batters */
 #cb.th5 .g-b1,#cb.th5 .g-b2{flex:1;height:50%;padding:0 5% 0 4%;gap:0}
 #cb.th5 .g-b1 .cbs,#cb.th5 .g-b2 .cbs{background:transparent}
-#cb.th5 .g-b1 .nm,#cb.th5 .g-b2 .nm{padding-left:34px;font:700 36px/1 'Rubik',sans-serif;letter-spacing:3px;color:#fff;text-shadow:none}
+#cb.th5 .g-b1 .nm,#cb.th5 .g-b2 .nm{flex:1 1 0;padding-left:34px;font:700 36px/1 'Rubik',sans-serif;letter-spacing:3px;color:#fff;text-shadow:none}
 #cb.th5 [data-e="b1r"],#cb.th5 [data-e="b2r"]{font:700 44px/1 'Rubik',sans-serif;color:#fff;min-width:56px;text-align:right;text-shadow:none}
 #cb.th5 [data-e="b1b"],#cb.th5 [data-e="b2b"]{font:600 24px/1 'Rubik',sans-serif;color:#fff;min-width:34px;text-align:right;opacity:.95;text-shadow:none;margin-left:10px}
 #cb.th5 .g.st .nm::before{content:"❯";position:absolute;left:2px;top:50%;transform:translateY(-50%);font-size:20px;color:#27d5f5}
@@ -63,7 +65,7 @@
 /* bowler */
 #cb.th5 .g-bw .cbs{background:linear-gradient(180deg,#121a70,#090e46)}
 #cb.th5 .g-bw .rw{display:contents}
-#cb.th5 [data-e="bwn"]{position:absolute;left:5%;top:14px;max-width:90%;font:700 38px/1 'Rubik',sans-serif;letter-spacing:3px;color:#fff;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
+#cb.th5 [data-e="bwn"]{position:absolute;left:5%;top:14px;max-width:90%;font:700 38px/1 'Rubik',sans-serif;letter-spacing:3px;color:#fff;overflow:hidden;text-shadow:none}
 #cb.th5 [data-e="bwf"]{position:absolute;right:4%;bottom:12px;font:700 46px/1 'Rubik',sans-serif;color:#fff;text-shadow:none}
 #cb.th5 [data-e="bwf"] small{font:600 22px 'Rubik',sans-serif;color:#27d5f5;opacity:1;margin-left:8px}
 #cb.th5 [data-e="bwb"]{position:absolute;left:5%;bottom:14px;min-height:0;gap:5px}
@@ -84,47 +86,47 @@
 #cb.th6 [data-e="batL"],#cb.th6 [data-e="bwtL"],#cb.th6 [data-e="ovrL"]{display:none}
 
 /* team (left) */
-#cb.th6 .g-bat{order:1;width:11.4%;flex-direction:row}
+#cb.th6 .g-bat{order:1;width:10%;flex-direction:row}
 #cb.th6 .g-bat .cbs,#cb.th6 .g-ovr .cbs{background:var(--tex),linear-gradient(#0a0a0a,#0a0a0a);background-size:360px 100%,100% 100%;background-repeat:repeat-x,no-repeat}
-#cb.th6 [data-e="batT"],#cb.th6 [data-e="bwtT"]{font:700 56px/1 'Rubik',sans-serif;color:#fff;letter-spacing:1px}
+#cb.th6 [data-e="batT"],#cb.th6 [data-e="bwtT"]{font:700 52px/1 'Rubik',sans-serif;color:#fff;letter-spacing:1px}
 
 /* gold score box (top half only) + toss line under it */
-#cb.th6 .g-run{order:2;min-width:200px;padding:0 18px 50px;flex-direction:row;background:var(--tex),linear-gradient(#0a0a0a,#0a0a0a);background-size:360px 100%,100% 100%;background-repeat:repeat-x,no-repeat}
+#cb.th6 .g-run{order:2;width:190px;box-sizing:border-box;padding:0 14px 50px;flex-direction:row;background:var(--tex),linear-gradient(#0a0a0a,#0a0a0a);background-size:360px 100%,100% 100%;background-repeat:repeat-x,no-repeat}
 #cb.th6 .g-run .cbs{bottom:50px;background:linear-gradient(180deg,#e4b600,#c99b00)}
-#cb.th6 [data-e="runT"]{font:italic 700 52px/1 'Rubik',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#cb.th6 [data-e="runT"]{font:italic 700 50px/1 'Rubik',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 #cb.th6 [data-e="runT"] i{color:#fff;opacity:.9}
-#cb.th6 [data-e="runS"]{display:inline-block;position:absolute;left:16px;bottom:9px;z-index:2;font:700 17px/1 'Rubik',sans-serif;color:#fff;letter-spacing:1px;text-shadow:none}
+#cb.th6 [data-e="runS"]{display:inline-block;position:absolute;left:14px;bottom:9px;z-index:2;font:700 16px/1 'Rubik',sans-serif;color:#fff;letter-spacing:1px;text-shadow:none;white-space:nowrap}
 #cb.th6.noinfo [data-e="runS"]{display:none}
 #cb.th6 [data-e="pp"]:not(:empty){display:block;position:absolute;right:8px;top:8px;width:20px;height:20px;padding:0;text-align:center;background:#fff;color:#b88c00;font:700 14px/20px 'Rubik',sans-serif;border-radius:2px;text-shadow:none}
 
 /* overs */
-#cb.th6 .g-ovr{order:3;min-width:150px;padding:0 14px;flex-direction:row}
-#cb.th6 [data-e="ovrT"]{font:italic 700 44px/1 'Rubik',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5)}
+#cb.th6 .g-ovr{order:3;width:165px;box-sizing:border-box;padding:0 8px;flex-direction:row}
+#cb.th6 [data-e="ovrT"]{font:italic 700 38px/1 'Rubik',sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.5);white-space:nowrap}
 #cb.th6 [data-e="ovrT"] small{font-size:1em;opacity:1;font-weight:700}
 
-/* batters: black to gold */
-#cb.th6 .bbat{order:4;flex:1;min-width:0;background:var(--tex),linear-gradient(90deg,#0a0a0a 0%,#201900 22%,#6e5400 58%,#c99b00 100%);background-size:360px 100%,100% 100%;background-repeat:repeat-x,no-repeat}
-#cb.th6 .g-b1,#cb.th6 .g-b2{flex:1;padding:0 4% 0 2%;gap:0}
+/* batters: black to gold (wide, so full names fit) */
+#cb.th6 .bbat{order:4;flex:1 1 0;min-width:0;background:var(--tex),linear-gradient(90deg,#0a0a0a 0%,#201900 22%,#6e5400 58%,#c99b00 100%);background-size:360px 100%,100% 100%;background-repeat:repeat-x,no-repeat}
+#cb.th6 .g-b1,#cb.th6 .g-b2{flex:1;min-width:0;padding:0 3% 0 2%;gap:0}
 #cb.th6 .g-b1 .cbs,#cb.th6 .g-b2 .cbs{background:transparent}
-#cb.th6 .g-b1 .nm,#cb.th6 .g-b2 .nm{padding-left:28px;font:700 25px/1 'Rubik',sans-serif;letter-spacing:1px;color:#fff}
-#cb.th6 [data-e="b1r"],#cb.th6 [data-e="b2r"]{font:700 27px/1 'Rubik',sans-serif;color:#fff;text-align:right}
-#cb.th6 [data-e="b1b"],#cb.th6 [data-e="b2b"]{display:inline-block;font:600 25px/1 'Rubik',sans-serif;color:#fff;opacity:1}
+#cb.th6 .g-b1 .nm,#cb.th6 .g-b2 .nm{flex:1 1 0;min-width:0;padding-left:28px;font:700 25px/1 'Rubik',sans-serif;letter-spacing:1px;color:#fff}
+#cb.th6 [data-e="b1r"],#cb.th6 [data-e="b2r"]{flex:none;min-width:48px;font:700 27px/1 'Rubik',sans-serif;color:#fff;text-align:right}
+#cb.th6 [data-e="b1b"],#cb.th6 [data-e="b2b"]{display:inline-block;flex:none;min-width:58px;font:600 25px/1 'Rubik',sans-serif;color:#fff;opacity:1;text-align:right}
 #cb.th6 .g.st .nm::before{content:"✓";position:absolute;left:2px;top:50%;transform:translateY(-50%);font-size:20px;color:#fff}
 
-/* target (gold) */
-#cb.th6 .g-crr{order:5;min-width:140px;flex-direction:column}
+/* target / CRR (gold), pushed to the right of the batters */
+#cb.th6 .g-crr{order:5;width:125px;flex-direction:column}
 #cb.th6 .g-crr .cbs{background:linear-gradient(180deg,#e6b800,#cc9d00)}
-#cb.th6 [data-e="crrL"]{font:italic 600 24px/1 'Rubik',sans-serif;color:#3d3000;text-shadow:none;letter-spacing:1px}
-#cb.th6 [data-e="crrT"]{font:italic 700 40px/1 'Rubik',sans-serif;color:#1a1400;text-shadow:none}
+#cb.th6 [data-e="crrL"]{font:italic 600 22px/1 'Rubik',sans-serif;color:#3d3000;text-shadow:none;letter-spacing:1px}
+#cb.th6 [data-e="crrT"]{font:italic 700 38px/1 'Rubik',sans-serif;color:#1a1400;text-shadow:none}
 
 /* bowler + team (blue) */
-#cb.th6 .g-bw{order:6;width:33%;padding:0 2.5%;justify-content:center;gap:8px}
+#cb.th6 .g-bw{order:6;width:25%;padding:0 2%;justify-content:center;gap:8px}
 #cb.th6 .g-bw .cbs{background:linear-gradient(90deg,#050a3c,#0a1a8a 55%,#1744d4)}
 #cb.th6 [data-e="bwn"]{font:700 25px/1 'Rubik',sans-serif;letter-spacing:1px;color:#fff}
 #cb.th6 [data-e="bwn"]::before{content:"";display:inline-block;width:15px;height:15px;margin-right:10px;vertical-align:-1px;border:3px solid #fff;border-radius:50%;box-sizing:content-box;background:linear-gradient(135deg,transparent 42%,#fff 43%,#fff 57%,transparent 58%)}
-#cb.th6 [data-e="bwf"]{font:600 25px/1 'Rubik',sans-serif;color:#fff}
+#cb.th6 [data-e="bwf"]{font:600 25px/1 'Rubik',sans-serif;color:#fff;white-space:nowrap}
 #cb.th6 [data-e="bwf"] small{font-size:1em;opacity:1;font-weight:600}
-#cb.th6 .g-bwt{order:7;flex:1;min-width:150px;flex-direction:row}
+#cb.th6 .g-bwt{order:7;width:140px;flex-direction:row}
 #cb.th6 .g-bwt .cbs{background:linear-gradient(90deg,#1744d4,#2058f0)}
 #cb.th6 .d{width:34px;height:34px;border:2px solid rgba(0,0,0,.25);font-size:18px}
 #cb.th6 .d.f,#cb.th6 .d.s{background:#e8b800;color:#1a1400}
