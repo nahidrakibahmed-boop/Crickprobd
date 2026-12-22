@@ -1,0 +1,8 @@
+/* Over summary: the balls of the over as round badges */
+.obs{display:flex;justify-content:center;flex-wrap:wrap;gap:22px;margin:10px 0 26px}
+.ob{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 48px/1 'Rubik',sans-serif;color:#fff;text-transform:uppercase;background:rgba(255,255,255,.12);border:5px solid rgba(255,255,255,.45);animation:obin .55s cubic-bezier(.2,.9,.3,1.3) backwards;animation-delay:calc(var(--i,0)*90ms + .25s)}
+.ob.f{background:var(--acc2);border-color:var(--acc2);color:var(--ink2)}
+.ob.s{background:var(--acc);border-color:var(--acc);color:var(--ink)}
+.ob.w{background:var(--hot);border-color:#fff;color:#fff}
+.ob.x{background:#ff8a00;border-color:#ff8a00;color:#1a0d00;font-size:34px}
+@keyframes obin{from{transform:scale(.2);opacity:0}}
