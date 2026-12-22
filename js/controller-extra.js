@@ -24,7 +24,7 @@ function initExtra() {
   try { ov = JSON.parse(localStorage.getItem(OV_KEY)); } catch (e) {}
   ov = Object.assign(
     { screen: 'none', hide: false, hideInfo: false, theme: 1, speed: false, speedVal: '',
-      wagon: false, custom: '', player: '', name: '', weather: '', t: 0 },
+      wagon: false, custom: '', player: '', name: '', weather: '', auto: false, autoSec: 8, t: 0 },
     ov || {}
   );
 
@@ -64,6 +64,7 @@ function initExtra() {
   /* ----- Broadcast graphics engine ----- */
   const items = [
     ['info', 'Info Line'],
+    ['fow', 'Fall of Wickets'], ['overSum', 'Over Summary'], ['result', 'Result Card'],
     ['lastWicket', 'Last Wicket'], ['needRun', 'Need Run'], ['partnership', 'Partnership'],
     ['partnership2', 'Partnership 2'], ['strike', 'Strike Batter'], ['playerPos', 'Player Position'],
     ['thisStage', 'This Stage'], ['line', 'Line'], ['bar', 'Bar'], ['wagon', 'Wagon'],
@@ -111,7 +112,7 @@ function initExtra() {
     show('custom', { custom: t });
   });
 
-  /* ----- Customize: theme + safe area (colours and design live in Overlay Studio) ----- */
+  /* ----- Customize: theme, safe area, auto cards, vibration (colours and design live in Overlay Studio) ----- */
   function customize() {
     const old = document.getElementById('cuModal');
     if (old) old.remove();
@@ -120,6 +121,7 @@ function initExtra() {
     w.style.cssText = 'position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:flex-end;justify-content:center';
     const lab = 'display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;margin-top:12px';
     const sel = 'font:inherit;padding:12px;border-radius:10px;border:1.5px solid #9aa8d8';
+    const chk = 'display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:600;font-size:14px';
     w.innerHTML =
       '<div style="background:#fff;color:#0a1a4a;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;max-height:90vh;overflow:auto;font-family:Rubik,sans-serif">' +
       '<div style="font-size:20px;font-weight:700;margin-bottom:4px">Customize Overlay</div>' +
@@ -128,6 +130,10 @@ function initExtra() {
       '<label style="' + lab + '">Safe area (fixes cut-off in PRISM)<select id="cuSafe" style="' + sel + '">' +
       '<option value="100">100% · OBS / full screen</option><option value="90">90%</option><option value="85">85% · most phones</option><option value="80">80% · very wide phones</option></select></label>' +
       '<div style="font-size:12px;opacity:.7;margin-top:4px">After changing the safe area, copy the overlay link again.</div>' +
+      '<label style="' + lab + '">Auto graphics (wicket, over end, innings end, result)<select id="cuAuto" style="' + sel + '"><option value="0">Off</option><option value="1">On</option></select></label>' +
+      '<label style="' + lab + '">Auto card stays for<select id="cuAutoSec" style="' + sel + '"><option value="6">6 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select></label>' +
+      '<label style="' + chk + '"><input type="checkbox" id="cuVib" style="width:20px;height:20px"> Vibration on four, six and wicket</label>' +
+      '<label style="' + chk + '"><input type="checkbox" id="cuSnd" style="width:20px;height:20px"> Small sound on four, six and wicket</label>' +
       '<a id="cuStudio" href="studio.html" style="display:block;margin-top:16px;padding:14px;border-radius:12px;background:linear-gradient(135deg,#6b4cff,#a24dff);color:#fff;text-align:center;font-weight:700;text-decoration:none">🎨 Open Overlay Studio (colours, shapes, text)</a>' +
       '<button id="cuDone" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:#0fa958;color:#fff;font:inherit;font-weight:700">Done</button></div>';
     document.body.appendChild(w);
@@ -135,13 +141,27 @@ function initExtra() {
     const g = (id) => document.getElementById(id);
     g('cuTheme').value = String(ov.theme || 1);
     g('cuSafe').value = String(storedSafe());
+    g('cuAuto').value = ov.auto ? '1' : '0';
+    g('cuAutoSec').value = String(ov.autoSec || 8);
     g('cuStudio').href = 'studio.html?theme=' + (ov.theme || 1);
+    let fb = {};
+    try { fb = JSON.parse(localStorage.getItem('crickbd_fb')) || {}; } catch (e) {}
+    g('cuVib').checked = fb.vib !== 0;
+    g('cuSnd').checked = !!fb.snd;
+    const saveFb = () => {
+      try { localStorage.setItem('crickbd_fb', JSON.stringify({ vib: g('cuVib').checked ? 1 : 0, snd: g('cuSnd').checked ? 1 : 0 })); } catch (er) {}
+    };
+
     g('cuTheme').addEventListener('change', (e) => {
       ov.theme = Number(e.target.value);
       g('cuStudio').href = 'studio.html?theme=' + ov.theme;
       pushOv();
     });
     g('cuSafe').addEventListener('change', (e) => { try { localStorage.setItem('crickbd_safe', e.target.value); } catch (er) {} });
+    g('cuAuto').addEventListener('change', (e) => { ov.auto = e.target.value === '1'; pushOv(); });
+    g('cuAutoSec').addEventListener('change', (e) => { ov.autoSec = Number(e.target.value); pushOv(); });
+    g('cuVib').addEventListener('change', () => { saveFb(); if (g('cuVib').checked && navigator.vibrate) navigator.vibrate(60); });
+    g('cuSnd').addEventListener('change', () => { saveFb(); if (g('cuSnd').checked && window.cbFeedback) window.cbFeedback('four'); });
     g('cuDone').addEventListener('click', () => w.remove());
   }
   $('bCustomize').addEventListener('click', customize);
