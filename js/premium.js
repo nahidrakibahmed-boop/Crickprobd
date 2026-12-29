@@ -57,11 +57,11 @@ button:active{transform:scale(.96);filter:brightness(1.15)}
           file.onchange = () => {
             const img = new Image();
             img.onload = () => {
-              const cv = el('canvas'); cv.width = cv.height = 128;
+              const cv = el('canvas'); cv.width = cv.height = 320;
               const s = Math.min(img.width, img.height);
-              cv.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
+              cv.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 320, 320);
               URL.revokeObjectURL(img.src);
-              photos[name] = cv.toDataURL('image/jpeg', 0.8);
+              photos[name] = cv.toDataURL('image/webp', 0.85);
               try { set('crickbd_photos', photos); } catch (e) { alert('Phone storage is full.'); }
               draw();
             };
