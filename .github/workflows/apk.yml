@@ -41,7 +41,7 @@ jobs:
                   applicationId 'com.alphasports.crickbd'
                   minSdk 24
                   targetSdk 34
-                  versionCode 2
+                  versionCode 3
                   versionName '1.0'
               }
           }
@@ -137,7 +137,7 @@ jobs:
                       if (Build.VERSION.SDK_INT >= 29) {
                           ContentValues v = new ContentValues();
                           v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
-                          v.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                          v.put(MediaStore.Downloads.MIME_TYPE, safe.endsWith(".csv") ? "text/csv" : "application/json");
                           Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                           out = getContentResolver().openOutputStream(u);
                       } else {
