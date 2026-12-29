@@ -1,0 +1,180 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/apk.yml']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: https://nahidrakibahmed-boop.github.io/Crickprobd/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Create Android project
+        run: |
+          P=android
+          J=$P/app/src/main/java/com/alphasports/crickbd
+          mkdir -p $J $P/app/src/main/res/drawable
+          cp icon-192.png $P/app/src/main/res/drawable/icon.png
+
+          cat > $P/settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+
+          cat > $P/app/build.gradle <<'EOF'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+              namespace 'com.alphasports.crickbd'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.alphasports.crickbd'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
+          cat > $P/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application android:label="Alpha Sports" android:icon="@drawable/icon"
+                  android:theme="@android:style/Theme.Material.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true"
+                      android:screenOrientation="portrait"
+                      android:configChanges="orientation|screenSize|keyboardHidden">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > $J/MainActivity.java <<'EOF'
+          package com.alphasports.crickbd;
+
+          import android.app.Activity;
+          import android.content.*;
+          import android.net.Uri;
+          import android.os.*;
+          import android.provider.MediaStore;
+          import android.webkit.*;
+          import android.widget.Toast;
+          import java.io.*;
+
+          public class MainActivity extends Activity {
+              private static final String HOME = "__SITE_URL__";
+              private WebView web;
+              private ValueCallback<Uri[]> picker;
+
+              // Saves backup/style files, which a WebView cannot download by itself
+              private static final String HOOK =
+                  "(function(){if(window.__dl)return;window.__dl=1;var c=HTMLAnchorElement.prototype.click;" +
+                  "HTMLAnchorElement.prototype.click=function(){var a=this;if(a.download&&a.href.indexOf('blob:')===0){" +
+                  "var n=a.download;fetch(a.href).then(function(r){return r.text()}).then(function(t){App.save(n,t)});return;}" +
+                  "c.call(a);};})();";
+
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  web = new WebView(this);
+                  setContentView(web);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  web.addJavascriptInterface(this, "App");
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                          if (r.getUrl().toString().startsWith(HOME)) return false;
+                          try { startActivity(new Intent(Intent.ACTION_VIEW, r.getUrl())); }
+                          catch (Exception e) { toast("Cannot open link"); }
+                          return true;
+                      }
+                      @Override
+                      public void onPageFinished(WebView v, String url) {
+                          v.evaluateJavascript(HOOK, null);
+                      }
+                  });
+                  web.setWebChromeClient(new WebChromeClient() {
+                      @Override
+                      public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                          if (picker != null) picker.onReceiveValue(null);
+                          picker = cb;
+                          Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+                          i.addCategory(Intent.CATEGORY_OPENABLE);
+                          i.setType("*/*");
+                          try { startActivityForResult(i, 1); }
+                          catch (Exception e) { picker = null; return false; }
+                          return true;
+                      }
+                  });
+                  if (state == null || web.restoreState(state) == null) web.loadUrl(HOME);
+              }
+
+              @JavascriptInterface
+              public void save(String name, String text) {
+                  String safe = name.replaceAll("[^A-Za-z0-9._-]", "_");
+                  try {
+                      OutputStream out;
+                      if (Build.VERSION.SDK_INT >= 29) {
+                          ContentValues v = new ContentValues();
+                          v.put(MediaStore.Downloads.DISPLAY_NAME, safe);
+                          v.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                          Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                          out = getContentResolver().openOutputStream(u);
+                      } else {
+                          out = new FileOutputStream(new File(getExternalFilesDir(null), safe));
+                      }
+                      out.write(text.getBytes("UTF-8"));
+                      out.close();
+                      toast("Saved: " + safe);
+                  } catch (Exception e) { toast("Save failed"); }
+              }
+
+              private void toast(final String m) {
+                  runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show());
+              }
+
+              @Override
+              protected void onActivityResult(int req, int res, Intent data) {
+                  if (req != 1 || picker == null) return;
+                  picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(res, data));
+                  picker = null;
+              }
+
+              @Override
+              protected void onSaveInstanceState(Bundle out) {
+                  super.onSaveInstanceState(out);
+                  web.saveState(out);
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+              }
+          }
+          EOF
+          sed -i "s|__SITE_URL__|$SITE_URL|" $J/MainActivity.java
+
+      - name: Build
+        run: gradle -p android assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AlphaSports-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
