@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Score</title>
+<style>body{margin:0;padding:20px;background:#060d26;color:#fff;font-family:system-ui,sans-serif;text-align:center}#sc{font-size:52px;font-weight:700;color:#19e68c}canvas{width:100%;max-width:700px}</style>
+</head>
+<body>
+<h2 id="tm">Live Score</h2>
+<div id="sc">-</div>
+<p id="info">Connecting…</p>
+<canvas id="cv" hidden></canvas>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/extras.js"></script>
+<script>
+var room = (new URLSearchParams(location.search).get('room') || '').replace(/[^a-z0-9]/g, '');
+var el = function (i) { return document.getElementById(i); };
+firebase.initializeApp(window.CRICKBD_FIREBASE);
+if (!room) el('info').textContent = 'Wrong link';
+else firebase.database().ref('rooms/' + room + '/crickbd_current_match').on('value', function (s) {
+  var m = s.val() && JSON.parse(s.val()), L = m && m.live;
+  if (!L) { el('info').textContent = 'Match has not started'; return; }
+  el('tm').textContent = m.team1.name + ' vs ' + m.team2.name;
+  el('sc').textContent = L.runs + '-' + L.wkts;
+  el('info').textContent = (L.bat === 1 ? m.team1 : m.team2).name + ' · ' + Math.floor(L.balls / 6) + '.' + (L.balls % 6) + ' / ' + m.overs + ' ov' +
+    (L.done ? ' · ' + m.result : L.inn === 2 ? ' · Target ' + L.target : '');
+  el('cv').hidden = false;
+  cbGraph(el('cv'), m);
+}, function () { el('info').textContent = 'Cannot read score'; });
+</script>
+</body>
+</html>
