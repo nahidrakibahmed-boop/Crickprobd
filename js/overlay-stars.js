@@ -41,7 +41,7 @@
     '</svg>');
   const photo = (name, role, side) => {
     const p = get('crickbd_photos', {})[name];
-    return '<div class="fan ' + side + '"><i data-e="pc_fan1"></i><i data-e="pc_fan2"></i><i data-e="pc_fan3"></i></div><img data-e="pc_ph" class="ph ' + side + '" alt="" src="' + esc(p || shadow(role)) + '">';
+    return '<div class="fan ' + side + '"><i data-e="pc_fan1"></i><i data-e="pc_fan2"></i><i data-e="pc_fan3"></i></div><img data-e="pc_ph" class="ph ' + side + '" alt="" src="' + esc(p || get('crickbd_shapes', {})[role] || shadow(role)) + '">';
   };
   const card = (title, rows, left, right, name, sub, name2, sub2) =>
     ['panel', '', '<div class="sc' + (right ? ' duo' : '') + '">' + left + (right || '') + '<div class="tt" data-e="pc_title">' + esc(title) + '</div><div class="box" data-e="pc_box">' +
