@@ -1,5 +1,5 @@
 /* Offline support: newest code when online, saved copy when offline */
-const CACHE = 'crickbd-v13';
+const CACHE = 'crickbd-v14';
 const FILES = [
   './',
   './manifest.json',
@@ -12,6 +12,7 @@ const FILES = [
   './js/overlay-stars.js',
   './js/stars-ui.js',
   './js/stars-defs.js',
+  './js/match-photos.js',
   './css/controller-pro.css',
   './apple-touch-icon.png',
   './controller.html',
