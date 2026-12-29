@@ -41,7 +41,7 @@ jobs:
                   applicationId 'com.alphasports.crickbd'
                   minSdk 24
                   targetSdk 34
-                  versionCode 3
+                  versionCode 4
                   versionName '1.0'
               }
           }
@@ -171,6 +171,21 @@ jobs:
                       i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                       startActivity(Intent.createChooser(i, "Share scorecard"));
                   } catch (Exception e) { toast("Share failed"); }
+              }
+
+              @JavascriptInterface
+              public void savePdf(String base64) {
+                  if (Build.VERSION.SDK_INT < 29) { toast("PDF needs Android 10 or newer"); return; }
+                  try {
+                      ContentValues v = new ContentValues();
+                      v.put(MediaStore.Downloads.DISPLAY_NAME, "scorecard-" + System.currentTimeMillis() + ".pdf");
+                      v.put(MediaStore.Downloads.MIME_TYPE, "application/pdf");
+                      Uri u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                      OutputStream out = getContentResolver().openOutputStream(u);
+                      out.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
+                      out.close();
+                      toast("PDF saved in Downloads");
+                  } catch (Exception e) { toast("PDF failed"); }
               }
 
               private void toast(final String m) {
