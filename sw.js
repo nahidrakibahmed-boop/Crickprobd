@@ -1,5 +1,5 @@
 /* Offline support: newest code when online, saved copy when offline */
-const CACHE = 'crickbd-v7';
+const CACHE = 'crickbd-v8';
 const FILES = [
   './',
   './manifest.json',
@@ -7,6 +7,7 @@ const FILES = [
   './js/extras.js',
   './js/more.js',
   './js/update.js',
+  './js/premium.js',
   './apple-touch-icon.png',
   './controller.html',
   './css/controller-fit.css',
