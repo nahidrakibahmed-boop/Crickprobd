@@ -12,22 +12,25 @@
   const link = el('link'); link.rel = 'stylesheet';
   link.href = 'https://fonts.googleapis.com/css2?family=' + look.f.replace(/ /g, '+') + ':wght@400;600;700&display=swap';
   const css = el('style');
-  css.textContent = `:root{--g2:${c1}}
+  const scoring = !!document.querySelector('main.bd');
+  const general = `:root{--g2:${c1}}
 body,button,input,select{font-family:'${look.f}',system-ui,sans-serif!important}
-body{background:radial-gradient(800px 420px at 100% 0,${c2}33,transparent 70%),radial-gradient(700px 500px at 0 40%,#3a1fb844,transparent 70%),#060d26!important;background-attachment:fixed!important;color:#eef2ff}
+body{background:radial-gradient(800px 420px at 100% 0,${c2}33,transparent 70%),radial-gradient(700px 500px at 0 40%,#3a1fb844,transparent 70%),#060d26!important;color:#eef2ff}
 .card,.lv,.th{background:linear-gradient(160deg,#ffffff14,#ffffff06)!important;border:1px solid #ffffff1f!important;border-radius:22px!important;box-shadow:0 14px 34px #0006,inset 0 1px 0 #ffffff1a}
 button{transition:transform .12s,filter .12s;box-shadow:0 4px 14px #0004}
 button:active{transform:scale(.96);filter:brightness(1.15)}
 .hero{box-shadow:0 20px 50px ${c2}44}
-.pm{margin:16px;padding:16px;display:grid;gap:10px;color:#fff}
+`;
+  css.textContent = (scoring ? '' : general) + `.pm{margin:16px;padding:16px;display:grid;gap:10px;color:#fff}
 .pm button,.pm select,.sheet button{padding:13px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff12;color:#fff;font-size:15px;font-weight:600}
 .pm select option{color:#000}
 .pm .main,.sheet .main{background:linear-gradient(135deg,${c1},${c2});color:#04130c;border:0}
 .sheet{position:fixed;inset:0;z-index:999;overflow:auto;background:#060d26f7;padding:18px;color:#fff}
-.pl{display:flex;align-items:center;gap:10px;padding:10px;margin-top:8px;border-radius:16px;background:#ffffff0f}
-.pl img,.pl .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:${c2};display:flex;align-items:center;justify-content:center;font-weight:700}
-.pl b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}`;
-  document.head.append(link, css);
+.sqr{display:flex;align-items:center;gap:10px;padding:10px;margin-top:8px;border-radius:16px;background:#ffffff0f}
+.sqr img,.sqr .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:${c2};display:flex;align-items:center;justify-content:center;font-weight:700}
+.sqr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}`;
+  if (!scoring) document.head.append(link);
+  document.head.append(css);
 
   const box = el('section', 'card pm');
   const button = (text, fn, cls) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; box.appendChild(b); };
@@ -47,7 +50,7 @@ button:active{transform:scale(.96);filter:brightness(1.15)}
       [m.team1, m.team2].forEach((t) => {
         sheet.appendChild(el('h3', '', t.name));
         (t.players || []).forEach((name, i) => {
-          const row = el('div', 'pl');
+          const row = el('div', 'sqr');
           const pic = el(photos[name] ? 'img' : 'span', 'av', photos[name] ? '' : name.charAt(0));
           if (photos[name]) pic.src = photos[name];
           const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
