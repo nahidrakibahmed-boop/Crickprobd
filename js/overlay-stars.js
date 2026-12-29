@@ -9,10 +9,11 @@
 .sc{position:relative;height:640px;font-family:'Barlow Condensed',sans-serif;color:#fff;text-transform:uppercase}
 .sc .fan{position:absolute;bottom:110px;width:440px;height:470px}
 .sc .fan i{position:absolute;inset:0;clip-path:polygon(0 8%,100% 0,78% 100%,22% 100%)}
-.sc .fan i:nth-child(1){background:var(--c1);transform:rotate(-14deg)}
-.sc .fan i:nth-child(2){background:var(--acc2);transform:rotate(9deg) scale(.94)}
-.sc .fan i:nth-child(3){background:linear-gradient(160deg,var(--acc),var(--c2));transform:scale(.86)}
+.sc .fan i:nth-child(1){background:var(--c1);rotate:-14deg}
+.sc .fan i:nth-child(2){background:var(--acc2);rotate:9deg;scale:.94}
+.sc .fan i:nth-child(3){background:linear-gradient(160deg,var(--acc),var(--c2));scale:.86}
 .sc .ph{position:absolute;bottom:118px;width:400px;height:480px;object-fit:cover;object-position:top;z-index:2;filter:drop-shadow(0 10px 18px #0008);animation:scUp .6s both}
+.sc.duo .ph{width:330px;height:420px}.sc.duo .fan{width:370px}
 .sc .l{left:40px}.sc .r{right:40px}
 .sc .tt{position:absolute;left:490px;top:40px;font-size:72px;font-weight:700;letter-spacing:3px;text-shadow:0 4px 0 #0007}
 .sc .box{position:absolute;left:430px;right:20px;bottom:118px;padding:14px 40px 14px 80px;border:4px solid #fff;border-radius:26px 26px 0 0;background:linear-gradient(120deg,var(--c2),var(--c1));animation:scIn .5s both}
@@ -40,13 +41,13 @@
     '</svg>');
   const photo = (name, role, side) => {
     const p = get('crickbd_photos', {})[name];
-    return '<div class="fan ' + side + '"><i></i><i></i><i></i></div><img class="ph ' + side + '" alt="" src="' + esc(p || shadow(role)) + '">';
+    return '<div class="fan ' + side + '"><i data-e="pc_fan1"></i><i data-e="pc_fan2"></i><i data-e="pc_fan3"></i></div><img data-e="pc_ph" class="ph ' + side + '" alt="" src="' + esc(p || shadow(role)) + '">';
   };
   const card = (title, rows, left, right, name, sub, name2, sub2) =>
-    ['panel', '', '<div class="sc' + (right ? ' duo' : '') + '">' + left + (right || '') + '<div class="tt">' + esc(title) + '</div><div class="box">' +
-      rows.map((r) => '<div class="row"><span>' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span></div>').join('') +
-      '</div><div class="bar"><div><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></div>' +
-      (name2 ? '<div style="text-align:right"><b>' + esc(name2) + '</b><small>' + esc(sub2) + '</small></div>' : '') + '</div></div>'];
+    ['panel', '', '<div class="sc' + (right ? ' duo' : '') + '">' + left + (right || '') + '<div class="tt" data-e="pc_title">' + esc(title) + '</div><div class="box" data-e="pc_box">' +
+      rows.map((r) => '<div class="row" data-e="pc_row"><span data-e="pc_lab">' + esc(r[0]) + '</span><span data-e="pc_val">' + esc(r[1]) + '</span></div>').join('') +
+      '</div><div class="bar" data-e="pc_bar"><div><b data-e="pc_name">' + esc(name) + '</b><small data-e="pc_sub">' + esc(sub) + '</small></div>' +
+      (name2 ? '<div style="text-align:right"><b data-e="pc_name">' + esc(name2) + '</b><small data-e="pc_sub">' + esc(sub2) + '</small></div>' : '') + '</div></div>'];
 
   /* career from every match saved on the scoring phone */
   function career(name, cur, role) {
@@ -70,6 +71,17 @@
       ? [['Mats', mats], ['Wkts', w], ['BBM', best ? best.w + '/' + best.r : '-'], ['Econ', per(br, bb, 6)], ['4W/5W', four + '/' + five]]
       : [['Mats', mats], ['Runs', r], ['HS', hs], ['SR', per(r, b, 100)], ['Sixes', s]];
   }
+
+  /* settings chosen on the scoring page */
+  const mine = document.createElement('style');
+  document.head.appendChild(mine);
+  setInterval(() => {
+    const s = get('crickbd_stars', {});
+    let r = 'translate:' + (Number(s.x) || 0) + 'px ' + (Number(s.y) || 0) + 'px;scale:' + (Number(s.size) || 100) / 100 + ';';
+    ['c1', 'acc', 'acc2'].forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(s[k])) r += '--' + k + ':' + s[k] + ';'; });
+    const text = '.sc{' + r + '}';
+    if (mine.textContent !== text) mine.textContent = text;
+  }, 500);
 
   const old = window.build;
   window.build = function (k, m, ov, t) {
