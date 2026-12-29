@@ -1,0 +1,34 @@
+/* Scoring page: clear, wide, fast layout */
+body.ctl2 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.ctl2,body.ctl2 .shell{background:#070d1f!important}
+body.ctl2 .bd{padding:8px 6px 24px!important;gap:10px!important}
+body.ctl2 .card{background:#101a33!important;border:1px solid #25355c!important;border-radius:18px!important;box-shadow:none!important;padding:10px!important}
+body.ctl2 button,body.ctl2 .xb{touch-action:manipulation;box-shadow:none!important}
+
+/* batters one below another, bowler full width */
+body.ctl2 #players{display:flex!important;flex-direction:column;gap:8px}
+body.ctl2 #players .bt2{display:flex;flex-direction:column;gap:8px;width:100%}
+body.ctl2 #players .bp{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1.5px solid #25355c;background:#0b1328}
+body.ctl2 #players .bp.on{border-color:#ffc21a;background:#2a2208}
+body.ctl2 #players .bp b{display:block;flex:1;min-width:0;font-size:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ctl2 #players .bp span{flex:none;font-size:20px;font-weight:700;color:#ffc21a}
+body.ctl2 #players .bo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1.5px solid #5a2036;background:#1b1024}
+body.ctl2 #players .bo b{flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ctl2 #players .bo em{flex:none;font-style:normal;font-size:17px;color:#35d0ff}
+body.ctl2 #players .ods{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+
+/* big run pad, SEND on its own full row */
+body.ctl2 .extras{gap:6px!important}
+body.ctl2 .extras .xb span{min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px}
+body.ctl2 #runs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.ctl2 #runs button{min-width:0;height:78px}
+body.ctl2 #runs .send{grid-column:1/-1;height:60px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px}
+body.ctl2 #runs .send b{font-size:24px}
+body.ctl2 #runs .send small{margin:0;font-size:15px}
+
+/* match control */
+body.ctl2 .g3{gap:8px}
+body.ctl2 .g3 .g,body.ctl2 .g2 .g{min-height:56px}
+body.ctl2 #bUndo{min-height:64px;font-size:18px}
+/* room badge moves to the bottom so it never covers buttons */
+body.ctl2>div[style*="cursor: pointer"]{position:static!important;display:table;margin:0 auto 16px}
