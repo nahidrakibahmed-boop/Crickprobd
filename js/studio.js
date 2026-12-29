@@ -118,7 +118,8 @@
     else if (k === 'phead' || k === 'pbody') { if (show !== 'overSum') show = 'toss'; }
     else {
       var m = info(k);
-      if (m && m[3] === 'Summary card') show = 'match';
+      if (m && m[3] === 'Player card') { if (['p1', 'p2', 'p3', 'partnership', 'opening'].indexOf(show) < 0) show = 'p1'; }
+      else if (m && m[3] === 'Summary card') show = 'match';
       else if (mode === 'sheet' && SHEETSCR.indexOf(show) < 0) show = 'team1';
     }
   }
