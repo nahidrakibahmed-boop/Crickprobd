@@ -507,6 +507,8 @@
         if (!confirm('Last check: this removes every custom setting. Continue?')) return;
         snap(); st = { v: 1, themes: {} }; put(); fixSel(); pv(); break;
       case 'exp':
+        /* inside the APK: save straight to Downloads */
+        if (window.App && App.save) { App.save('crickbd-studio-' + Date.now() + '.json', JSON.stringify(st)); return; }
         var blob = new Blob([JSON.stringify(st)], { type: 'application/json' });
         var an = document.createElement('a');
         an.href = URL.createObjectURL(blob);
@@ -556,6 +558,18 @@
     if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); }
   });
 
+  /* score card stays; graphics card parts come from the other design */
+  function graphicsOnly(mine, other) {
+    var out = JSON.parse(JSON.stringify(mine || {}));
+    var from = (other && other.el) || {};
+    out.el = out.el || {};
+    CB.SHEET.forEach(function (e) {
+      if (from[e[0]]) out.el[e[0]] = JSON.parse(JSON.stringify(from[e[0]]));
+      else delete out.el[e[0]];
+    });
+    return out;
+  }
+
   $('fImp').addEventListener('change', function () {
     var f = this.files && this.files[0];
     this.value = '';
@@ -565,8 +579,12 @@
       try {
         var o = JSON.parse(r.result);
         if (!o || typeof o !== 'object' || !o.themes) throw new Error('bad');
-        if (!confirm('Replace all current studio settings with this file?')) return;
-        snap(); st = o; put(); fixSel(); pv(); render();
+        var only = confirm('Take ONLY the graphics cards from this file and keep your score card as it is?\n\nOK = graphics only\nCancel = more choices');
+        if (!only && !confirm('Replace ALL studio settings, including the score card?')) return;
+        snap();
+        if (only) Object.keys(o.themes).forEach(function (n) { st.themes[n] = graphicsOnly(st.themes[n], o.themes[n]); });
+        else st = o;
+        put(); fixSel(); pv(); render();
       } catch (err) { alert('This is not a valid CrickBD studio file.'); }
     };
     r.readAsText(f);
