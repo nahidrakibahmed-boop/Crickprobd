@@ -11,36 +11,38 @@
     C.SHEET.push(e); C.MAP[e[0]] = e;
   });
 
-  /* photo picker inside the Studio page */
+  /* default figures (from the gallery): shown when a player has no photo */
   if (!/studio(\.html)?$/.test(location.pathname)) return;
-  const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.textContent = '📷 Player photo';
-  btn.style.cssText = 'position:fixed;right:12px;bottom:70px;z-index:998;padding:14px 18px;border:0;border-radius:30px;background:#19e68c;color:#04130c;font-weight:700';
-  const file = document.createElement('input');
-  file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
-  let who = '';
-  btn.onclick = () => {
-    const m = get('crickbd_current_match');
-    const names = m ? [...(m.team1.players || []), ...(m.team2.players || [])] : [];
-    const typed = (prompt('Player number or name:\n' + names.map((n, i) => (i + 1) + '. ' + n).join('\n')) || '').trim();
-    who = names[Number(typed) - 1] || typed;
-    if (who) { file.value = ''; file.click(); }
-  };
-  file.onchange = () => {
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement('canvas');
-      const k = Math.min(1, 400 / Math.max(img.width, img.height));
-      cv.width = img.width * k; cv.height = img.height * k;
-      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-      URL.revokeObjectURL(img.src);
-      const all = get('crickbd_photos') || {};
-      all[who] = cv.toDataURL('image/webp', 0.85);
-      try { localStorage.setItem('crickbd_photos', JSON.stringify(all)); alert('Photo saved for ' + who); }
-      catch (e) { alert('Phone storage is full.'); }
+  const get = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;right:10px;bottom:70px;z-index:998;display:none;flex-direction:column;gap:8px';
+  [['bat', 'batsman'], ['bowl', 'bowler']].forEach(([role, label]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const text = () => { btn.textContent = (get('crickbd_shapes')[role] ? '✅ ' : '➕ ') + 'Default ' + label + ' photo'; };
+    btn.style.cssText = 'padding:12px 16px;border:0;border-radius:24px;background:#19e68c;color:#04130c;font-weight:700';
+    const file = document.createElement('input');
+    file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
+    btn.onclick = () => { file.value = ''; file.click(); };
+    file.onchange = () => {
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement('canvas');
+        const k = Math.min(1, 500 / Math.max(img.width, img.height));
+        cv.width = img.width * k; cv.height = img.height * k;
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(img.src);
+        const all = get('crickbd_shapes');
+        all[role] = cv.toDataURL('image/webp', 0.85);
+        try { localStorage.setItem('crickbd_shapes', JSON.stringify(all)); text(); alert('Saved as default ' + label + ' photo'); }
+        catch (e) { alert('Phone storage is full.'); }
+      };
+      img.src = URL.createObjectURL(file.files[0]);
     };
-    img.src = URL.createObjectURL(file.files[0]);
-  };
-  document.body.append(btn, file);
+    text();
+    box.append(btn, file);
+  });
+  document.body.appendChild(box);
+  /* visible only while a Player card part is selected */
+  setInterval(() => { box.style.display = String(localStorage.getItem('crickbd_studio_sel')).startsWith('pc_') ? 'flex' : 'none'; }, 500);
 })();
