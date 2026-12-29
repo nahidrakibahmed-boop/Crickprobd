@@ -41,7 +41,7 @@ jobs:
                   applicationId 'com.alphasports.crickbd'
                   minSdk 24
                   targetSdk 34
-                  versionCode 1
+                  versionCode 2
                   versionName '1.0'
               }
           }
@@ -50,6 +50,7 @@ jobs:
           cat > $P/app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET"/>
+              <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
               <application android:label="Alpha Sports" android:icon="@drawable/icon"
                   android:theme="@android:style/Theme.Material.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true"
@@ -80,6 +81,7 @@ jobs:
               private static final String HOME = "__SITE_URL__";
               private WebView web;
               private ValueCallback<Uri[]> picker;
+              private android.speech.tts.TextToSpeech tts;
 
               // Saves backup/style files, which a WebView cannot download by itself
               private static final String HOOK =
@@ -91,6 +93,7 @@ jobs:
               @Override
               protected void onCreate(Bundle state) {
                   super.onCreate(state);
+                  tts = new android.speech.tts.TextToSpeech(this, status -> {});
                   web = new WebView(this);
                   setContentView(web);
                   WebSettings s = web.getSettings();
@@ -144,6 +147,30 @@ jobs:
                       out.close();
                       toast("Saved: " + safe);
                   } catch (Exception e) { toast("Save failed"); }
+              }
+
+              @JavascriptInterface
+              public void speak(String text) {
+                  tts.speak(text, android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, "cb");
+              }
+
+              @JavascriptInterface
+              public void sharePng(String base64) {
+                  if (Build.VERSION.SDK_INT < 29) { toast("Share needs Android 10 or newer"); return; }
+                  try {
+                      ContentValues v = new ContentValues();
+                      v.put(MediaStore.Images.Media.DISPLAY_NAME, "scorecard-" + System.currentTimeMillis() + ".png");
+                      v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                      Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                      OutputStream out = getContentResolver().openOutputStream(u);
+                      out.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT));
+                      out.close();
+                      Intent i = new Intent(Intent.ACTION_SEND);
+                      i.setType("image/png");
+                      i.putExtra(Intent.EXTRA_STREAM, u);
+                      i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                      startActivity(Intent.createChooser(i, "Share scorecard"));
+                  } catch (Exception e) { toast("Share failed"); }
               }
 
               private void toast(final String m) {
