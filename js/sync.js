@@ -150,7 +150,11 @@
     if (this === ls && KEYS.indexOf(k) > -1) schedule(k);
   };
 
-  firebase.auth().signInAnonymously().then(function () {
+  firebase.auth().signInAnonymously().then(function (cred) {
+    /* the first phone to use a room becomes its owner (see database rules) */
+    base.child('owner').set(cred.user.uid).catch(function () {
+      errText = 'This room belongs to another phone'; drawBadge();
+    });
     ready = true;
     drawBadge();
     KEYS.forEach(push);
