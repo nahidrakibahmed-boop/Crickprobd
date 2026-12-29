@@ -8,7 +8,7 @@
 
   var KEYS = [
     'crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament',
-    'crickbd_matches', 'crickbd_tournaments', 'crickbd_studio'
+    'crickbd_matches', 'crickbd_tournaments', 'crickbd_studio', 'crickbd_photos'
   ];
   var LIVE = ['crickbd_current_match', 'crickbd_overlay', 'crickbd_current_tournament', 'crickbd_matches', 'crickbd_tournaments'];
   var isOverlay = /overlay(\.html)?$/.test(location.pathname);
