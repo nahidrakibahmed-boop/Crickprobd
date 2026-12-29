@@ -1,10 +1,11 @@
 /* Offline support: newest code when online, saved copy when offline */
-const CACHE = 'crickbd-v5';
+const CACHE = 'crickbd-v6';
 const FILES = [
   './',
   './manifest.json',
   './live.html',
   './js/extras.js',
+  './js/more.js',
   './apple-touch-icon.png',
   './controller.html',
   './css/controller-fit.css',
