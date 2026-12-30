@@ -44,10 +44,10 @@
     return '<div class="fan ' + side + '"><i data-e="pc_fan1"></i><i data-e="pc_fan2"></i><i data-e="pc_fan3"></i></div><img data-e="pc_ph" class="ph ' + side + '" alt="" src="' + esc(p || get('crickbd_shapes', {})[role] || shadow(role)) + '">';
   };
   const card = (title, rows, left, right, name, sub, name2, sub2) =>
-    ['panel', '', '<div class="sc' + (right ? ' duo' : '') + '">' + left + (right || '') + '<div class="tt" data-e="pc_title">' + esc(title) + '</div><div class="box" data-e="pc_box">' +
+    ['panel', '', '<div class="sc' + (right ? ' duo' : '') + '">' + left + (right || '').replace('data-e="pc_ph"', 'data-e="pc_ph2"') + '<div class="tt" data-e="pc_title">' + esc(title) + '</div><div class="box" data-e="pc_box">' +
       rows.map((r) => '<div class="row" data-e="pc_row"><span data-e="pc_lab">' + esc(r[0]) + '</span><span data-e="pc_val">' + esc(r[1]) + '</span></div>').join('') +
       '</div><div class="bar" data-e="pc_bar"><div><b data-e="pc_name">' + esc(name) + '</b><small data-e="pc_sub">' + esc(sub) + '</small></div>' +
-      (name2 ? '<div style="text-align:right"><b data-e="pc_name">' + esc(name2) + '</b><small data-e="pc_sub">' + esc(sub2) + '</small></div>' : '') + '</div></div>'];
+      (name2 ? '<div style="text-align:right"><b data-e="pc_name2">' + esc(name2) + '</b><small data-e="pc_sub2">' + esc(sub2) + '</small></div>' : '') + '</div></div>'];
 
   /* career from every match saved on the scoring phone */
   function career(name, cur, role) {
@@ -83,9 +83,57 @@
     if (mine.textContent !== text) mine.textContent = text;
   }, 500);
 
+  /* remember first innings overs, for the comparison graphs */
+  const firstKey = (m) => 'cb_ov1_' + m.id;
+  function keepFirst() {
+    const m = get('crickbd_current_match', null), L = m && m.live;
+    if (L && L.inn === 1 && L.ovr && Object.keys(L.ovr).length) localStorage.setItem(firstKey(m), JSON.stringify(L.ovr));
+  }
+  setInterval(keepFirst, 700);
+
+  const perOver = (o, balls) => {
+    const n = Math.max(Math.ceil((balls || 0) / 6), ...Object.keys(o || {}).map((k) => Number(k) + 1), 0);
+    return Array.from({ length: n }, (_, i) => (o || {})[i] || 0);
+  };
+  function compare(k, m) {
+    const L = m.live;
+    if (L.inn !== 2) return null;
+    const first = (m.ovHist && m.ovHist[1]) || get(firstKey(m), null);
+    if (!first) return null;
+    const a = perOver(first), b = perOver(L.ovr, L.balls), n = Math.max(a.length, b.length, 1);
+    const sum = (v) => { let c = 0; return v.map((x) => (c += x)); };
+    const ca = sum(a), cb = sum(b), W = 1100, H = 320;
+    const max = Math.max(1, ...(k === 'bar' ? a.concat(b) : ca.concat(cb)));
+    const y = (v) => (H - 30 - v / max * (H - 70)).toFixed(0);
+    let draw = '';
+    if (k === 'bar') {
+      const w = (W - 60) / n;
+      [a, b].forEach((v, t) => v.forEach((r, i) => {
+        const x = 30 + i * w + t * w * 0.42;
+        draw += '<rect x="' + x + '" y="' + y(r) + '" width="' + w * 0.4 + '" height="' + (H - 30 - y(r)) + '" style="fill:var(' + (t ? '--acc' : '--acc2') + ')"/>' +
+          '<text x="' + (x + w * 0.2) + '" y="' + (y(r) - 6) + '" text-anchor="middle" font-size="22" fill="#fff">' + r + '</text>';
+      }));
+      for (let i = 0; i < n; i++) draw += '<text x="' + (30 + i * w + w * 0.41) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="22" fill="#fff">' + (i + 1) + '</text>';
+    } else {
+      [ca, cb].forEach((v, t) => {
+        const pts = [0].concat(v).map((r, i) => (30 + i * (W - 60) / n).toFixed(0) + ',' + y(r)).join(' ');
+        draw += '<polyline points="' + pts + '" fill="none" stroke-width="8" stroke-linejoin="round" style="stroke:var(' + (t ? '--acc' : '--acc2') + ')"/>';
+      });
+    }
+    const one = team(m, L.bowl), two = team(m, L.bat), s1 = (m.score || {})[L.bowl] || {};
+    const tag = (c, text) => '<span style="margin:0 24px"><i style="display:inline-block;width:28px;height:28px;margin-right:10px;background:var(' + c + ')"></i>' + esc(text) + '</span>';
+    return ['panel', (k === 'bar' ? 'Runs per Over' : 'Run Progression') + ' · Comparison',
+      '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:360px">' + draw + '</svg><div class="mid">' +
+      tag('--acc2', one.name + ' ' + (s1.runs === undefined ? ca[ca.length - 1] || 0 : s1.runs)) + tag('--acc', two.name + ' ' + L.runs + ' (' + ov2(L.balls) + ')') + '</div>'];
+  }
+
   const old = window.build;
   window.build = function (k, m, ov, t) {
     const L = m.live, bt = team(m, L.bat), bo = team(m, L.bowl);
+    if (k === 'bar' || k === 'line') {
+      const both = compare(k, m);
+      if (both) return both;
+    }
     if (k === 'newBatter' || k === 'newBowler') {
       const role = k === 'newBowler' ? 'bowl' : 'bat', tm = role === 'bowl' ? bo : bt;
       return card('Career', career(ov.name, m, role), photo(ov.name, role, 'l'), null, ov.name, (role === 'bowl' ? 'New bowler · ' : 'New batter · ') + tm.name);
