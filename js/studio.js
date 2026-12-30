@@ -11,7 +11,7 @@
   var q = Number(new URLSearchParams(location.search).get('theme'));
   var th = TH.indexOf(q) > -1 ? q : (Number((rd('crickbd_overlay', {}) || {}).theme) || 1);
   if (TH.indexOf(th) < 0) th = 1;
-  var mode = 'bar', grp = 'Main', sel = 'main', show = 'p1';
+  var mode = 'bar', grp = 'Main', sel = 'main', show = 'none';
   var step = 5, szs = 5, rts = 5;
   var undo = [], redo = [], drag = false, imgCb = null, imgMax = 640;
 
@@ -430,7 +430,7 @@
       case 'theme': th = Number(d.v); fixSel(); pv(); break;
       case 'mode':
         mode = d.v;
-        if (mode === 'bar') { grp = BAR_G[0]; sel = ''; }
+        if (mode === 'bar') { grp = BAR_G[0]; sel = ''; show = 'none'; }
         else if (mode === 'sheet') { grp = SHEET_G[0]; sel = ''; if (SHEETSCR.indexOf(show) < 0) show = 'team1'; }
         fixSel(); pv(); break;
       case 'grp': grp = d.v; sel = ''; fixSel(); autoShow(sel); pv(); break;
@@ -507,9 +507,7 @@
         if (!confirm('Last check: this removes every custom setting. Continue?')) return;
         snap(); st = { v: 1, themes: {} }; put(); fixSel(); pv(); break;
       case 'exp':
-        /* inside the APK: save straight to Downloads */
-        if (window.App && App.save) { App.save('crickbd-studio-' + Date.now() + '.json', exportText()); return; }
-        var blob = new Blob([exportText()], { type: 'application/json' });
+        var blob = new Blob([JSON.stringify(st)], { type: 'application/json' });
         var an = document.createElement('a');
         an.href = URL.createObjectURL(blob);
         an.download = 'crickbd-studio-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -558,26 +556,6 @@
     if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); }
   });
 
-  function exportText() {
-    var o = JSON.parse(JSON.stringify(st));
-    o.card = { stars: localStorage.getItem('crickbd_stars'), shapes: localStorage.getItem('crickbd_shapes') };
-    return JSON.stringify(o);
-  }
-
-  /* score card stays; graphics card parts come from the other design */
-  function graphicsOnly(mine, other) {
-    var out = JSON.parse(JSON.stringify(mine || {}));
-    var from = (other && other.el) || {};
-    out.el = out.el || {};
-    var keys = CB.SHEET.map(function (e) { return e[0]; })
-      .concat(Object.keys(from).concat(Object.keys(out.el)).filter(function (k) { return k.indexOf('pc_') === 0; }));
-    keys.forEach(function (k) {
-      if (from[k]) out.el[k] = JSON.parse(JSON.stringify(from[k]));
-      else delete out.el[k];
-    });
-    return out;
-  }
-
   $('fImp').addEventListener('change', function () {
     var f = this.files && this.files[0];
     this.value = '';
@@ -587,25 +565,8 @@
       try {
         var o = JSON.parse(r.result);
         if (!o || typeof o !== 'object' || !o.themes) throw new Error('bad');
-        var have = Object.keys(o.themes).filter(function (n) { return Object.keys((o.themes[n] || {}).el || {}).length; });
-        var best = have.indexOf(String(th)) > -1 ? String(th) : have[have.length - 1] || String(th);
-        var from = prompt('Which theme of this file should go into Theme ' + th + '?\nThemes with settings in the file: ' + have.join(', '), best);
-        if (from === null) return;
-        from = from.trim();
-        if (!o.themes[from]) { alert('The file has no theme ' + from + '.'); return; }
-        var only = !confirm('Also bring the MAIN SCORE CARD settings from the file?\n\nOK = yes, score card and graphics\nCancel = no, graphics only (your score card stays)');
-        snap();
-        var card = o.card || {};
-        if (card.stars) localStorage.setItem('crickbd_stars', card.stars);
-        if (card.shapes) localStorage.setItem('crickbd_shapes', card.shapes);
-        delete o.card;
-        st.themes[th] = only ? graphicsOnly(st.themes[th], o.themes[from]) : JSON.parse(JSON.stringify(o.themes[from]));
-        put();
-        var saved = (CB.load().themes[th] || {}).el || {};
-        alert('Imported. Theme ' + th + ': ' + Object.keys(saved).filter(function (k) { return k.indexOf('pc_') === 0; }).length +
-          ' player card settings.' + (CB.MAP.pc_box ? '' : ' Player card file (stars-defs.js) is NOT loaded.') + ' [v19]');
-        location.reload();
-        return; fixSel(); pv(); render();
+        if (!confirm('Replace all current studio settings with this file?')) return;
+        snap(); st = o; put(); fixSel(); pv(); render();
       } catch (err) { alert('This is not a valid CrickBD studio file.'); }
     };
     r.readAsText(f);
