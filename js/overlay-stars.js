@@ -23,7 +23,7 @@
 .sc .row:last-child{border:0}
 .sc .bar{position:absolute;left:0;right:0;bottom:10px;height:112px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:0 70px;background:linear-gradient(90deg,var(--acc2),var(--c1));border-top:6px solid #fff;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);text-shadow:0 2px 4px #000a}
 .sc .bar b{font-size:60px;line-height:1;display:block;white-space:nowrap}
-.sc .bar small{font-size:32px;letter-spacing:2px}
+.sc .bar small{display:inline-block;font-size:32px;letter-spacing:2px}
 @keyframes scUp{from{opacity:0;transform:translateY(60px)}}
 @keyframes scIn{from{opacity:0;transform:translateX(80px)}}`;
   document.head.appendChild(css);
