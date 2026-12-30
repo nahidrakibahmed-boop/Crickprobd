@@ -21,7 +21,7 @@ button{transition:transform .12s,filter .12s;box-shadow:0 4px 14px #0004}
 button:active{transform:scale(.96);filter:brightness(1.15)}
 .hero{box-shadow:0 20px 50px ${c2}44}
 `;
-  css.textContent = (scoring ? '' : general) + `.pm{margin:16px;padding:16px;display:grid;gap:10px;color:#fff}
+  css.textContent = (scoring || !localStorage.getItem('crickbd_look') ? '' : general) + `.pm{margin:16px;padding:16px;display:grid;gap:10px;color:#fff}
 .pm button,.pm select,.sheet button{padding:13px;border-radius:14px;border:1px solid #ffffff26;background:#ffffff12;color:#fff;font-size:15px;font-weight:600}
 .pm select option{color:#000}
 .pm .main,.sheet .main{background:linear-gradient(135deg,${c1},${c2});color:#04130c;border:0}
@@ -29,7 +29,7 @@ button:active{transform:scale(.96);filter:brightness(1.15)}
 .sqr{display:flex;align-items:center;gap:10px;padding:10px;margin-top:8px;border-radius:16px;background:#ffffff0f}
 .sqr img,.sqr .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:${c2};display:flex;align-items:center;justify-content:center;font-weight:700}
 .sqr b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}`;
-  if (!scoring) document.head.append(link);
+  if (!scoring && localStorage.getItem('crickbd_look')) document.head.append(link);
   document.head.append(css);
 
   const box = el('section', 'card pm');
