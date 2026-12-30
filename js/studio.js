@@ -569,9 +569,11 @@
     var out = JSON.parse(JSON.stringify(mine || {}));
     var from = (other && other.el) || {};
     out.el = out.el || {};
-    CB.SHEET.forEach(function (e) {
-      if (from[e[0]]) out.el[e[0]] = JSON.parse(JSON.stringify(from[e[0]]));
-      else delete out.el[e[0]];
+    var keys = CB.SHEET.map(function (e) { return e[0]; })
+      .concat(Object.keys(from).concat(Object.keys(out.el)).filter(function (k) { return k.indexOf('pc_') === 0; }));
+    keys.forEach(function (k) {
+      if (from[k]) out.el[k] = JSON.parse(JSON.stringify(from[k]));
+      else delete out.el[k];
     });
     return out;
   }
@@ -594,7 +596,12 @@
         delete o.card;
         if (only) Object.keys(o.themes).forEach(function (n) { st.themes[n] = graphicsOnly(st.themes[n], o.themes[n]); });
         else st = o;
-        put(); fixSel(); pv(); render();
+        put();
+        var saved = (CB.load().themes[th] || {}).el || {};
+        alert('Imported. Theme ' + th + ': ' + Object.keys(saved).filter(function (k) { return k.indexOf('pc_') === 0; }).length +
+          ' player card settings.' + (CB.MAP.pc_box ? '' : ' Player card file (stars-defs.js) is NOT loaded.') + ' [v17]');
+        location.reload();
+        return; fixSel(); pv(); render();
       } catch (err) { alert('This is not a valid CrickBD studio file.'); }
     };
     r.readAsText(f);
