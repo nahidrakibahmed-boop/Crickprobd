@@ -587,19 +587,23 @@
       try {
         var o = JSON.parse(r.result);
         if (!o || typeof o !== 'object' || !o.themes) throw new Error('bad');
-        var only = confirm('Take ONLY the graphics cards from this file and keep your score card as it is?\n\nOK = graphics only\nCancel = more choices');
-        if (!only && !confirm('Replace ALL studio settings, including the score card?')) return;
+        var have = Object.keys(o.themes).filter(function (n) { return Object.keys((o.themes[n] || {}).el || {}).length; });
+        var best = have.indexOf(String(th)) > -1 ? String(th) : have[have.length - 1] || String(th);
+        var from = prompt('Which theme of this file should go into Theme ' + th + '?\nThemes with settings in the file: ' + have.join(', '), best);
+        if (from === null) return;
+        from = from.trim();
+        if (!o.themes[from]) { alert('The file has no theme ' + from + '.'); return; }
+        var only = !confirm('Also bring the MAIN SCORE CARD settings from the file?\n\nOK = yes, score card and graphics\nCancel = no, graphics only (your score card stays)');
         snap();
         var card = o.card || {};
         if (card.stars) localStorage.setItem('crickbd_stars', card.stars);
         if (card.shapes) localStorage.setItem('crickbd_shapes', card.shapes);
         delete o.card;
-        if (only) Object.keys(o.themes).forEach(function (n) { st.themes[n] = graphicsOnly(st.themes[n], o.themes[n]); });
-        else st = o;
+        st.themes[th] = only ? graphicsOnly(st.themes[th], o.themes[from]) : JSON.parse(JSON.stringify(o.themes[from]));
         put();
         var saved = (CB.load().themes[th] || {}).el || {};
         alert('Imported. Theme ' + th + ': ' + Object.keys(saved).filter(function (k) { return k.indexOf('pc_') === 0; }).length +
-          ' player card settings.' + (CB.MAP.pc_box ? '' : ' Player card file (stars-defs.js) is NOT loaded.') + ' [v17]');
+          ' player card settings.' + (CB.MAP.pc_box ? '' : ' Player card file (stars-defs.js) is NOT loaded.') + ' [v19]');
         location.reload();
         return; fixSel(); pv(); render();
       } catch (err) { alert('This is not a valid CrickBD studio file.'); }
