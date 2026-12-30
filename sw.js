@@ -1,5 +1,5 @@
-/* Offline support: newest code when online, saved copy when offline */
-const CACHE = 'crickbd-v15';
+/* Offline support: saved copy first, refreshed in the background */
+const CACHE = 'crickbd-v16';
 const FILES = [
   './',
   './manifest.json',
@@ -115,7 +115,6 @@ self.addEventListener('fetch', (e) => {
   });
   e.waitUntil(net.catch(() => null));
 
-  // weak network: use the saved copy after 3 seconds
-  const slow = new Promise((ok) => setTimeout(ok, 3000)).then(saved).then((r) => r || net);
-  e.respondWith(Promise.race([net, slow]).catch(() => saved().then((r) => r || Response.error())));
+  // open at once from the saved copy; the newer file is used next time
+  e.respondWith(saved().then((r) => r || net));
 });
