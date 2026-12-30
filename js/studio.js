@@ -11,7 +11,7 @@
   var q = Number(new URLSearchParams(location.search).get('theme'));
   var th = TH.indexOf(q) > -1 ? q : (Number((rd('crickbd_overlay', {}) || {}).theme) || 1);
   if (TH.indexOf(th) < 0) th = 1;
-  var mode = 'bar', grp = 'Main', sel = 'main', show = 'none';
+  var mode = 'bar', grp = 'Main', sel = 'main', show = 'p1';
   var step = 5, szs = 5, rts = 5;
   var undo = [], redo = [], drag = false, imgCb = null, imgMax = 640;
 
@@ -430,7 +430,7 @@
       case 'theme': th = Number(d.v); fixSel(); pv(); break;
       case 'mode':
         mode = d.v;
-        if (mode === 'bar') { grp = BAR_G[0]; sel = ''; show = 'none'; }
+        if (mode === 'bar') { grp = BAR_G[0]; sel = ''; }
         else if (mode === 'sheet') { grp = SHEET_G[0]; sel = ''; if (SHEETSCR.indexOf(show) < 0) show = 'team1'; }
         fixSel(); pv(); break;
       case 'grp': grp = d.v; sel = ''; fixSel(); autoShow(sel); pv(); break;
@@ -508,8 +508,8 @@
         snap(); st = { v: 1, themes: {} }; put(); fixSel(); pv(); break;
       case 'exp':
         /* inside the APK: save straight to Downloads */
-        if (window.App && App.save) { App.save('crickbd-studio-' + Date.now() + '.json', JSON.stringify(st)); return; }
-        var blob = new Blob([JSON.stringify(st)], { type: 'application/json' });
+        if (window.App && App.save) { App.save('crickbd-studio-' + Date.now() + '.json', exportText()); return; }
+        var blob = new Blob([exportText()], { type: 'application/json' });
         var an = document.createElement('a');
         an.href = URL.createObjectURL(blob);
         an.download = 'crickbd-studio-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -558,6 +558,12 @@
     if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); }
   });
 
+  function exportText() {
+    var o = JSON.parse(JSON.stringify(st));
+    o.card = { stars: localStorage.getItem('crickbd_stars'), shapes: localStorage.getItem('crickbd_shapes') };
+    return JSON.stringify(o);
+  }
+
   /* score card stays; graphics card parts come from the other design */
   function graphicsOnly(mine, other) {
     var out = JSON.parse(JSON.stringify(mine || {}));
@@ -582,6 +588,10 @@
         var only = confirm('Take ONLY the graphics cards from this file and keep your score card as it is?\n\nOK = graphics only\nCancel = more choices');
         if (!only && !confirm('Replace ALL studio settings, including the score card?')) return;
         snap();
+        var card = o.card || {};
+        if (card.stars) localStorage.setItem('crickbd_stars', card.stars);
+        if (card.shapes) localStorage.setItem('crickbd_shapes', card.shapes);
+        delete o.card;
         if (only) Object.keys(o.themes).forEach(function (n) { st.themes[n] = graphicsOnly(st.themes[n], o.themes[n]); });
         else st = o;
         put(); fixSel(); pv(); render();
