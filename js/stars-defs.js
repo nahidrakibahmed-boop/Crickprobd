@@ -5,7 +5,8 @@
   [['pc_ph', 'Player card · player photo', 's'], ['pc_fan1', 'Player card · back shape 1', 's'], ['pc_fan2', 'Player card · back shape 2', 's'],
    ['pc_fan3', 'Player card · back shape 3', 's'], ['pc_title', 'Player card · title', 't'], ['pc_box', 'Player card · stats box', 's'],
    ['pc_row', 'Player card · stats row', 's'], ['pc_lab', 'Player card · stats label', 't'], ['pc_val', 'Player card · stats number', 't'],
-   ['pc_bar', 'Player card · name bar', 's'], ['pc_name', 'Player card · player name', 't'], ['pc_sub', 'Player card · team name', 't']
+   ['pc_bar', 'Player card · name bar', 's'], ['pc_name', 'Player card · player name', 't'], ['pc_sub', 'Player card · team name', 't'], ['pc_ph2', 'Player card · photo 2', 's'],
+   ['pc_name2', 'Player card · name 2 (second)', 't'], ['pc_sub2', 'Player card · small name 2 (second)', 't']
   ].forEach((d) => {
     const e = [d[0], d[1], d[2], 'Player card', 'c'];
     C.SHEET.push(e); C.MAP[e[0]] = e;
