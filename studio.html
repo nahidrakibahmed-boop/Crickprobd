@@ -40,5 +40,23 @@
 <script src="js/stars-defs.js"></script>
 <script src="js/overlay-more.js"></script>
 <script src="js/studio.js"></script>
+<script>
+(function () {
+  var fr = document.querySelector('.pvw .frame'), pv = document.getElementById('pv'), bar = document.querySelector('.pvc'), z = 1;
+  function set(v) {
+    z = Math.min(3, Math.max(1, v));
+    fr.style.overflow = z > 1 ? 'auto' : 'hidden';
+    pv.style.transformOrigin = '0 0';
+    pv.style.scale = z;
+  }
+  [['−', -0.5], ['+', 0.5]].forEach(function (x) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = x[0];
+    b.style.cssText = 'width:42px;height:42px;border-radius:12px;border:1px solid #223556;background:#111c31;color:#fff;font-size:22px';
+    b.onclick = function () { set(z + x[1]); };
+    bar.appendChild(b);
+  });
+})();
+</script>
 </body>
 </html>
