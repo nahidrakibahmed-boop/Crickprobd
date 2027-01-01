@@ -16,7 +16,7 @@
 .sc.duo .ph{width:330px;height:420px}.sc.duo .fan{width:370px}
 .sc.duo .fan.r{scale:-1 1}
 .sc .vs{position:absolute;left:50%;margin-left:-62px;bottom:4px;width:124px;height:124px;z-index:4;display:flex;align-items:center;justify-content:center;border-radius:50%;border:6px solid #fff;background:linear-gradient(160deg,var(--acc),var(--acc2));color:#04130c;font-size:60px;font-weight:700;font-style:italic;box-shadow:0 0 24px var(--acc2)}
-.sc.open .bar{padding:0 40px}.sc.open .bar>div{width:380px;text-align:center!important}
+.sc.open .bar{padding:0 18px}.sc.open .bar>div{width:380px;text-align:center!important}
 .sc.open .row{font-size:40px}
 .sc .bar{overflow:hidden}
 .sc .l{left:40px}.sc .r{right:40px}
@@ -29,6 +29,21 @@
 .sc .bar{position:absolute;left:0;right:0;bottom:10px;height:112px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:0 70px;background:linear-gradient(90deg,var(--acc2),var(--c1));border-top:6px solid #fff;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%);text-shadow:0 2px 4px #000a}
 .sc .bar b{font-size:60px;line-height:1;display:block;white-space:nowrap}
 .sc .bar small{display:inline-block;font-size:32px;letter-spacing:2px}
+/* ---- the standard design, the same on every theme ---- */
+.sc{--acc:#f4c64f;--acc2:#4fd8ff}
+.sc .fan i:nth-child(1),.sc .fan i:nth-child(2){display:none}
+.sc .fan i:nth-child(3){rotate:none;scale:1;background:radial-gradient(ellipse 16px 11px,#ffffff8c 60%,transparent 64%) 0 0/54px 42px,radial-gradient(ellipse 16px 11px,#ffffff8c 60%,transparent 64%) 27px 21px/54px 42px,linear-gradient(165deg,#e4ff1f,#4dff6a 45%,#14e6c8)}
+.sc .fan::before{content:'';position:absolute;inset:0 10px 20px;border:7px solid #12d9d6;box-shadow:0 0 26px #19f0ea,inset 0 0 22px #19f0ea}
+.sc .tt{top:16px;font-size:68px}
+.sc .box{top:140px;overflow:hidden;border:3px solid #fff;background:radial-gradient(circle,transparent 17px,#6fb4ff40 18px,transparent 20px) 0 0/34px 34px,linear-gradient(120deg,#1656b8,#081c52 55%,#031026)}
+.sc .row{font-size:46px;line-height:68px}
+.sc .bar{left:10px;right:10px;border:5px solid #fff;border-radius:80px;clip-path:none;box-shadow:0 0 30px #35d8ff;text-shadow:none;background:radial-gradient(circle,#ffffff26 2px,transparent 3px) 0 0/26px 22px,linear-gradient(90deg,#55e0ff,#2a9be8 45%,#0b3d9e)}
+.sc .bar b{color:#04122e;font-size:74px}
+.sc .bar small{color:#fff}
+.sc:not(.duo) .bar small{display:none}
+.sc.duo .bar b{font-size:64px}
+.sc.duo .tt{top:10px}
+.sc.open .box{top:130px}.sc.open .row{font-size:40px;line-height:68px}
 @keyframes scUp{from{opacity:0;transform:translateY(60px)}}
 @keyframes scIn{from{opacity:0;transform:translateX(80px)}}`;
   document.head.appendChild(css);
@@ -46,13 +61,13 @@
     '</svg>');
   const photo = (name, role, side) => {
     const p = get('crickbd_photos', {})[name];
-    return '<div class="fan ' + side + '"><i data-e="pc_fan1"></i><i data-e="pc_fan2"></i><i data-e="pc_fan3"></i></div><img data-e="pc_ph" class="ph ' + side + '" alt="" src="' + esc(p || get('crickbd_shapes', {})[role] || (window.CB_ART || {})[role] || shadow(role)) + '">';
+    return '<div class="fan ' + side + '"><i data-e="pd_fan1"></i><i data-e="pd_fan2"></i><i data-e="pd_fan3"></i></div><img data-e="pd_ph" class="ph ' + side + '" alt="" src="' + esc(p || (window.CB_ART || {})[role] || shadow(role)) + '">';
   };
   const card = (title, rows, left, right, name, sub, name2, sub2) =>
-    ['panel', '', '<div class="sc' + (right ? ' duo' : '') + '">' + left + (right || '').replace('data-e="pc_ph"', 'data-e="pc_ph2"') + '<div class="tt" data-e="pc_title">' + esc(title) + '</div><div class="box" data-e="pc_box">' +
-      rows.map((r) => '<div class="row" data-e="pc_row"><span data-e="pc_lab">' + esc(r[0]) + '</span><span data-e="pc_val">' + esc(r[1]) + '</span></div>').join('') +
-      '</div><div class="bar" data-e="pc_bar"><div><b data-e="pc_name">' + esc(name) + '</b><small data-e="pc_sub">' + esc(sub) + '</small></div>' +
-      (name2 ? '<div style="text-align:right"><b data-e="pc_name2">' + esc(name2) + '</b><small data-e="pc_sub2">' + esc(sub2) + '</small></div>' : '') + '</div></div>'];
+    ['panel', '', '<div class="sc' + (right ? ' duo' : '') + '">' + left + (right || '').replace('data-e="pd_ph"', 'data-e="pd_ph2"') + '<div class="tt" data-e="pd_title">' + esc(title) + '</div><div class="box" data-e="pd_box">' +
+      rows.map((r) => '<div class="row" data-e="pd_row"><span data-e="pd_lab">' + esc(r[0]) + '</span><span data-e="pd_val">' + esc(r[1]) + '</span></div>').join('') +
+      '</div><div class="bar" data-e="pd_bar"><div><b data-e="pd_name">' + esc(name) + '</b><small data-e="pd_sub">' + esc(sub) + '</small></div>' +
+      (name2 ? '<div style="text-align:right"><b data-e="pd_name2">' + esc(name2) + '</b><small data-e="pd_sub2">' + esc(sub2) + '</small></div>' : '') + '</div></div>'];
 
   /* career from every match saved on the scoring phone */
   function career(name, cur, role) {
@@ -154,15 +169,15 @@
     if (k === 'partnership' || k === 'partnership2') {
       const last = k === 'partnership2';
       const q = last ? L.lastP : L.striker && L.non && { a: L.striker.name, b: L.non.name, runs: L.pr, balls: L.pb };
-      if (q) return card(last ? 'Last stand' : 'Partnership', [['Runs', q.runs], ['Balls', q.balls], ['Run rate', per(q.runs, q.balls, 6)]], photo(q.a, 'bat', 'l'), photo(q.b, 'bat', 'r'), q.a, bt.name, q.b, bt.name);
+      if (q) return card(last ? 'Last stand' : 'Partnership', [['Runs', q.runs || 0], ['Balls', q.balls || 0], ['Run rate', per(q.runs, q.balls, 6)]], photo(q.a, 'bat', 'l'), photo(q.b, 'bat', 'r'), q.a, bt.name, q.b, bt.name);
     }
     if (k === 'opening') {
       const a = m.team1, b = m.team2, face = (x) => x.captain || (x.players || [])[0] || x.name;
       const out = card('Match ' + m.no, [['Overs', m.overs], ['Toss', team(m, m.toss.winner).name], ['Elected', m.toss.choice === 'bat' ? 'Bat' : 'Bowl'], ['Venue', m.venue || '-']],
         photo(face(a), 'bat', 'l'), photo(face(b), 'bowl', 'r'), a.name, a.captain || '', b.name, b.captain || '');
-      out[2] = out[2].replace('class="sc duo"', 'class="sc duo open"').slice(0, -6) + '<div class="vs" data-e="pc_vs">VS</div></div>';
+      out[2] = out[2].replace('class="sc duo"', 'class="sc duo open"').slice(0, -6) + '<div class="vs" data-e="pd_vs">VS</div></div>';
       /* long team names shrink so they never touch the VS badge */
-      [a.name, b.name].forEach((n) => { out[2] = out[2].replace('>' + esc(n) + '</b>', '><span style="font-size:' + Math.min(1, 7 / n.length).toFixed(2) + 'em">' + esc(n) + '</span></b>'); });
+      [a.name, b.name].forEach((n) => { out[2] = out[2].replace('>' + esc(n) + '</b>', '><span style="font-size:' + Math.min(0.8, 9.5 / n.length).toFixed(2) + 'em">' + esc(n) + '</span></b>'); });
       return out;
     }
     return old.apply(this, arguments);
