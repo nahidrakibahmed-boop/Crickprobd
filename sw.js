@@ -1,5 +1,5 @@
 /* Offline support: saved copy first, refreshed in the background */
-const CACHE = 'crickbd-v33';
+const CACHE = 'crickbd-v34';
 const FILES = [
   './',
   './manifest.json',
@@ -41,6 +41,7 @@ const FILES = [
   './icon-512.png',
   './icon-maskable-512.png',
   './index.html',
+  './js/account.js',
   './js/controller-extra.js',
   './js/controller.js',
   './js/customize.js',
