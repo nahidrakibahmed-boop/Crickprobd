@@ -1,5 +1,5 @@
 /* Offline support: saved copy first, refreshed in the background */
-const CACHE = 'crickbd-v34';
+const CACHE = 'crickbd-v35';
 const FILES = [
   './',
   './manifest.json',
