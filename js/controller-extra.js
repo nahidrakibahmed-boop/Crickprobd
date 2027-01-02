@@ -91,9 +91,10 @@ function initExtra() {
     b.textContent = label;
     b.addEventListener('click', () => {
       if (key === 'weather') {
-        const w = prompt('Weather text (e.g. Sunny 32°C)', ov.weather || '');
-        if (w === null) return;
-        show('weather', { weather: w });
+        (window.cbWeather ? window.cbWeather(ov.weather || '') : Promise.resolve(ov.weather || '')).then((d) => {
+          const w = prompt('Weather text', d);
+          if (w !== null) show('weather', { weather: w });
+        });
       } else {
         show(key);
       }
