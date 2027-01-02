@@ -56,6 +56,8 @@
   }
 
   function draw(user) {
+    top.textContent = user ? 'লগআউট' : 'লগইন';
+    top.style.background = user ? '#e5534b' : '#16a96b';
     box.textContent = '';
     el('b', 'Account');
     if (!user) {
@@ -72,20 +74,36 @@
       const v = (await ref().get()).val();
       if (v && confirm('Phone er data replace hobe?')) { apply(v); location.reload(); }
     });
-    button('Logout', async () => {
-      if (!confirm('Data account e save kore ei phone theke muche logout hobe.')) return;
+    button('Bondho korun', async () => show(false));
+  }
+
+  const auto = () => { const u = auth.currentUser; if (u && ls.getItem('cb_uid') === u.uid && navigator.onLine) upload(false).catch(() => {}); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) auto(); });
+  // header button + popup
+  const top = document.createElement('button');
+  top.type = 'button'; top.id = 'accBtn';
+  top.style.cssText = 'margin:0 10px 0 auto;height:46px;padding:0 20px;border:0;border-radius:14px;color:#fff;font:700 16px sans-serif;cursor:pointer;flex:none';
+  const plus = document.getElementById('uPlus');
+  if (plus) plus.parentNode.insertBefore(top, plus);
+  else { top.style.cssText += ';position:fixed;top:12px;right:12px;z-index:40'; document.body.appendChild(top); }
+  const back = document.createElement('div');
+  back.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000b;display:none;align-items:center;justify-content:center;padding:16px';
+  box.style.cssText = 'width:100%;max-width:380px;background:#131a44;border-radius:20px;padding:20px;color:#fff;display:grid;gap:10px';
+  back.appendChild(box); document.body.appendChild(back);
+  const show = (on) => { back.style.display = on ? 'flex' : 'none'; };
+  back.addEventListener('click', (e) => { if (e.target === back) show(false); });
+
+  async function logout() {
+    if (!navigator.onLine) return alert('Internet lagbe.');
+    if (!confirm('Data account e save kore ei phone theke muche logout hobe.')) return;
+    try {
       if (!(await upload(true))) return;
       await auth.signOut();
       keys().forEach((k) => ls.removeItem(k));
       ls.removeItem('cb_uid'); ls.removeItem('cb_t');
       location.reload();
-    });
+    } catch (e) { alert(e.message); }
   }
-
-  const auto = () => { const u = auth.currentUser; if (u && ls.getItem('cb_uid') === u.uid && navigator.onLine) upload(false).catch(() => {}); };
+  top.onclick = () => (auth.currentUser ? logout() : show(true));
   auth.onAuthStateChanged((u) => { draw(u); auto(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) auto(); });
-  const sheet = document.getElementById('uSet');   // Settings menu
-  if (sheet) { box.className = 'ugrp'; box.style.margin = '0 0 14px'; box.style.padding = '0'; sheet.insertBefore(box, sheet.querySelector('.ugrp')); }
-  else document.body.appendChild(box);
 })();
