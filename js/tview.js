@@ -95,9 +95,10 @@
     var g = function (n) { return T0[n] || (T0[n] = { name: n, p: 0, w: 0, l: 0, t: 0, pts: 0, rf: 0, of: 0, ra: 0, oa: 0 }); };
     teamsView().forEach(function (t) { g(t.name); });
     MS().forEach(function (m) {
-      if (!(m.live && m.live.done) || !m.winner) return;
+      if (!(m.live && m.live.done) || (!m.winner && !m.nr)) return;
       var a = g(m.team1.name), b = g(m.team2.name), s1 = scoreOf(m, 1), s2 = scoreOf(m, 2);
       a.p++; b.p++;
+      if (m.nr) { a.pts++; b.pts++; return; }
       if (m.winner === 'tie') { a.t++; b.t++; a.pts++; b.pts++; }
       else { var w = m.winner === a.name ? a : b, l = w === a ? b : a; w.w++; w.pts += 2; l.l++; }
       var full = function (s) { return s.w >= m.players - 1 ? m.overs : s.b / 6; };
@@ -112,6 +113,11 @@
       return x;
     }).sort(function (a, b) { return b.pts - a.pts || b.nrr - a.nrr; });
   }
+
+  window.cbKnockout = function () {
+    var p = points().map(function (x) { return x.name; });
+    alert(p.length >= 4 ? 'Semi-final 1: ' + p[0] + ' vs ' + p[3] + '\nSemi-final 2: ' + p[1] + ' vs ' + p[2] : p.length >= 2 ? 'Final: ' + p[0] + ' vs ' + p[1] : 'Team kom ache');
+  };
 
   /* ---------- modal ---------- */
   function modal(title, body, onSave, danger) {
