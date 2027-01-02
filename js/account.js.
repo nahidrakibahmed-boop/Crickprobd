@@ -85,6 +85,7 @@
   const auto = () => { const u = auth.currentUser; if (u && ls.getItem('cb_uid') === u.uid && navigator.onLine) upload(false).catch(() => {}); };
   auth.onAuthStateChanged((u) => { draw(u); auto(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) auto(); });
-  const hint = document.querySelector('.hint');
-  if (hint) hint.after(box); else document.body.appendChild(box);
+  const sheet = document.getElementById('uSet');   // Settings menu
+  if (sheet) { box.className = 'ugrp'; box.style.margin = '0 0 14px'; box.style.padding = '0'; sheet.insertBefore(box, sheet.querySelector('.ugrp')); }
+  else document.body.appendChild(box);
 })();
