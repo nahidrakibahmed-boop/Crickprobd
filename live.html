@@ -10,6 +10,7 @@
 <h2 id="tm">Live Score</h2>
 <div id="sc">-</div>
 <p id="info">Connecting…</p>
+<p id="pl" style="white-space:pre-line;font-size:18px;line-height:1.7"></p>
 <canvas id="cv" hidden></canvas>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -27,6 +28,9 @@ else firebase.database().ref('rooms/' + room + '/crickbd_current_match').on('val
   el('sc').textContent = L.runs + '-' + L.wkts;
   el('info').textContent = (L.bat === 1 ? m.team1 : m.team2).name + ' · ' + Math.floor(L.balls / 6) + '.' + (L.balls % 6) + ' / ' + m.overs + ' ov' +
     (L.done ? ' · ' + m.result : L.inn === 2 ? ' · Target ' + L.target : '');
+  var bw = L.bowler && L.bowlers[L.bowler];
+  el('pl').textContent = [L.striker, L.non].filter(Boolean).map(function (p, i) { return p.name + (i ? '' : ' *') + '  ' + p.r + ' (' + p.b + ')'; })
+    .concat(bw ? ['Bowler: ' + bw.name + '  ' + bw.w + '-' + bw.r + ' (' + Math.floor(bw.b / 6) + '.' + bw.b % 6 + ')'] : [], (L.over || []).length ? ['This over: ' + L.over.join('  ')] : []).join('\n');
   el('cv').hidden = false;
   cbGraph(el('cv'), m);
 }, function () { el('info').textContent = 'Cannot read score'; });
