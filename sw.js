@@ -1,5 +1,5 @@
 /* Offline support: saved copy first, refreshed in the background */
-const CACHE = 'crickbd-v30';
+const CACHE = 'crickbd-v31';
 const FILES = [
   './',
   './manifest.json',
@@ -11,7 +11,7 @@ const FILES = [
   './js/logobug.js',
   './js/overlay-cng.js',
   './js/overlay-stars.js',
-  './js/stars-ui.js',
+  './js/pro.js',
   './js/stars-defs.js',
   './js/match-photos.js',
   './css/controller-pro.css',
