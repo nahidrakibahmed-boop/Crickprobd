@@ -227,7 +227,7 @@ async function start() {
 /* ---------- undo support ---------- */
 function snap() {
   const { history, ...rest } = L;
-  rest._m = { archive: m.archive || [], score: m.score, overs: m.overs, result: m.result, winner: m.winner, ovHist: m.ovHist };
+  rest._m = { archive: m.archive || [], score: m.score, overs: m.overs, result: m.result, winner: m.winner, nr: m.nr, ovHist: m.ovHist };
   L.history.push(JSON.stringify(rest));
   if (L.history.length > 200) L.history.shift();
 }
@@ -236,7 +236,7 @@ function undo() {
   if (!L.history.length) { alert('Nothing to undo.'); return; }
   const h = L.history;
   const prev = JSON.parse(h.pop());
-  if (prev._m) { delete m.result; delete m.winner; Object.assign(m, prev._m); delete prev._m; }
+  if (prev._m) { delete m.result; delete m.winner; delete m.nr; Object.assign(m, prev._m); delete prev._m; }
   L = Object.assign({}, prev, { history: h });
   save();
   render();
