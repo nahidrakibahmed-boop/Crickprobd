@@ -268,6 +268,9 @@ window.addEventListener('error', function (e) {
     if (team1.players.length !== k) { alert('Team 1 needs exactly ' + k + ' players (now ' + team1.players.length + ').'); return; }
     if (team2.players.length !== k) { alert('Team 2 needs exactly ' + k + ' players (now ' + team2.players.length + ').'); return; }
 
+    var low = team1.players.map(function (p) { return p.toLowerCase(); });
+    var same = team2.players.filter(function (p) { return low.indexOf(p.toLowerCase()) > -1; });
+    if (same.length) { alert('Dui team e same naam: ' + same.join(', ') + '. Alada kore likhun.'); return; }
     var tossWinner = $('tossWinner').value;
     var choice = $('tossChoice').value;
     if (!tossWinner) { alert('Please select who won the toss.'); return; }
