@@ -128,6 +128,9 @@
     if (k === 'crickbd_current_match') {
       try { var o = JSON.parse(v); if (o && o.live) o.live.history = []; v = JSON.stringify(o); } catch (e) {}
     }
+    if (k === 'crickbd_matches') {
+      try { var a = JSON.parse(v); a.forEach(function (x) { x.team1.logo = ''; x.team2.logo = ''; }); v = JSON.stringify(a); } catch (e) {}
+    }
     return v;
   }
   function push(k) {
