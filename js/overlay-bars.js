@@ -91,6 +91,8 @@
   var logo = function (tm) { return tm.logo ? '<img alt="" src="' + esc(tm.logo) + '">' : esc(tm.short); };
 
   function infoText(m, L, ov, bat) {
+    var c = window.cbInfo && window.cbInfo(m, L, ov);
+    if (c) return c;
     var s;
     if (L.done) s = m.result || '';
     else if (L.inn === 2) {
@@ -102,6 +104,8 @@
   }
   /* theme 5: the white strip under the score box (like "FINAL, CAPE TOWN") */
   function info5(m, L, ov, bat) {
+    var c = window.cbInfo && window.cbInfo(m, L, ov);
+    if (c) return c;
     var s;
     if (L.done) s = m.result || '';
     else if (L.inn === 2) s = bat.short + ' need ' + Math.max(L.target - L.runs, 0) + ' from ' + (m.overs * 6 - L.balls) + ' balls';
