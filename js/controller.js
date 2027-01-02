@@ -11,7 +11,12 @@ const ovs = (b) => Math.floor(b / 6) + '.' + (b % 6);
 const rate = (r, b) => (b > 0 ? (r / (b / 6)).toFixed(2) : '0.00');
 const lc = (s) => String(s).trim().toLowerCase();
 const team = (n) => (n === 1 ? m.team1 : m.team2);
-const newBat = (name) => ({ name, r: 0, b: 0, f: 0, s: 0 });
+const newBat = (name) => {
+  const i = L && L.out ? L.out.findIndex((x) => x.inn === L.inn && x.how === 'retired hurt' && x.name === name) : -1;
+  if (i < 0) return { name, r: 0, b: 0, f: 0, s: 0 };
+  const p = L.out.splice(i, 1)[0];
+  return { name, r: p.r, b: p.b, f: p.f || 0, s: p.s || 0 };
+};
 const bw = () => L.bowlers[L.bowler];
 const wagonOn = () => {
   try { return !!JSON.parse(localStorage.getItem('crickbd_overlay')).wagon; } catch (e) { return false; }
@@ -172,7 +177,7 @@ function squadItems(n, noteFn) {
 }
 
 async function pickBatter(title) {
-  const outs = new Set(L.out.filter((x) => x.inn === L.inn).map((x) => lc(x.name)));
+  const outs = new Set(L.out.filter((x) => x.inn === L.inn && x.how !== 'retired hurt').map((x) => lc(x.name)));
   const on = new Set([L.striker, L.non].filter(Boolean).map((p) => lc(p.name)));
   const list = squadItems(L.bat);
   list.forEach((p) => {
@@ -186,6 +191,8 @@ async function pickBatter(title) {
 async function pickBowler(title, cancel, noRepeat) {
   const last = noRepeat && L.lastBowler ? lc(L.lastBowler) : '';
   const list = squadItems(L.bowl, (n) => { const b = L.bowlers[n]; return b ? ovs(b.b) + ' ov' : ''; });
+  const max = Math.ceil(m.overs / 5);
+  list.forEach((p) => { const q = L.bowlers[p.name]; if (q && q.b >= max * 6) { p.disabled = true; p.note = 'over limit ' + max; } });
   list.forEach((p) => { if (last && lc(p.name) === last) { p.disabled = true; p.note = 'bowled last over'; } });
   return await pick({ title, sub: team(L.bowl).name + ' · select bowler', list, cancel: !!cancel });
 }
@@ -220,6 +227,7 @@ async function start() {
 /* ---------- undo support ---------- */
 function snap() {
   const { history, ...rest } = L;
+  rest._m = { archive: m.archive || [], score: m.score, overs: m.overs, result: m.result, winner: m.winner, ovHist: m.ovHist };
   L.history.push(JSON.stringify(rest));
   if (L.history.length > 200) L.history.shift();
 }
@@ -228,16 +236,17 @@ function undo() {
   if (!L.history.length) { alert('Nothing to undo.'); return; }
   const h = L.history;
   const prev = JSON.parse(h.pop());
+  if (prev._m) { delete m.result; delete m.winner; Object.assign(m, prev._m); delete prev._m; }
   L = Object.assign({}, prev, { history: h });
   save();
   render();
 }
 
 /* ---------- how a batter got out (roOnly: free hit / no ball, only a run out is possible) ---------- */
-async function dismissal(bowlerName, roOnly) {
-  const how = roOnly ? 'runout' : await choose('How was the batter out?', [
+async function dismissal(bowlerName, roOnly, wide) {
+  const how = roOnly ? 'runout' : await choose('How was the batter out?', wide ? [['runout', 'Run out'], ['stumped', 'Stumped'], ['hitwicket', 'Hit wicket'], ['other', 'Other']] : [
     ['bowled', 'Bowled'], ['caught', 'Caught'], ['lbw', 'LBW'],
-    ['runout', 'Run out'], ['stumped', 'Stumped'], ['other', 'Other']
+    ['runout', 'Run out'], ['stumped', 'Stumped'], ['hitwicket', 'Hit wicket'], ['other', 'Other']
   ]);
   let who = 's', fielder = '';
   if (how === 'runout' && L.non) {
@@ -302,16 +311,17 @@ async function ball2(runs, extra, wicket) {
 
   if (wicket) {
     L.wkts++;
-    const dm = await dismissal(b.name, extra === 'nb' || wasFH);
+    const dm = await dismissal(b.name, extra === 'nb' || wasFH, extra === 'wd');
     const outP = dm.who === 'n' && L.non ? L.non : s;
     L.out.push({ inn: L.inn, name: outP.name, r: outP.r, b: outP.b, f: outP.f, s: outP.s, how: dm.how, fielder: dm.fielder, by: b.name, tr: L.runs, tb: L.balls });
     L.lastP = { a: outP.name, b: outP === s ? (L.non ? L.non.name : '') : s.name, runs: L.pr, balls: L.pb };
     L.pr = 0; L.pb = 0;
     label += label === '0' ? 'W' : '+W';
-    if (['bowled', 'caught', 'lbw', 'stumped'].indexOf(dm.how) > -1) b.w++;
+    if (['bowled', 'caught', 'lbw', 'stumped', 'hitwicket'].indexOf(dm.how) > -1) b.w++;
     if (L.wkts < m.players - 1) {
       const nm = await pickBatter('New batter');
       if (outP === s) L.striker = newBat(nm); else L.non = newBat(nm);
+      if (dm.how === 'runout' && runs % 2 === 1) [L.striker, L.non] = [L.non, L.striker];
     }
   } else if (runs % 2 === 1) {
     [L.striker, L.non] = [L.non, L.striker];
@@ -517,7 +527,7 @@ function bindEvents() {
       }
       snap();
       const p = who === 'n' ? L.non : L.striker;
-      L.out.push({ inn: L.inn, name: p.name, r: p.r, b: p.b, f: p.f, s: p.s, how: 'retired', fielder: '', by: '' });
+      L.out.push({ inn: L.inn, name: p.name, r: p.r, b: p.b, f: p.f, s: p.s, how: confirm('Retired HURT? (OK = hurt, fire ashte parbe. Cancel = retired out)') ? 'retired hurt' : 'retired out', fielder: '', by: '' });
       const nm = await pickBatter('New batter');
       if (who === 'n') L.non = newBat(nm); else L.striker = newBat(nm);
       save(); render();
